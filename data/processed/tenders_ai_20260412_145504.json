@@ -1,0 +1,156 @@
+[
+  {
+    "id": "14846-2026",
+    "title": "Bulgaria – Diesel fuel – Доставка на Дизелово гориво за зареждане на бензиностанция, предназначено за нуждите на ОП \"Благоустрояване\"",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09134200",
+      "09134200"
+    ],
+    "country": "Bulgaria",
+    "country_code": "BGR",
+    "authority": "ОБЩИНА ГАБРОВО",
+    "publication_date": "2026-01-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T14:55:06.120331+00:00",
+    "processed_at": "2026-04-12T14:55:06.448503+00:00",
+    "ai_analysis": {
+      "technology": "Diesel",
+      "strategic_score": 2,
+      "strategic_reason": "La licitación se enfoca en la entrega de diesel para una estación de servicio, lo que sugiere una necesidad básica y no innovadora",
+      "target_company": "Fuel Supplier",
+      "market_signal": "La demanda de diesel sigue siendo relevante en Bulgaria, especialmente en el sector de transporte y servicios",
+      "language_detected": "Búlgaro"
+    },
+    "ai_analyzed": true
+  },
+  {
+    "id": "14848-2026",
+    "title": "Czechia – Electricity – CM22023 DODÁVKY KABELOVÝCH SOUBORŮ 3Q2025",
+    "category": "Electricity",
+    "cpv_codes": [
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000"
+    ],
+    "country": "Czech Republic",
+    "country_code": "CZE",
+    "authority": "ČEZ Distribuce, a. s.",
+    "publication_date": "2026-01-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T14:55:06.120355+00:00",
+    "processed_at": "2026-04-12T14:55:06.448550+00:00",
+    "ai_analysis": {
+      "technology": "Electricity Grid",
+      "strategic_score": 4,
+      "strategic_reason": "La licitación se refiere a suministros de cableado para la red eléctrica, indicando una inversión en infraestructura energética",
+      "target_company": "EPC Contractor",
+      "market_signal": "Esta licitación sugiere que el mercado de la red eléctrica en Europa del Este sigue en expansión y necesidad de modernización",
+      "language_detected": "Checo"
+    },
+    "ai_analyzed": true
+  },
+  {
+    "id": "14851-2026",
+    "title": "France – Energy-efficiency consultancy services – Appel à manifestation d'intérêt (AMI) pour l' Accélération de la rénovation énergétique des logements",
+    "category": "Energy Engineering Services",
+    "cpv_codes": [
+      "71314300",
+      "71313000",
+      "71314310",
+      "71314300",
+      "71313000",
+      "71314310"
+    ],
+    "country": "France",
+    "country_code": "FRA",
+    "authority": "Région Provence-Alpes-Côte d'Azur",
+    "publication_date": "2026-01-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T14:55:06.120365+00:00",
+    "processed_at": "2026-04-12T14:55:06.448572+00:00",
+    "ai_analysis": {
+      "technology": "Energy Efficiency",
+      "strategic_score": 4,
+      "strategic_reason": "La licitación indica un interés en la aceleración de la renovación energética de los logements en Francia, lo que sugiere un enfoque en la reducción del consumo de energía y la transición a fuentes de energía más sostenibles",
+      "target_company": "Energy Consultant",
+      "market_signal": "La licitación sugiere un creciente interés en la eficiencia energética en el mercado europeo, especialmente en el sector residencial, y una oportunidad para las empresas que ofrecen servicios de consultoría en este ámbito",
+      "language_detected": "francés"
+    },
+    "ai_analyzed": true
+  },
+  {
+    "id": "14863-2026",
+    "title": "Spain – Petrol – Suministro en función de las necesidades del combustible para el Parque Móvil (Vehículos), Maquinaria e Instalaciones de Calefacción y ACS del Ayuntamiento de Rota.",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09132000",
+      "09122100",
+      "09134000",
+      "09132000",
+      "09122100",
+      "09134000"
+    ],
+    "country": "Spain",
+    "country_code": "ESP",
+    "authority": "Alcaldía del Ayuntamiento de Rota",
+    "publication_date": "2026-01-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T14:55:06.120370+00:00",
+    "processed_at": "2026-04-12T14:55:06.448587+00:00",
+    "ai_analysis": {
+      "technology": "Diesel",
+      "strategic_score": 2,
+      "strategic_reason": "Suministro de combustible para un ayuntamiento, no implica innovación tecnológica",
+      "target_company": "Energy Supplier",
+      "market_signal": "La demanda de combustibles fósiles sigue siendo relevante en el sector público, aunque el mercado energetico europeo se esta moviendo hacia energías más sostenibles",
+      "language_detected": "español"
+    },
+    "ai_analyzed": true
+  },
+  {
+    "id": "14866-2026",
+    "title": "Sweden – Electrical services – Konsultuppdrag inom el",
+    "category": "Energy Engineering Services",
+    "cpv_codes": [
+      "71314100",
+      "71000000",
+      "71310000",
+      "71318000",
+      "71314100",
+      "71000000",
+      "71310000",
+      "71318000"
+    ],
+    "country": "Sweden",
+    "country_code": "SWE",
+    "authority": "Kristianstads kommun",
+    "publication_date": "2026-01-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T14:55:06.120375+00:00",
+    "processed_at": "2026-04-12T14:55:06.448609+00:00",
+    "ai_analysis": {
+      "technology": "Energy Efficiency",
+      "strategic_score": 3,
+      "strategic_reason": "La licitacion implica servicios de ingenieria energetica, lo que sugiere una oportunidad para mejorar la eficiencia energetica en la region",
+      "target_company": "Engineering Consultant",
+      "market_signal": "La licitacion indica un aumento en la demanda de servicios de ingenieria energetica en Suecia, lo que puede ser un signo de un enfoque en la sostenibilidad y la eficiencia energetica en el mercado energetico europeo",
+      "language_detected": "Sueco"
+    },
+    "ai_analyzed": true
+  }
+]

@@ -1,0 +1,575 @@
+[
+  {
+    "id": "123393-2016",
+    "title": "Germany-Bamberg: Electricity",
+    "cpv_codes": [
+      "09310000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "deu": [
+        "Sozialstiftung Bamberg – Energiemanagement GmbH"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:13.832630+00:00"
+  },
+  {
+    "id": "123407-2016",
+    "title": "France-Manosque: Diesel fuel",
+    "cpv_codes": [
+      "09134200"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "fra": [
+        "Commune de Manosque"
+      ]
+    },
+    "country": "FRA",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:13.832653+00:00"
+  },
+  {
+    "id": "123410-2016",
+    "title": "France-Céret: Electricity supplies",
+    "cpv_codes": [
+      "09310000",
+      "31682000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "fra": [
+        "Ville de Céret"
+      ]
+    },
+    "country": "FRA",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:13.832661+00:00"
+  },
+  {
+    "id": "123429-2016",
+    "title": "France-Albi: Electricity",
+    "cpv_codes": [
+      "09310000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "fra": [
+        "Syndicat dép d'électrification du Tarn"
+      ]
+    },
+    "country": "FRA",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:13.832667+00:00"
+  },
+  {
+    "id": "123473-2016",
+    "title": "France-Angoulême: Energy and related services",
+    "cpv_codes": [
+      "45232141",
+      "71314000",
+      "71314200",
+      "71314300"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "fra": [
+        "Lycée Marguerite de Valois"
+      ]
+    },
+    "country": "FRA",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:13.832672+00:00"
+  },
+  {
+    "id": "123605-2016",
+    "title": "Germany-Duisburg: Works for complete or part construction and civil engineering work",
+    "cpv_codes": [
+      "45200000",
+      "45232421",
+      "45232422",
+      "45252100",
+      "45252130",
+      "45311000",
+      "45315100",
+      "45315700"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "deu": [
+        "Wirtschaftsbetriebe Duisburg - AöR"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:13.832677+00:00"
+  },
+  {
+    "id": "123611-2016",
+    "title": "Netherlands-Doetinchem: Construction work",
+    "cpv_codes": [
+      "45000000",
+      "45315100",
+      "45351000",
+      "71000000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "nld": [
+        "Graafschap College"
+      ]
+    },
+    "country": "NLD",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:13.832681+00:00"
+  },
+  {
+    "id": "123670-2016",
+    "title": "Poland-Chojnice: Construction work for art and cultural buildings",
+    "cpv_codes": [
+      "31712331",
+      "45111291",
+      "45111300",
+      "45112710",
+      "45212300",
+      "45233253",
+      "45310000",
+      "45312200",
+      "45314320",
+      "45315700",
+      "45331200",
+      "45331210",
+      "45332000",
+      "45332200",
+      "45400000",
+      "45453000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "pol": [
+        "Urząd Miejski"
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:13.832686+00:00"
+  },
+  {
+    "id": "123720-2016",
+    "title": "Germany-Wilhelmshaven: Theatre construction work",
+    "cpv_codes": [
+      "45212322",
+      "45315100",
+      "45317300"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "deu": [
+        "Staatliches Baumanagement Ems-Weser"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:13.832690+00:00"
+  },
+  {
+    "id": "123727-2016",
+    "title": "Germany-Wilhelmshaven: Theatre construction work",
+    "cpv_codes": [
+      "45212322",
+      "45315100",
+      "45317300"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "deu": [
+        "Staatliches Baumanagement Ems-Weser"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:13.832694+00:00"
+  },
+  {
+    "id": "123826-2016",
+    "title": "Poland-Warsaw: Unleaded petrol",
+    "cpv_codes": [
+      "09132100",
+      "09133000",
+      "09134100",
+      "24957000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "hun": [
+        "Komenda Główna Policji"
+      ],
+      "lav": [
+        "Komenda Główna Policji"
+      ],
+      "swe": [
+        "Komenda Główna Policji"
+      ],
+      "gle": [
+        "Komenda Główna Policji"
+      ],
+      "ell": [
+        "Komenda Główna Policji"
+      ],
+      "spa": [
+        "Komenda Główna Policji"
+      ],
+      "nld": [
+        "Komenda Główna Policji"
+      ],
+      "est": [
+        "Komenda Główna Policji"
+      ],
+      "fin": [
+        "Komenda Główna Policji"
+      ],
+      "pol": [
+        "Komenda Główna Policji"
+      ],
+      "hrv": [
+        "Komenda Główna Policji"
+      ],
+      "ron": [
+        "Komenda Główna Policji"
+      ],
+      "dan": [
+        "Komenda Główna Policji"
+      ],
+      "ces": [
+        "Komenda Główna Policji"
+      ],
+      "por": [
+        "Komenda Główna Policji"
+      ],
+      "slk": [
+        "Komenda Główna Policji"
+      ],
+      "fra": [
+        "Komenda Główna Policji"
+      ],
+      "mlt": [
+        "Komenda Główna Policji"
+      ],
+      "deu": [
+        "Komenda Główna Policji"
+      ],
+      "lit": [
+        "Komenda Główna Policji"
+      ],
+      "ita": [
+        "Komenda Główna Policji"
+      ],
+      "bul": [
+        "Komenda Główna Policji"
+      ],
+      "slv": [
+        "Komenda Główna Policji"
+      ],
+      "eng": [
+        "Komenda Główna Policji"
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:14.159074+00:00"
+  },
+  {
+    "id": "123833-2016",
+    "title": "Croatia-Zadar: Diesel fuel",
+    "cpv_codes": [
+      "09134200"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "swe": [
+        "Odvodnja d.o.o."
+      ],
+      "lav": [
+        "Odvodnja d.o.o."
+      ],
+      "hun": [
+        "Odvodnja d.o.o."
+      ],
+      "gle": [
+        "Odvodnja d.o.o."
+      ],
+      "ell": [
+        "Odvodnja d.o.o."
+      ],
+      "spa": [
+        "Odvodnja d.o.o."
+      ],
+      "est": [
+        "Odvodnja d.o.o."
+      ],
+      "nld": [
+        "Odvodnja d.o.o."
+      ],
+      "fin": [
+        "Odvodnja d.o.o."
+      ],
+      "pol": [
+        "Odvodnja d.o.o."
+      ],
+      "hrv": [
+        "Odvodnja d.o.o."
+      ],
+      "ron": [
+        "Odvodnja d.o.o."
+      ],
+      "ces": [
+        "Odvodnja d.o.o."
+      ],
+      "dan": [
+        "Odvodnja d.o.o."
+      ],
+      "por": [
+        "Odvodnja d.o.o."
+      ],
+      "slk": [
+        "Odvodnja d.o.o."
+      ],
+      "mlt": [
+        "Odvodnja d.o.o."
+      ],
+      "fra": [
+        "Odvodnja d.o.o."
+      ],
+      "deu": [
+        "Odvodnja d.o.o."
+      ],
+      "lit": [
+        "Odvodnja d.o.o."
+      ],
+      "ita": [
+        "Odvodnja d.o.o."
+      ],
+      "bul": [
+        "Odvodnja d.o.o."
+      ],
+      "slv": [
+        "Odvodnja d.o.o."
+      ],
+      "eng": [
+        "Odvodnja d.o.o."
+      ]
+    },
+    "country": "HRV",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:14.159099+00:00"
+  },
+  {
+    "id": "123843-2016",
+    "title": "United Kingdom-London: Petroleum products, fuel, electricity and other sources of energy",
+    "cpv_codes": [
+      "09000000",
+      "31682000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "swe": [
+        "St Mungo's"
+      ],
+      "lav": [
+        "St Mungo's"
+      ],
+      "hun": [
+        "St Mungo's"
+      ],
+      "gle": [
+        "St Mungo's"
+      ],
+      "ell": [
+        "St Mungo's"
+      ],
+      "spa": [
+        "St Mungo's"
+      ],
+      "est": [
+        "St Mungo's"
+      ],
+      "nld": [
+        "St Mungo's"
+      ],
+      "fin": [
+        "St Mungo's"
+      ],
+      "pol": [
+        "St Mungo's"
+      ],
+      "hrv": [
+        "St Mungo's"
+      ],
+      "dan": [
+        "St Mungo's"
+      ],
+      "ces": [
+        "St Mungo's"
+      ],
+      "ron": [
+        "St Mungo's"
+      ],
+      "por": [
+        "St Mungo's"
+      ],
+      "slk": [
+        "St Mungo's"
+      ],
+      "fra": [
+        "St Mungo's"
+      ],
+      "mlt": [
+        "St Mungo's"
+      ],
+      "deu": [
+        "St Mungo's"
+      ],
+      "lit": [
+        "St Mungo's"
+      ],
+      "ita": [
+        "St Mungo's"
+      ],
+      "bul": [
+        "St Mungo's"
+      ],
+      "slv": [
+        "St Mungo's"
+      ],
+      "eng": [
+        "St Mungo's"
+      ]
+    },
+    "country": "GBR",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:14.159107+00:00"
+  },
+  {
+    "id": "123850-2016",
+    "title": "Germany-Rösrath: Electricity",
+    "cpv_codes": [
+      "09310000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "deu": [
+        "Stadt Rösrath, Der Bürgermeister, Zentrale Submissionsstelle"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:14.159114+00:00"
+  },
+  {
+    "id": "123855-2016",
+    "title": "Czech Republic-Prague: Petroleum and distillates",
+    "cpv_codes": [
+      "09130000",
+      "09131000",
+      "09131100",
+      "09132000",
+      "09132100"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "ces": [
+        "Čepro, a.s."
+      ]
+    },
+    "country": "CZE",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:14.159120+00:00"
+  },
+  {
+    "id": "123888-2016",
+    "title": "Germany-Saarbrücken: Gas distribution",
+    "cpv_codes": [
+      "09123000",
+      "65210000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "deu": [
+        "Stadtwerke Saarbrücken GmbH"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:14.159126+00:00"
+  },
+  {
+    "id": "123893-2016",
+    "title": "Germany-Saarbrücken: Electricity distribution",
+    "cpv_codes": [
+      "09310000",
+      "65310000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "deu": [
+        "Stadtwerke Saarbrücken GmbH"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:14.159131+00:00"
+  },
+  {
+    "id": "123897-2016",
+    "title": "Germany-Düren: Natural gas",
+    "cpv_codes": [
+      "09123000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "deu": [
+        "Wasserverband Eifel-Rur"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:14.159137+00:00"
+  },
+  {
+    "id": "123946-2016",
+    "title": "Poland-Opoczno: Diesel fuel (EN 590)",
+    "cpv_codes": [
+      "09134220",
+      "09135100",
+      "60100000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "pol": [
+        "Przedsiębiorstwo Gospodarki Komunalnej Spółka z ograniczoną odpowiedzialnością w Opocznie"
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:14.159141+00:00"
+  },
+  {
+    "id": "123964-2016",
+    "title": "Sweden-Jokkmokk: Fuels",
+    "cpv_codes": [
+      "09100000",
+      "09132000"
+    ],
+    "publication_date": "2016-04-12+02:00",
+    "authority": {
+      "swe": [
+        "Lapplands Kommunalförbund"
+      ]
+    },
+    "country": "SWE",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:29:14.159146+00:00"
+  }
+]

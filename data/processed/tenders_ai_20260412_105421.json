@@ -1,0 +1,156 @@
+[
+  {
+    "id": "14846-2026",
+    "title": "Bulgaria – Diesel fuel – Доставка на Дизелово гориво за зареждане на бензиностанция, предназначено за нуждите на ОП \"Благоустрояване\"",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09134200",
+      "09134200"
+    ],
+    "country": "Bulgaria",
+    "country_code": "BGR",
+    "authority": "ОБЩИНА ГАБРОВО",
+    "publication_date": "2026-01-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:54:23.144538+00:00",
+    "processed_at": "2026-04-12T10:54:23.483398+00:00",
+    "ai_analysis": {
+      "technology": "Diesel",
+      "strategic_score": 2,
+      "strategic_reason": "La licitación se enfoca en la entrega de combustible diésel para una estación de servicio, lo que indica una necesidad específica y no una tendencia general en el mercado energético europeo",
+      "target_company": "Energy Supplier",
+      "market_signal": "La licitación sugiere que Bulgaria sigue dependiendo del combustible fósil para satisfacer algunas de sus necesidades energéticas, aunque no indica un cambio significativo en el mercado",
+      "language_detected": "Bulgaro"
+    },
+    "ai_analyzed": true
+  },
+  {
+    "id": "14848-2026",
+    "title": "Czechia – Electricity – CM22023 DODÁVKY KABELOVÝCH SOUBORŮ 3Q2025",
+    "category": "Electricity",
+    "cpv_codes": [
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000"
+    ],
+    "country": "Czech Republic",
+    "country_code": "CZE",
+    "authority": "ČEZ Distribuce, a. s.",
+    "publication_date": "2026-01-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:54:23.144577+00:00",
+    "processed_at": "2026-04-12T10:54:23.483455+00:00",
+    "ai_analysis": {
+      "technology": "Electricity Grid",
+      "strategic_score": 4,
+      "strategic_reason": "La licitación se refiere a un proyecto de suministro de cableado para la red eléctrica, lo que indica una inversión en la infraestructura energética",
+      "target_company": "EPC Contractor",
+      "market_signal": "La licitación sugiere una demanda creciente de soluciones de transmisión y distribución de energía en la región, impulsada por la necesidad de modernizar la infraestructura energética en Europa",
+      "language_detected": "Checo"
+    },
+    "ai_analyzed": true
+  },
+  {
+    "id": "14851-2026",
+    "title": "France – Energy-efficiency consultancy services – Appel à manifestation d'intérêt (AMI) pour l' Accélération de la rénovation énergétique des logements",
+    "category": "Energy Engineering Services",
+    "cpv_codes": [
+      "71314300",
+      "71313000",
+      "71314310",
+      "71314300",
+      "71313000",
+      "71314310"
+    ],
+    "country": "France",
+    "country_code": "FRA",
+    "authority": "Région Provence-Alpes-Côte d'Azur",
+    "publication_date": "2026-01-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:54:23.144589+00:00",
+    "processed_at": "2026-04-12T10:54:23.483483+00:00",
+    "ai_analysis": {
+      "technology": "Energy Efficiency",
+      "strategic_score": 4,
+      "strategic_reason": "La licitación se centra en la mejora de la eficiencia energética en viviendas, lo que es una prioridad clave en la política energética europea",
+      "target_company": "Engineering Consultant",
+      "market_signal": "La licitación refleja la creciente demanda de servicios de consultoría en eficiencia energética en el mercado europeo, especialmente en Francia",
+      "language_detected": "francés"
+    },
+    "ai_analyzed": true
+  },
+  {
+    "id": "14863-2026",
+    "title": "Spain – Petrol – Suministro en función de las necesidades del combustible para el Parque Móvil (Vehículos), Maquinaria e Instalaciones de Calefacción y ACS del Ayuntamiento de Rota.",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09132000",
+      "09122100",
+      "09134000",
+      "09132000",
+      "09122100",
+      "09134000"
+    ],
+    "country": "Spain",
+    "country_code": "ESP",
+    "authority": "Alcaldía del Ayuntamiento de Rota",
+    "publication_date": "2026-01-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:54:23.144597+00:00",
+    "processed_at": "2026-04-12T10:54:23.483502+00:00",
+    "ai_analysis": {
+      "technology": "Diesel",
+      "strategic_score": 2,
+      "strategic_reason": "La licitación es para un suministro de combustible específico para un ayuntamiento, lo que indica una necesidad localizada y no una expansión a gran escala",
+      "target_company": "Energy Supplier",
+      "market_signal": "La licitación sugiere una demanda constante de combustibles fósiles en el sector público, lo que puede indicar un retraso en la transición energética en algunas regiones",
+      "language_detected": "español"
+    },
+    "ai_analyzed": true
+  },
+  {
+    "id": "14866-2026",
+    "title": "Sweden – Electrical services – Konsultuppdrag inom el",
+    "category": "Energy Engineering Services",
+    "cpv_codes": [
+      "71314100",
+      "71000000",
+      "71310000",
+      "71318000",
+      "71314100",
+      "71000000",
+      "71310000",
+      "71318000"
+    ],
+    "country": "Sweden",
+    "country_code": "SWE",
+    "authority": "Kristianstads kommun",
+    "publication_date": "2026-01-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:54:23.144604+00:00",
+    "processed_at": "2026-04-12T10:54:23.483522+00:00",
+    "ai_analysis": {
+      "technology": "Energy Efficiency",
+      "strategic_score": 3,
+      "strategic_reason": "La licitación se enfoca en servicios de ingeniería energética, lo que puede indicar una creciente demanda de eficiencia energética en Suecia",
+      "target_company": "Engineering Consultant",
+      "market_signal": "Esta licitación sugiere un crecimiento en la demanda de servicios de ingeniería energética en Suecia, posiblemente impulsada por políticas de eficiencia energética",
+      "language_detected": "sueco"
+    },
+    "ai_analyzed": true
+  }
+]

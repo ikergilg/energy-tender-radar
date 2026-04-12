@@ -1,0 +1,368 @@
+[
+  {
+    "id": "123393-2016",
+    "title": "Germany-Bamberg: Electricity",
+    "category": "Electricity",
+    "cpv_codes": [
+      "09310000"
+    ],
+    "country": "Germany",
+    "country_code": "DEU",
+    "authority": "Sozialstiftung Bamberg – Energiemanagement GmbH",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.331090+00:00",
+    "processed_at": "2026-04-12T10:39:54.623696+00:00"
+  },
+  {
+    "id": "123407-2016",
+    "title": "France-Manosque: Diesel fuel",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09134200"
+    ],
+    "country": "France",
+    "country_code": "FRA",
+    "authority": "Commune de Manosque",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.331122+00:00",
+    "processed_at": "2026-04-12T10:39:54.623811+00:00"
+  },
+  {
+    "id": "123410-2016",
+    "title": "France-Céret: Electricity supplies",
+    "category": "Electricity",
+    "cpv_codes": [
+      "09310000",
+      "31682000"
+    ],
+    "country": "France",
+    "country_code": "FRA",
+    "authority": "Ville de Céret",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.331134+00:00",
+    "processed_at": "2026-04-12T10:39:54.623841+00:00"
+  },
+  {
+    "id": "123429-2016",
+    "title": "France-Albi: Electricity",
+    "category": "Electricity",
+    "cpv_codes": [
+      "09310000"
+    ],
+    "country": "France",
+    "country_code": "FRA",
+    "authority": "Syndicat dép d'électrification du Tarn",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.331142+00:00",
+    "processed_at": "2026-04-12T10:39:54.623859+00:00"
+  },
+  {
+    "id": "123473-2016",
+    "title": "France-Angoulême: Energy and related services",
+    "category": "Energy Engineering Services",
+    "cpv_codes": [
+      "45232141",
+      "71314000",
+      "71314200",
+      "71314300"
+    ],
+    "country": "France",
+    "country_code": "FRA",
+    "authority": "Lycée Marguerite de Valois",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.331148+00:00",
+    "processed_at": "2026-04-12T10:39:54.623883+00:00"
+  },
+  {
+    "id": "123605-2016",
+    "title": "Germany-Duisburg: Works for complete or part construction and civil engineering work",
+    "category": "Electrical & Electromechanical Works",
+    "cpv_codes": [
+      "45200000",
+      "45232421",
+      "45232422",
+      "45252100",
+      "45252130",
+      "45311000",
+      "45315100",
+      "45315700"
+    ],
+    "country": "Germany",
+    "country_code": "DEU",
+    "authority": "Wirtschaftsbetriebe Duisburg - AöR",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.331155+00:00",
+    "processed_at": "2026-04-12T10:39:54.623911+00:00"
+  },
+  {
+    "id": "123611-2016",
+    "title": "Netherlands-Doetinchem: Construction work",
+    "category": "Electrical & Electromechanical Works",
+    "cpv_codes": [
+      "45000000",
+      "45315100",
+      "45351000",
+      "71000000"
+    ],
+    "country": "Netherlands",
+    "country_code": "NLD",
+    "authority": "Graafschap College",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.331160+00:00",
+    "processed_at": "2026-04-12T10:39:54.623974+00:00"
+  },
+  {
+    "id": "123670-2016",
+    "title": "Poland-Chojnice: Construction work for art and cultural buildings",
+    "category": "Electrical & Electromechanical Works",
+    "cpv_codes": [
+      "31712331",
+      "45111291",
+      "45111300",
+      "45112710",
+      "45212300",
+      "45233253",
+      "45310000",
+      "45312200",
+      "45314320",
+      "45315700",
+      "45331200",
+      "45331210",
+      "45332000",
+      "45332200",
+      "45400000",
+      "45453000"
+    ],
+    "country": "Poland",
+    "country_code": "POL",
+    "authority": "Urząd Miejski",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.331166+00:00",
+    "processed_at": "2026-04-12T10:39:54.624425+00:00"
+  },
+  {
+    "id": "123720-2016",
+    "title": "Germany-Wilhelmshaven: Theatre construction work",
+    "category": "Electrical & Electromechanical Works",
+    "cpv_codes": [
+      "45212322",
+      "45315100",
+      "45317300"
+    ],
+    "country": "Germany",
+    "country_code": "DEU",
+    "authority": "Staatliches Baumanagement Ems-Weser",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.331171+00:00",
+    "processed_at": "2026-04-12T10:39:54.624798+00:00"
+  },
+  {
+    "id": "123727-2016",
+    "title": "Germany-Wilhelmshaven: Theatre construction work",
+    "category": "Electrical & Electromechanical Works",
+    "cpv_codes": [
+      "45212322",
+      "45315100",
+      "45317300"
+    ],
+    "country": "Germany",
+    "country_code": "DEU",
+    "authority": "Staatliches Baumanagement Ems-Weser",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.331177+00:00",
+    "processed_at": "2026-04-12T10:39:54.625106+00:00"
+  },
+  {
+    "id": "123826-2016",
+    "title": "Poland-Warsaw: Unleaded petrol",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09132100",
+      "09133000",
+      "09134100",
+      "24957000"
+    ],
+    "country": "Poland",
+    "country_code": "POL",
+    "authority": "Komenda Główna Policji",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.562003+00:00",
+    "processed_at": "2026-04-12T10:39:54.625490+00:00"
+  },
+  {
+    "id": "123833-2016",
+    "title": "Croatia-Zadar: Diesel fuel",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09134200"
+    ],
+    "country": "Croatia",
+    "country_code": "HRV",
+    "authority": "Odvodnja d.o.o.",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.562026+00:00",
+    "processed_at": "2026-04-12T10:39:54.625536+00:00"
+  },
+  {
+    "id": "123843-2016",
+    "title": "United Kingdom-London: Petroleum products, fuel, electricity and other sources of energy",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09000000",
+      "31682000"
+    ],
+    "country": "GBR",
+    "country_code": "GBR",
+    "authority": "St Mungo's",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.562034+00:00",
+    "processed_at": "2026-04-12T10:39:54.625556+00:00"
+  },
+  {
+    "id": "123850-2016",
+    "title": "Germany-Rösrath: Electricity",
+    "category": "Electricity",
+    "cpv_codes": [
+      "09310000"
+    ],
+    "country": "Germany",
+    "country_code": "DEU",
+    "authority": "Stadt Rösrath, Der Bürgermeister, Zentrale Submissionsstelle",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.562040+00:00",
+    "processed_at": "2026-04-12T10:39:54.625579+00:00"
+  },
+  {
+    "id": "123855-2016",
+    "title": "Czech Republic-Prague: Petroleum and distillates",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09130000",
+      "09131000",
+      "09131100",
+      "09132000",
+      "09132100"
+    ],
+    "country": "Czech Republic",
+    "country_code": "CZE",
+    "authority": "Čepro, a.s.",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.562046+00:00",
+    "processed_at": "2026-04-12T10:39:54.625605+00:00"
+  },
+  {
+    "id": "123888-2016",
+    "title": "Germany-Saarbrücken: Gas distribution",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09123000",
+      "65210000"
+    ],
+    "country": "Germany",
+    "country_code": "DEU",
+    "authority": "Stadtwerke Saarbrücken GmbH",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.562052+00:00",
+    "processed_at": "2026-04-12T10:39:54.625645+00:00"
+  },
+  {
+    "id": "123893-2016",
+    "title": "Germany-Saarbrücken: Electricity distribution",
+    "category": "Electricity",
+    "cpv_codes": [
+      "09310000",
+      "65310000"
+    ],
+    "country": "Germany",
+    "country_code": "DEU",
+    "authority": "Stadtwerke Saarbrücken GmbH",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.562057+00:00",
+    "processed_at": "2026-04-12T10:39:54.625661+00:00"
+  },
+  {
+    "id": "123897-2016",
+    "title": "Germany-Düren: Natural gas",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09123000"
+    ],
+    "country": "Germany",
+    "country_code": "DEU",
+    "authority": "Wasserverband Eifel-Rur",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.562062+00:00",
+    "processed_at": "2026-04-12T10:39:54.625677+00:00"
+  },
+  {
+    "id": "123946-2016",
+    "title": "Poland-Opoczno: Diesel fuel (EN 590)",
+    "category": "Energy & Fuels",
+    "cpv_codes": [
+      "09134220",
+      "09135100",
+      "60100000"
+    ],
+    "country": "Poland",
+    "country_code": "POL",
+    "authority": "Przedsiębiorstwo Gospodarki Komunalnej Spółka z ograniczoną odpowiedzialnością w Opocznie",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.562067+00:00",
+    "processed_at": "2026-04-12T10:39:54.625692+00:00"
+  },
+  {
+    "id": "123964-2016",
+    "title": "Sweden-Jokkmokk: Fuels",
+    "category": "Fuels",
+    "cpv_codes": [
+      "09100000",
+      "09132000"
+    ],
+    "country": "Sweden",
+    "country_code": "SWE",
+    "authority": "Lapplands Kommunalförbund",
+    "publication_date": "2016-04-12",
+    "is_energy_relevant": true,
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T10:39:54.562072+00:00",
+    "processed_at": "2026-04-12T10:39:54.625708+00:00"
+  }
+]

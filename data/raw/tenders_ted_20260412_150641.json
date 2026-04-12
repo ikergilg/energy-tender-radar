@@ -1,0 +1,964 @@
+[
+  {
+    "id": "14846-2026",
+    "title": "Bulgaria – Diesel fuel – Доставка на Дизелово гориво за зареждане на бензиностанция, предназначено за нуждите на ОП \"Благоустрояване\"",
+    "cpv_codes": [
+      "09134200",
+      "09134200"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "bul": [
+        "ОБЩИНА ГАБРОВО"
+      ]
+    },
+    "country": "BGR",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:42.867826+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/14846-2026"
+  },
+  {
+    "id": "14848-2026",
+    "title": "Czechia – Electricity – CM22023 DODÁVKY KABELOVÝCH SOUBORŮ 3Q2025",
+    "cpv_codes": [
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "ces": [
+        "ČEZ Distribuce, a. s."
+      ]
+    },
+    "country": "CZE",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:42.867864+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/14848-2026"
+  },
+  {
+    "id": "14851-2026",
+    "title": "France – Energy-efficiency consultancy services – Appel à manifestation d'intérêt (AMI) pour l' Accélération de la rénovation énergétique des logements",
+    "cpv_codes": [
+      "71314300",
+      "71313000",
+      "71314310",
+      "71314300",
+      "71313000",
+      "71314310"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "fra": [
+        "Région Provence-Alpes-Côte d'Azur"
+      ]
+    },
+    "country": "FRA",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:42.867876+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/14851-2026"
+  },
+  {
+    "id": "14863-2026",
+    "title": "Spain – Petrol – Suministro en función de las necesidades del combustible para el Parque Móvil (Vehículos), Maquinaria e Instalaciones de Calefacción y ACS del Ayuntamiento de Rota.",
+    "cpv_codes": [
+      "09132000",
+      "09122100",
+      "09134000",
+      "09132000",
+      "09122100",
+      "09134000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "spa": [
+        "Alcaldía del Ayuntamiento de Rota"
+      ]
+    },
+    "country": "ESP",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:42.867884+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/14863-2026"
+  },
+  {
+    "id": "14866-2026",
+    "title": "Sweden – Electrical services – Konsultuppdrag inom el",
+    "cpv_codes": [
+      "71314100",
+      "71000000",
+      "71310000",
+      "71318000",
+      "71314100",
+      "71000000",
+      "71310000",
+      "71318000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "swe": [
+        "Kristianstads kommun"
+      ]
+    },
+    "country": "SWE",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:42.867890+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/14866-2026"
+  },
+  {
+    "id": "15093-2026",
+    "title": "Poland – Diesel oil – Sukcesywna dostawa oleju napędowego dla PGK „SANIKOM” sp. z o.o.",
+    "cpv_codes": [
+      "09134100",
+      "09134100"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "pol": [
+        "Przedsiębiorstwo Gospodarki Komunalnej \"SANIKOM\" sp. z o.o."
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:42.867898+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15093-2026"
+  },
+  {
+    "id": "15118-2026",
+    "title": "Slovenia – Petroleum and distillates – Nabava pogonskih goriv",
+    "cpv_codes": [
+      "09130000",
+      "09130000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "slv": [
+        "ZDRAVSTVENI DOM NOVO MESTO"
+      ]
+    },
+    "country": "SVN",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:42.867904+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15118-2026"
+  },
+  {
+    "id": "15157-2026",
+    "title": "Poland – Gaseous fuels – Zakup gazu ziemnego (gr. E) o parametrach jakościowych zgodnych z IRIESD na okres 12 miesięcy tj. od 01.01.2026 r. do 31.12.2026 r.",
+    "cpv_codes": [
+      "09120000",
+      "09120000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "pol": [
+        "PGE Dystrybucja S.A."
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:42.867923+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15157-2026"
+  },
+  {
+    "id": "15163-2026",
+    "title": "Ireland – Energy-efficiency consultancy services – Multi-Party Framework Agreement for Energy Efficient Designer 2025 for HSE major works projects",
+    "cpv_codes": [
+      "71314300",
+      "71321000",
+      "71314300",
+      "71321000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "eng": [
+        "Health Service Executive (HSE)"
+      ]
+    },
+    "country": "IRL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:42.867930+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15163-2026"
+  },
+  {
+    "id": "15174-2026",
+    "title": "Spain – Repair and maintenance services of building installations – Servicio de mantenimiento de edificios e instalaciones del Hospital Clínico Universitario de Santiago, Hospital Gil Casares, Centro de Protonterapia, Centro de Radiofármacos PET, Hospital Médico Quirúrgico de Conxo y Hospital Psiquiátrico de Conxo",
+    "cpv_codes": [
+      "50700000",
+      "45262520",
+      "50413200",
+      "50720000",
+      "50730000",
+      "50710000",
+      "71314200",
+      "50700000",
+      "45262520",
+      "50413200",
+      "50720000",
+      "50711000",
+      "50712000",
+      "50730000",
+      "50710000",
+      "71314200"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "spa": [
+        "Servicio Gallego de Salud. Área Sanitaria de Santiago de Compostela y Barbanza"
+      ]
+    },
+    "country": "ESP",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:42.867937+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15174-2026"
+  },
+  {
+    "id": "15204-2026",
+    "title": "Romania – Diesel fuel – Carburanți auto pe bază de carduri",
+    "cpv_codes": [
+      "09134200",
+      "09134200"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "ron": [
+        "COMPANIA MUNICIPALĂ ENERGETICA SERVICII BUCUREȘTI S.A."
+      ]
+    },
+    "country": "ROU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.183511+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15204-2026"
+  },
+  {
+    "id": "15254-2026",
+    "title": "Germany – Electrical engineering installation works – Fächerbad Karlsruhe Sanierung Bestandsgebäude",
+    "cpv_codes": [
+      "45315100",
+      "45311200"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "deu": [
+        "Fächerbad Karlsruhe GmbH"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.183536+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15254-2026"
+  },
+  {
+    "id": "15342-2026",
+    "title": "Romania – Kerosene jet type fuels – Furnizare combustibil pentru turboreactoare de aviație tip JET A1",
+    "cpv_codes": [
+      "09131100",
+      "09131100",
+      "09131100",
+      "09131100",
+      "09131100",
+      "09131100",
+      "09131100",
+      "09131100",
+      "09131100",
+      "09131100"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "ron": [
+        "UM 0929 Bucuresti"
+      ]
+    },
+    "country": "ROU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.183546+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15342-2026"
+  },
+  {
+    "id": "15360-2026",
+    "title": "Ireland – Mechanical and electrical engineering services – Multi-Party Framework Agreement for Building Services Engineering (MandE) Services 2025 for HSE major works projects",
+    "cpv_codes": [
+      "71334000",
+      "71314100",
+      "71333000",
+      "71321000",
+      "71334000",
+      "71314100",
+      "71333000",
+      "71321000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "eng": [
+        "Health Service Executive (HSE)"
+      ]
+    },
+    "country": "IRL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.183553+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15360-2026"
+  },
+  {
+    "id": "15396-2026",
+    "title": "France – Diesel fuel (0,2) – Fourniture et livraison de carburants",
+    "cpv_codes": [
+      "09134210",
+      "09134200",
+      "09134210",
+      "09134210",
+      "09134210",
+      "24957000",
+      "09134000",
+      "09135100"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "fra": [
+        "Poher Communauté"
+      ]
+    },
+    "country": "FRA",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.183559+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15396-2026"
+  },
+  {
+    "id": "15402-2026",
+    "title": "Sweden – Electrical engineering installation works – Ramavtal El",
+    "cpv_codes": [
+      "45315100",
+      "45311000",
+      "45311100",
+      "45311200",
+      "45315000",
+      "45316000",
+      "45317000",
+      "50711000",
+      "51100000",
+      "51110000",
+      "45315100",
+      "45311000",
+      "45311100",
+      "45311200",
+      "45315000",
+      "45316000",
+      "45317000",
+      "50711000",
+      "51100000",
+      "51110000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "swe": [
+        "Lejonfastigheter AB"
+      ]
+    },
+    "country": "SWE",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.183565+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15402-2026"
+  },
+  {
+    "id": "15436-2026",
+    "title": "Germany – Engineering services – Umnutzung Verwaltungsgebäude Ludwig-Erhard-Straße in Koblenz, Los 2 - Planungsleistungen der Technische Ausrüstung",
+    "cpv_codes": [
+      "71300000",
+      "71321300",
+      "71321400",
+      "71314100",
+      "71316000",
+      "71318100",
+      "71323100",
+      "71521000",
+      "71300000",
+      "71321300",
+      "71321400",
+      "71314100",
+      "71316000",
+      "71318100",
+      "71323100",
+      "71521000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "deu": [
+        "Wirtschaftsförderungsgesellschaft Koblenz mbH"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.183571+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15436-2026"
+  },
+  {
+    "id": "15451-2026",
+    "title": "Austria – Plumbing and sanitary works – 16., Josef-Weinheber-Platz 6-10",
+    "cpv_codes": [
+      "45330000",
+      "45453100",
+      "45324000",
+      "45331000",
+      "45332000",
+      "45332200",
+      "45331210",
+      "45315700",
+      "45330000",
+      "45453100",
+      "45324000",
+      "45331000",
+      "45332000",
+      "45332200",
+      "45331210",
+      "45315700"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "deu": [
+        "Stadt Wien - Wiener Wohnen"
+      ]
+    },
+    "country": "AUT",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.183577+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15451-2026"
+  },
+  {
+    "id": "15471-2026",
+    "title": "Poland – Fuel oils – Zakup wraz z dostawą oleju opałowego lekkiego do jednostek organizacyjnych Powiatu Kieleckiego (z podziałem na 5 części)",
+    "cpv_codes": [
+      "09135000",
+      "09135000",
+      "09135000",
+      "09135000",
+      "09135000",
+      "09135000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "pol": [
+        "Powiat Kielecki - Starostwo Powiatowe w Kielcach"
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.183583+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15471-2026"
+  },
+  {
+    "id": "15484-2026",
+    "title": "Italy – Electricity, heating, solar and nuclear energy – 4560/AZI: PROCEDURA APERTA PER L’AFFIDAMENTO DELLA FORNITURA DELL’ENERGIA ELETTRICA 2026 PER IL SII DI ACEA ATO 5 S.P.A. – LOTTO UNICO",
+    "cpv_codes": [
+      "09300000",
+      "09300000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "ita": [
+        "Acea S.p.A."
+      ]
+    },
+    "country": "ITA",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.183589+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15484-2026"
+  },
+  {
+    "id": "15492-2026",
+    "title": "France – Electricity – Fourniture et acheminement en électricité et services associés",
+    "cpv_codes": [
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "fra": [
+        "Le Boulou"
+      ]
+    },
+    "country": "FRA",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.471346+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15492-2026"
+  },
+  {
+    "id": "15508-2026",
+    "title": "Bulgaria – District heating – Доставка на топлинна енергия за нуждите на административните сгради и детски градини находящи се на територията на Столична община - район „Люлин“ за две години",
+    "cpv_codes": [
+      "09323000",
+      "09323000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "bul": [
+        "РАЙОН \"ЛЮЛИН\""
+      ]
+    },
+    "country": "BGR",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.471365+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15508-2026"
+  },
+  {
+    "id": "15526-2026",
+    "title": "Poland – Gas oils – DOSTAWA OLEJU NAPĘDOWEGO I OLEJU OPAŁOWEGO",
+    "cpv_codes": [
+      "09134000",
+      "09134000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "pol": [
+        "Przedsiębiorstwo Gospodarki Komunalnej Sp. z o.o. w Zamościu"
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.471372+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15526-2026"
+  },
+  {
+    "id": "15550-2026",
+    "title": "Lithuania – Electricity – (10162-2) Elektros energijos iš AEI parko tiekimas (NUTRAUKTAS)",
+    "cpv_codes": [
+      "09310000",
+      "09310000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "lit": [
+        "AB KN Energies (PV)"
+      ]
+    },
+    "country": "LTU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.471377+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15550-2026"
+  },
+  {
+    "id": "15612-2026",
+    "title": "Bulgaria – Diesel fuel – Доставка на Дизелово гориво, предназначено за нуждите на ОП „Регионално депо за неопасни отпадъци“ – Габрово",
+    "cpv_codes": [
+      "09134200",
+      "09134200"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "bul": [
+        "ОБЩИНА ГАБРОВО"
+      ]
+    },
+    "country": "BGR",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.471382+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15612-2026"
+  },
+  {
+    "id": "15688-2026",
+    "title": "Spain – Electricity – Suministro de energía eléctrica para las instalaciones del Ayuntamiento de Soto del Barco",
+    "cpv_codes": [
+      "09310000",
+      "09310000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "spa": [
+        "Alcaldía del Ayuntamiento de Soto del Barco"
+      ]
+    },
+    "country": "ESP",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.471387+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15688-2026"
+  },
+  {
+    "id": "15714-2026",
+    "title": "Poland – Steam, hot water and associated products – ZP 29/25 Dostawa energii cieplnej w gorącej wodzie",
+    "cpv_codes": [
+      "09320000",
+      "09320000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "pol": [
+        "Wojewódzki Specjalistyczny Szpital im. dr Wł. Biegańskiego w Łodzi"
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.471394+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15714-2026"
+  },
+  {
+    "id": "15734-2026",
+    "title": "Germany – Engineering design services – Fachplanung Bauphysik (Lph 1-4) Dünsbergtalbegegnungsstätte Gemeinde Biebertal",
+    "cpv_codes": [
+      "71320000",
+      "71314310",
+      "71300000",
+      "71312000",
+      "71320000",
+      "71314310",
+      "71300000",
+      "71312000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "deu": [
+        "Gemeinde Biebertal"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.471399+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15734-2026"
+  },
+  {
+    "id": "15849-2026",
+    "title": "Netherlands – Energy-efficiency consultancy services – Lokale Aanpak Energiearmoede",
+    "cpv_codes": [
+      "71314300",
+      "85320000",
+      "71314300",
+      "85320000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "nld": [
+        "Gemeente Zevenaar"
+      ]
+    },
+    "country": "NLD",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.471404+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15849-2026"
+  },
+  {
+    "id": "15855-2026",
+    "title": "Poland – Electricity – Kompleksowa dostawa energii elektrycznej do Obiektów Morskiego Oddziału Straży Granicznej",
+    "cpv_codes": [
+      "09310000",
+      "65310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "09310000",
+      "65310000",
+      "65310000",
+      "65310000",
+      "65310000",
+      "65310000",
+      "65310000",
+      "65310000",
+      "65310000",
+      "65310000",
+      "65310000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "pol": [
+        "MORSKI ODDZIAŁ STRAŻY GRANICZNEJ"
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.471409+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15855-2026"
+  },
+  {
+    "id": "15889-2026",
+    "title": "Bulgaria – Electricity, heating, solar and nuclear energy – Доставка на топлинна енергия за нуждите на ОУ \"Стоян Михайловски\" гр.Варна",
+    "cpv_codes": [
+      "09300000",
+      "09300000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "bul": [
+        "ОСНОВНО УЧИЛИЩЕ \"СТОЯН МИХАЙЛОВСКИ\""
+      ]
+    },
+    "country": "BGR",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.761054+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15889-2026"
+  },
+  {
+    "id": "15958-2026",
+    "title": "Poland – Electricity – Dostawa energii elektrycznej dla Spółki Mazowiecki Port Lotniczy Warszawa-Modlin Sp. z o.o. na rok 2026",
+    "cpv_codes": [
+      "09310000",
+      "09300000",
+      "09310000",
+      "09300000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "pol": [
+        "Mazowiecki Port Lotniczy Warszawa-Modlin Sp. z o.o."
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.761081+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15958-2026"
+  },
+  {
+    "id": "15996-2026",
+    "title": "Poland – Gas oils – Przedmiotem zamówienia są „Sukcesywne dostawy oleju napędowego w ilości maksymalnej 650 m3 w okresie 12 miesięcy. Minimalna ilość oleju napędowego, który Zamawiający będzie zobowiązany odebrać wynosi 550m3.",
+    "cpv_codes": [
+      "09134000",
+      "09134000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "pol": [
+        "Przedsiębiorstwo Komunikacji Miejskiej sp. z o.o."
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.761091+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/15996-2026"
+  },
+  {
+    "id": "16026-2026",
+    "title": "Poland – Electricity, heating, solar and nuclear energy – Sprzedaż i dostawa energii cieplnej do budynków Muzeum Górnośląskiego w Bytomiu",
+    "cpv_codes": [
+      "09300000",
+      "09000000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "pol": [
+        "MUZEUM GÓRNOŚLĄSKIE W BYTOMIU"
+      ]
+    },
+    "country": "POL",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.761099+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/16026-2026"
+  },
+  {
+    "id": "16073-2026",
+    "title": "France – Petroleum and distillates – Fourniture de carburants pour le parc automobile",
+    "cpv_codes": [
+      "09130000",
+      "09132100",
+      "09132300",
+      "09134000",
+      "09130000",
+      "09132100",
+      "09132300",
+      "09134000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "fra": [
+        "COMMUNAUTE D'AGGLOMERATION BAR LE DUC SUD MEUSE",
+        "CENTRE INTERCOMMUNAL D'ACTION SOCIALE BAR LE DUC SUD MEUSE",
+        "VILLE DE BAR-LE-DUC"
+      ]
+    },
+    "country": "FRA",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.761107+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/16073-2026"
+  },
+  {
+    "id": "16086-2026",
+    "title": "Slovakia – Natural gas – Zabezpečenie dodávok plynu pre MPRV SR a jeho rezortné organizácie",
+    "cpv_codes": [
+      "09123000",
+      "09123000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "slk": [
+        "Ministerstvo pôdohospodárstva a rozvoja vidieka Slovenskej republiky"
+      ]
+    },
+    "country": "SVK",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.761113+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/16086-2026"
+  },
+  {
+    "id": "16123-2026",
+    "title": "Romania – Medical consumables – MATERIALE SANITARE SI CONSUMABILE MEDICALE (I)",
+    "cpv_codes": [
+      "33140000",
+      "33140000",
+      "33199000",
+      "33141220",
+      "33141000",
+      "33171100",
+      "33171200",
+      "33140000",
+      "31711140",
+      "33141300",
+      "33141411",
+      "31712310",
+      "31712310",
+      "31712310",
+      "33141420",
+      "09221200",
+      "38437100",
+      "33793000",
+      "33721100",
+      "33140000",
+      "33140000",
+      "38434520",
+      "33140000",
+      "33140000",
+      "24959100",
+      "33141615",
+      "33141411",
+      "18143000",
+      "33194120",
+      "42122230",
+      "33140000",
+      "33141000",
+      "33141641",
+      "33141220",
+      "33141641",
+      "33141641"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "ron": [
+        "SPITALUL CLINIC DE RECUPERARE IASI"
+      ]
+    },
+    "country": "ROU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.761120+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/16123-2026"
+  },
+  {
+    "id": "16133-2026",
+    "title": "Germany – Construction work – IPA-Bauprojekt: Neubau Erweiterungsgebäude OP-Säle (EOP)IPA-Bauprojekt: Neubau Erweiterungsgebäude OP-Säle (EOP)",
+    "cpv_codes": [
+      "45000000",
+      "71000000",
+      "71200000",
+      "71221000",
+      "71222000",
+      "71322500",
+      "71327000",
+      "71250000",
+      "71314000",
+      "71315210",
+      "71321000",
+      "71322100",
+      "45223220",
+      "45220000",
+      "45223000",
+      "45223500",
+      "45113000",
+      "45443000",
+      "45262800",
+      "45214400",
+      "45233200",
+      "45221250",
+      "45311000",
+      "45331000",
+      "45332200",
+      "45332300",
+      "45332400",
+      "45351000",
+      "45317000",
+      "45000000",
+      "71000000",
+      "71200000",
+      "71221000",
+      "71222000",
+      "71322500",
+      "71327000",
+      "71250000",
+      "71314000",
+      "71315210",
+      "71321000",
+      "71322100",
+      "45223220",
+      "45220000",
+      "45223000",
+      "45223500",
+      "45113000",
+      "45443000",
+      "45262800",
+      "45214400",
+      "45233200",
+      "45221250",
+      "45311000",
+      "45331000",
+      "45332200",
+      "45332300",
+      "45332400",
+      "45351000",
+      "45317000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "deu": [
+        "Universitätsklinikum Aachen AöR"
+      ]
+    },
+    "country": "DEU",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.761126+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/16133-2026"
+  },
+  {
+    "id": "16142-2026",
+    "title": "Latvia – Fuels – Degvielas iegāde SIA “LK Komunālie pakalpojumi” saimnieciskās darbības nodrošināšanai",
+    "cpv_codes": [
+      "09100000",
+      "09100000",
+      "09100000",
+      "09100000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "lav": [
+        "Sabiedrība ar ierobežotu atbildību \"LK Komunālie pakalpojumi\""
+      ]
+    },
+    "country": "LVA",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.761132+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/16142-2026"
+  },
+  {
+    "id": "16147-2026",
+    "title": "Sweden – Electricity – Elenergi - Stiftelsen Skansen",
+    "cpv_codes": [
+      "09310000",
+      "09310000"
+    ],
+    "publication_date": "2026-01-12+01:00",
+    "authority": {
+      "swe": [
+        "Adda Inköpscentral AB"
+      ]
+    },
+    "country": "SWE",
+    "source": "TED-Europa",
+    "fetched_at": "2026-04-12T15:06:43.761138+00:00",
+    "link": "https://ted.europa.eu/en/notice/-/detail/16147-2026"
+  }
+]
