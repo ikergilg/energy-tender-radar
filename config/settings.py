@@ -19,8 +19,10 @@ LOGS_DIR = BASE_DIR / "logs"
 # --- CONFIGURACIÓN DE LA IA ---
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL = "llama-3.3-70b-versatile"
-GROQ_MAX_TOKENS = 1000
+# Modelo y limite de salida configurables en .env (Groq retira modelos con el tiempo).
+# Los modelos gpt-oss razonan antes de responder y ese razonamiento cuenta en max_tokens.
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "2000"))
 AI_MODEL = "claude-sonnet-4-20250514"
 AI_MAX_TOKENS = 1000
 

@@ -1,5 +1,5 @@
 """
-Modulo de analisis con IA: envia licitaciones a Groq (Llama 3) y extrae inteligencia.
+Modulo de analisis con IA: envia licitaciones a un modelo de Groq (GROQ_MODEL en .env) y extrae inteligencia.
 Groq es gratuito para desarrollo y usa modelos open source de alta calidad.
 """
 import json
@@ -91,13 +91,14 @@ def analyze_batch(
     delay_seconds: float = 0.5
 ) -> list[dict]:
     """
-    Analiza un lote de licitaciones con Groq/Llama.
-    max_items: cuantas licitaciones analizar
+    Analiza un lote de licitaciones con Groq.
+    max_items: cuantas licitaciones analizar (las demas se devuelven sin analisis)
     delay_seconds: pausa entre llamadas (Groq es muy rapido)
+    Devuelve siempre todas las licitaciones, para que se guarden en la base de datos.
     """
     if not GROQ_API_KEY:
-        logger.error("GROQ_API_KEY no configurada en .env")
-        return []
+        logger.error("GROQ_API_KEY no configurada en .env — se guardan sin analisis IA")
+        return [_without_analysis(t) for t in tenders]
 
     client = Groq(api_key=GROQ_API_KEY)
     subset = tenders[:max_items]
@@ -109,19 +110,20 @@ def analyze_batch(
         logger.info(f"Analizando [{i}/{len(subset)}]: {tender.get('title','')[:60]}")
         analysis = analyze_tender(tender, client)
 
-        enriched = {**tender}
         if analysis:
-            enriched["ai_analysis"] = analysis
-            enriched["ai_analyzed"] = True
+            results.append({**tender, "ai_analysis": analysis, "ai_analyzed": True})
         else:
-            enriched["ai_analysis"] = None
-            enriched["ai_analyzed"] = False
-
-        results.append(enriched)
+            results.append(_without_analysis(tender))
 
         if i < len(subset):
             time.sleep(delay_seconds)
 
     success = sum(1 for r in results if r["ai_analyzed"])
     logger.info(f"Analisis completado: {success}/{len(subset)} exitosos")
+
+    results += [_without_analysis(t) for t in tenders[max_items:]]
     return results
+
+
+def _without_analysis(tender: dict) -> dict:
+    return {**tender, "ai_analysis": None, "ai_analyzed": False}

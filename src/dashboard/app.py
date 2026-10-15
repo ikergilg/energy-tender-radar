@@ -1,7 +1,7 @@
 """
 Dashboard web profesional para Energy Tenders Intelligence.
 Servidor: FastAPI + uvicorn
-Ejecutar: venv\Scripts\python src/dashboard/app.py
+Ejecutar: venv/Scripts/python src/dashboard/app.py
 """
 import json
 import sqlite3
@@ -14,7 +14,7 @@ import uvicorn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from config.settings import DB_PATH
-from src.processing.database import init_database, query_tenders
+from src.processing.database import init_database, query_tenders, count_tenders
 
 app = FastAPI(title="Energy Tenders Intelligence")
 
@@ -33,13 +33,15 @@ def get_tenders(
     limit: int = Query(200),
 ):
     init_database()
-    results = query_tenders(
-        country=country if country and country != "all" else None,
-        technology=technology if technology and technology != "all" else None,
-        min_score=min_score,
-        limit=limit,
-    )
-    return JSONResponse(content=results)
+    filters = {
+        "country": country if country and country != "all" else None,
+        "technology": technology if technology and technology != "all" else None,
+        "min_score": min_score,
+    }
+    results = query_tenders(**filters, limit=limit)
+    # Total con los mismos filtros, para que la tabla indique si se ha cortado
+    total = count_tenders(**filters)
+    return JSONResponse(content=results, headers={"X-Total-Count": str(total)})
 
 
 @app.get("/api/stats")

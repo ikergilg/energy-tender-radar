@@ -30,7 +30,7 @@ Ejecutar todos los tests:
 
 ## Parametros configurables
 En run_pipeline.py puedes ajustar:
-- max_pages: paginas de TED a descargar (1 pagina = 50 licitaciones)
+- max_pages: paginas de TED a descargar (1 pagina = 100 licitaciones, las mas recientes primero)
 - max_ai_items: cuantas licitaciones analizar con IA por ejecucion
 - days_back: ventana de dias hacia atras (por defecto 90)
 
@@ -48,5 +48,5 @@ https://ted.europa.eu
 Licitaciones publicas oficiales de la Union Europea.
 
 ## Modelo de IA
-Groq API con Llama 3.3-70b
+Groq API. Modelo configurable con GROQ_MODEL en .env (por defecto openai/gpt-oss-120b).
 Gratuito para uso de desarrollo y empresarial moderado.

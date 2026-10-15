@@ -26,10 +26,20 @@ class TedFetcher(BaseFetcher):
     def _build_search_body(days_back: int = 90) -> dict:
         cutoff_date = datetime.now(timezone.utc) - timedelta(days=days_back)
         date_str = cutoff_date.strftime("%Y%m%d")
-        query = f"(PC=09* OR PC=45315* OR PC=71314*) AND PD>={date_str}"
+        # Sin SORT la API devuelve primero las mas antiguas (las del dia -days_back)
+        query = (
+            f"(PC=09* OR PC=45315* OR PC=71314*) AND PD>={date_str} "
+            "SORT BY publication-date DESC"
+        )
         return {
             "query": query,
-            "fields": ["ND", "TI", "PD", "AU", "PC", "CY"],
+            "fields": [
+                "ND", "TI", "PD", "AU", "PC", "CY",
+                "deadline-receipt-tender-date-lot",
+                "estimated-value-proc", "estimated-value-cur-proc",
+                "description-proc",
+            ],
+            "limit": 100,  # por defecto la API devuelve solo 10 por pagina
             "page": 1,
             "paginationMode": "ITERATION",
             "onlyLatestVersions": True
@@ -122,19 +132,18 @@ class TedFetcher(BaseFetcher):
                     return val[0] if val else default
                 return val if val is not None else default
 
-            title_raw = notice.get("TI", {})
-            if isinstance(title_raw, dict):
-                title = (
-                    title_raw.get("ENG")
-                    or title_raw.get("eng")
-                    or title_raw.get("SPA")
-                    or title_raw.get("spa")
-                    or next(iter(title_raw.values()), "")
-                )
-            elif isinstance(title_raw, str):
-                title = title_raw
-            else:
-                title = ""
+            title = self._pick_language(notice.get("TI", {}))
+
+            # Una licitacion puede tener varios lotes: el plazo que manda es el primero
+            deadlines = notice.get("deadline-receipt-tender-date-lot") or []
+            if isinstance(deadlines, str):
+                deadlines = [deadlines]
+            deadline = min(deadlines, key=lambda d: d[:10]) if deadlines else ""
+
+            # El valor estimado viene en la moneda local (EUR, PLN, CZK...)
+            amount = safe_get("estimated-value-proc")
+            currency = safe_get("estimated-value-cur-proc")
+            budget = f"{amount} {currency}".strip() if amount else ""
 
             return {
                 "id": safe_get("ND"),
@@ -146,7 +155,30 @@ class TedFetcher(BaseFetcher):
                 "source": "TED-Europa",
                 "fetched_at": datetime.now(timezone.utc).isoformat(),
                 "link": f"https://ted.europa.eu/en/notice/-/detail/{safe_get('ND')}",
+                "deadline": deadline,
+                "budget": budget,
+                "description": self._pick_language(notice.get("description-proc", {})),
             }
         except Exception as e:
             logger.warning(f"Error extrayendo notice: {e}")
             return None
+
+    @staticmethod
+    def _pick_language(texts) -> str:
+        """
+        Elige un texto de un campo multilingue de TED ({"eng": ..., "ces": ...}).
+        Prioridad: ingles, espanol, cualquier otro idioma disponible.
+        """
+        if isinstance(texts, str):
+            return texts
+        if not isinstance(texts, dict) or not texts:
+            return ""
+        for lang in ("ENG", "eng", "SPA", "spa"):
+            if texts.get(lang):
+                value = texts[lang]
+                break
+        else:
+            value = next(iter(texts.values()), "")
+        if isinstance(value, list):
+            value = value[0] if value else ""
+        return value or ""

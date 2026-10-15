@@ -46,3 +46,51 @@ def test_extract_notice_missing_fields():
     assert result is not None
     assert result["id"] == ""
     assert result["title"] == "Sin titulo"
+
+
+def test_search_body_sorts_newest_first():
+    """La busqueda debe traer primero las licitaciones mas recientes."""
+    body = TedFetcher._build_search_body(days_back=90)
+    assert body["query"].endswith("SORT BY publication-date DESC")
+
+
+def test_search_body_requests_100_per_page():
+    """Sin limit la API devuelve solo 10 avisos por pagina."""
+    body = TedFetcher._build_search_body(days_back=90)
+    assert body["limit"] == 100
+
+
+def test_search_body_requests_deadline_budget_description():
+    body = TedFetcher._build_search_body(days_back=90)
+    for field in ("deadline-receipt-tender-date-lot", "estimated-value-proc",
+                  "estimated-value-cur-proc", "description-proc"):
+        assert field in body["fields"]
+
+
+def test_extract_notice_deadline_takes_earliest_lot():
+    fetcher = TedFetcher()
+    notice = {"ND": "1-2026", "deadline-receipt-tender-date-lot": [
+        "2026-11-19+01:00", "2026-11-16+02:00"]}
+    assert fetcher._extract_notice(notice)["deadline"] == "2026-11-16+02:00"
+
+
+def test_extract_notice_budget_includes_currency():
+    fetcher = TedFetcher()
+    notice = {"ND": "1-2026", "estimated-value-proc": "12900000",
+              "estimated-value-cur-proc": "CZK"}
+    assert fetcher._extract_notice(notice)["budget"] == "12900000 CZK"
+
+
+def test_extract_notice_description_prefers_english():
+    fetcher = TedFetcher()
+    notice = {"ND": "1-2026", "description-proc": {
+        "ces": "Predmetem zakazky...", "eng": "Supply of electricity"}}
+    assert fetcher._extract_notice(notice)["description"] == "Supply of electricity"
+
+
+def test_extract_notice_without_new_fields_leaves_them_empty():
+    fetcher = TedFetcher()
+    result = fetcher._extract_notice({"ND": "1-2026"})
+    assert result["deadline"] == ""
+    assert result["budget"] == ""
+    assert result["description"] == ""

@@ -110,3 +110,78 @@ def test_query_with_min_score():
     results = query_tenders(min_score=4)
     assert len(results) == 1
     assert results[0]["title"] == "High Score"
+
+
+def _tender(tid, score=None, **extra):
+    """Licitacion minima; con score se marca como analizada por IA."""
+    t = {
+        "id": tid, "title": f"Tender {tid}", "category": "Electricity",
+        "cpv_codes": [], "country": "Spain", "country_code": "ESP",
+        "authority": "", "publication_date": "2026-10-15",
+        "is_energy_relevant": True, "source": "TED", "fetched_at": "",
+        "processed_at": "", "ai_analyzed": score is not None,
+        "ai_analysis": {"technology": "Solar PV", "strategic_score": score,
+                        "strategic_reason": "Motivo"} if score is not None else None,
+    }
+    t.update(extra)
+    return t
+
+
+def test_reinsert_without_analysis_keeps_previous_analysis():
+    """Un fallo de IA en una ejecucion posterior no debe borrar el analisis previo."""
+    insert_tenders([_tender("K1", score=5)])
+    insert_tenders([_tender("K1")])
+    row = query_tenders()[0]
+    assert row["ai_analyzed"] == 1
+    assert row["ai_strategic_score"] == 5
+    assert row["ai_technology"] == "Solar PV"
+
+
+def test_reinsert_backfills_empty_fields():
+    """Filas antiguas sin plazo/presupuesto se completan al volver a descargarlas."""
+    insert_tenders([_tender("B1", deadline="", budget="", description="")])
+    insert_tenders([_tender("B1", deadline="2026-11-19", budget="500 EUR",
+                            description="Supply of electricity")])
+    row = query_tenders()[0]
+    assert row["deadline"] == "2026-11-19"
+    assert row["budget"] == "500 EUR"
+    assert row["description"] == "Supply of electricity"
+
+
+def test_reinsert_with_empty_fields_keeps_existing_values():
+    insert_tenders([_tender("B2", deadline="2026-11-19", budget="500 EUR")])
+    insert_tenders([_tender("B2", deadline="", budget="")])
+    row = query_tenders()[0]
+    assert row["deadline"] == "2026-11-19"
+    assert row["budget"] == "500 EUR"
+
+
+def test_query_min_score_1_includes_unanalyzed():
+    """El filtro por defecto del dashboard (1+) debe mostrar tambien las no analizadas."""
+    insert_tenders([_tender("U1"), _tender("A1", score=3)])
+    results = query_tenders(min_score=1)
+    assert [r["id"] for r in results] == ["A1", "U1"]
+
+
+def test_api_tenders_default_includes_unanalyzed():
+    from fastapi.testclient import TestClient
+    from src.dashboard.app import app
+    insert_tenders([_tender("U2"), _tender("A2", score=4)])
+    response = TestClient(app).get("/api/tenders")
+    assert response.status_code == 200
+    assert {r["id"] for r in response.json()} == {"U2", "A2"}
+
+
+def test_api_tenders_reports_total_when_truncated():
+    """Si la tabla corta en limit, la API indica cuantas hay en total con esos filtros."""
+    from fastapi.testclient import TestClient
+    from src.dashboard.app import app
+    insert_tenders([_tender("L1"), _tender("L2", score=4), _tender("L3", score=5)])
+    client = TestClient(app)
+
+    response = client.get("/api/tenders", params={"limit": 2})
+    assert len(response.json()) == 2
+    assert response.headers["X-Total-Count"] == "3"
+
+    filtered = client.get("/api/tenders", params={"limit": 2, "min_score": 5})
+    assert filtered.headers["X-Total-Count"] == "1"

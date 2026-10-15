@@ -103,6 +103,27 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
         ).fetchone()
 
         if existing:
+            # Completar campos que faltaban sin borrar los que ya habia
+            conn.execute("""
+                UPDATE tenders SET
+                    tender_link = COALESCE(NULLIF(?, ''), tender_link),
+                    deadline    = COALESCE(NULLIF(?, ''), deadline),
+                    budget      = COALESCE(NULLIF(?, ''), budget),
+                    description = COALESCE(NULLIF(?, ''), description)
+                WHERE id = ?
+            """, (
+                t.get("link", ""),
+                t.get("deadline", ""),
+                t.get("budget", ""),
+                t.get("description", ""),
+                t.get("id"),
+            ))
+            updated_count += 1
+
+            # Si la IA fallo o no se llego a analizar, se conserva el analisis previo
+            if not t.get("ai_analyzed"):
+                continue
+
             conn.execute("""
                 UPDATE tenders SET
                     ai_technology          = ?,
@@ -125,7 +146,7 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 ai.get("strategic_reason"),
                 ai.get("target_company"),
                 ai.get("market_signal"),
-                1 if t.get("ai_analyzed") else 0,
+                1,
                 ai.get("strategic_reason_en"),
                 ai.get("strategic_reason_ca"),
                 ai.get("market_signal_en"),
@@ -135,7 +156,6 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 ai.get("title_ca"),
                 t.get("id"),
             ))
-            updated_count += 1
         else:
             conn.execute("""
                 INSERT INTO tenders VALUES (
@@ -213,23 +233,45 @@ def query_tenders(
     Consulta licitaciones con filtros opcionales.
     Ejemplo: query_tenders(country='Germany', min_score=4)
     """
+    where, params = _tender_filters(country, min_score, technology)
+    query = "SELECT * FROM tenders" + where
+    query += " ORDER BY ai_strategic_score DESC, publication_date DESC LIMIT ?"
+    params.append(limit)
+
     conn = get_connection()
-    query = "SELECT * FROM tenders WHERE 1=1"
+    rows = conn.execute(query, params).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
+
+
+def count_tenders(
+    country: str = None,
+    min_score: int = None,
+    technology: str = None,
+) -> int:
+    """
+    Cuenta las licitaciones que cumplen los mismos filtros que query_tenders.
+    """
+    where, params = _tender_filters(country, min_score, technology)
+    conn = get_connection()
+    total = conn.execute("SELECT COUNT(*) FROM tenders" + where, params).fetchone()[0]
+    conn.close()
+    return total
+
+
+def _tender_filters(country, min_score, technology) -> tuple[str, list]:
+    query = " WHERE 1=1"
     params = []
 
     if country:
         query += " AND country = ?"
         params.append(country)
-    if min_score is not None:
+    # Score 1+ equivale a "todas": incluye las que aun no tienen analisis IA (score NULL)
+    if min_score is not None and min_score > 1:
         query += " AND ai_strategic_score >= ?"
         params.append(min_score)
     if technology:
         query += " AND ai_technology LIKE ?"
         params.append(f"%{technology}%")
 
-    query += " ORDER BY ai_strategic_score DESC, publication_date DESC"
-    query += f" LIMIT {limit}"
-
-    rows = conn.execute(query, params).fetchall()
-    conn.close()
-    return [dict(row) for row in rows]
+    return query, params

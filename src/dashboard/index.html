@@ -217,7 +217,7 @@ const i18n = {
   ca:{filterTitle:"Filtres",lCountry:"País",lTech:"Tecnologia",lScore:"Score mínim IA",lAllCountry:"Tots els països",lAllTech:"Totes",tableTitle:"Licitacions trobades",lExport:"Exportar Excel",updateLabel:"Actualitzar dades",lUpdated:"Dades actualitzades",lSource:"Font: TED Europa",lDays:"Últims 90 dies",lDays2:"últims 90 dies",lTotal:"Licitacions",lAnalyzed:"Analitzades IA",lWithScore:"amb score estratègic",lAvg:"Score mitjà",lTopCountry:"País líder",lTh1:"Títol",lTh2:"País",lTh3:"Tecnologia",lTh4:"Score IA",lTh5:"Data",lDf1:"País",lDf2:"Tecnologia",lDf3:"Autoritat",lDf4:"Publicada",lIns1:"Anàlisi estratègica",lIns2:"Senyal de mercat",lEmpty:"No hi ha licitacions amb aquests filtres",updating:"Actualitzant dades...",updateOk:"Pipeline iniciat. Les dades s'actualitzaran en ~30 segons.",updateErr:"Error en iniciar el pipeline.",lBtnTED:"Veure a TED Europa",lBtnPortal:"Portal del país",lDf5:"Data límit",lDf6:"Pressupost",lDesc:"Descripció"}
 };
 
-let lang="es", allTenders=[], minScore=1;
+let lang="es", allTenders=[], totalTenders=0, minScore=1;
 
 function t(k){ return i18n[lang][k]||k; }
 
@@ -257,6 +257,7 @@ async function loadTenders(){
   try{
     const r=await fetch(url);
     allTenders=await r.json();
+    totalTenders=Number(r.headers.get("X-Total-Count"))||allTenders.length;
     populateFilters(allTenders);
     renderTable(allTenders);
   }catch(e){}
@@ -275,7 +276,9 @@ function populateFilters(data){
 function renderTable(data){
   const tbody=document.getElementById("tbody");
   const empty=document.getElementById("emptyState");
-  document.getElementById("tableTitle").textContent=`${t("tableTitle")} — ${data.length}`;
+  // Si la API ha cortado en limit, mostrar "200 / 1234"
+  const shown = totalTenders>data.length ? `${data.length} / ${totalTenders}` : data.length;
+  document.getElementById("tableTitle").textContent=`${t("tableTitle")} — ${shown}`;
   if(!data.length){tbody.innerHTML="";empty.style.display="block";return;}
   empty.style.display="none";
   tbody.innerHTML=data.map((d,i)=>`
@@ -346,8 +349,10 @@ function selectRow(idx){
   document.getElementById("btnPortal").href = portalUrl;
   document.getElementById("dDeadline").textContent =
     d.deadline || "—";
+  // budget llega como "12900000 CZK"; filas antiguas pueden traer solo el numero
+  const [amount, currency] = (d.budget || "").split(" ");
   document.getElementById("dBudget").textContent =
-    d.budget ? Number(d.budget).toLocaleString() + " €" : "—";
+    amount ? Number(amount).toLocaleString() + " " + (currency || "€") : "—";
   const desc = d.description || "";
   const descBlock = document.getElementById("dDescBlock");
   document.getElementById("dDesc").textContent =
