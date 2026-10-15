@@ -185,3 +185,32 @@ def test_api_tenders_reports_total_when_truncated():
 
     filtered = client.get("/api/tenders", params={"limit": 2, "min_score": 5})
     assert filtered.headers["X-Total-Count"] == "1"
+
+
+def test_get_analyzed_ids_returns_only_analyzed():
+    from src.processing.database import get_analyzed_ids
+    insert_tenders([_tender("A1", score=3), _tender("U1")])
+    assert get_analyzed_ids() == {"A1"}
+
+
+def test_filter_options_lists_every_country_and_technology():
+    """Las opciones de filtro salen de toda la tabla, no del resultado filtrado."""
+    from src.processing.database import filter_options
+    insert_tenders([
+        _tender("F1", score=3, country="Spain"),
+        _tender("F2", country="Germany"),
+        {**_tender("F3", score=4, country="Poland"),
+         "ai_analysis": {"technology": "Wind Onshore", "strategic_score": 4}},
+    ])
+    assert filter_options() == {
+        "countries": ["Germany", "Poland", "Spain"],
+        "technologies": ["Solar PV", "Wind Onshore"],
+    }
+
+
+def test_api_filters_ignores_current_selection():
+    from fastapi.testclient import TestClient
+    from src.dashboard.app import app
+    insert_tenders([_tender("G1", country="Spain"), _tender("G2", country="Germany")])
+    response = TestClient(app).get("/api/filters", params={"country": "Spain"})
+    assert response.json()["countries"] == ["Germany", "Spain"]

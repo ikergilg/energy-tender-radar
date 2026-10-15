@@ -14,7 +14,9 @@ import uvicorn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from config.settings import DB_PATH
-from src.processing.database import init_database, query_tenders, count_tenders
+from src.processing.database import (
+    init_database, query_tenders, count_tenders, filter_options,
+)
 
 app = FastAPI(title="Energy Tenders Intelligence")
 
@@ -42,6 +44,13 @@ def get_tenders(
     # Total con los mismos filtros, para que la tabla indique si se ha cortado
     total = count_tenders(**filters)
     return JSONResponse(content=results, headers={"X-Total-Count": str(total)})
+
+
+@app.get("/api/filters")
+def get_filters():
+    # Opciones de toda la tabla: no dependen del filtro seleccionado
+    init_database()
+    return JSONResponse(content=filter_options())
 
 
 @app.get("/api/stats")

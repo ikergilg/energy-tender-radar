@@ -209,8 +209,8 @@ def log_pipeline_run(stats: dict) -> None:
     conn = get_connection()
     conn.execute("""
         INSERT INTO pipeline_runs
-            (started_at, status, raw_count, clean_count, ai_count, elapsed_secs)
-        VALUES (?, ?, ?, ?, ?, ?)
+            (started_at, status, raw_count, clean_count, ai_count, elapsed_secs, notes)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     """, (
         stats.get("started_at"),
         stats.get("status"),
@@ -218,9 +218,37 @@ def log_pipeline_run(stats: dict) -> None:
         stats.get("clean_count", 0),
         stats.get("ai_analyzed_count", 0),
         stats.get("elapsed_seconds", 0),
+        "; ".join(stats.get("errors", [])),
     ))
     conn.commit()
     conn.close()
+
+
+def get_analyzed_ids() -> set[str]:
+    """
+    IDs de las licitaciones que ya tienen analisis IA guardado.
+    """
+    conn = get_connection()
+    rows = conn.execute("SELECT id FROM tenders WHERE ai_analyzed = 1").fetchall()
+    conn.close()
+    return {row["id"] for row in rows}
+
+
+def filter_options() -> dict:
+    """
+    Paises y tecnologias de toda la tabla, para los desplegables del dashboard.
+    """
+    conn = get_connection()
+    countries = [row[0] for row in conn.execute(
+        "SELECT DISTINCT country FROM tenders "
+        "WHERE country IS NOT NULL AND country <> '' ORDER BY country"
+    )]
+    technologies = [row[0] for row in conn.execute(
+        "SELECT DISTINCT ai_technology FROM tenders "
+        "WHERE ai_technology IS NOT NULL AND ai_technology <> '' ORDER BY ai_technology"
+    )]
+    conn.close()
+    return {"countries": countries, "technologies": technologies}
 
 
 def query_tenders(

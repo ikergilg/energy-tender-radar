@@ -218,6 +218,7 @@ const i18n = {
 };
 
 let lang="es", allTenders=[], totalTenders=0, minScore=1;
+let filterOptions={countries:[],technologies:[]};
 
 function t(k){ return i18n[lang][k]||k; }
 
@@ -234,6 +235,7 @@ function changeLang(l){
     const el=document.getElementById(id);
     if(el) el.textContent=t(id);
   });
+  populateFilters();
   renderTable(allTenders);
 }
 
@@ -258,14 +260,23 @@ async function loadTenders(){
     const r=await fetch(url);
     allTenders=await r.json();
     totalTenders=Number(r.headers.get("X-Total-Count"))||allTenders.length;
-    populateFilters(allTenders);
     renderTable(allTenders);
   }catch(e){}
 }
 
-function populateFilters(data){
-  const countries=[...new Set(data.map(d=>d.country).filter(Boolean))].sort();
-  const techs=[...new Set(data.map(d=>d.ai_technology).filter(Boolean))].sort();
+// Las opciones salen de toda la tabla: si salieran del resultado filtrado,
+// al elegir un pais desaparecerian los demas del desplegable
+async function loadFilters(){
+  try{
+    const r=await fetch("/api/filters");
+    filterOptions=await r.json();
+    populateFilters();
+  }catch(e){}
+}
+
+function populateFilters(){
+  const countries=filterOptions.countries;
+  const techs=filterOptions.technologies;
   const fc=document.getElementById("fCountry");
   const ft=document.getElementById("fTech");
   const cv=fc.value, tv=ft.value;
@@ -385,7 +396,7 @@ async function runPipeline(){
     const data=await r.json();
     if(data.status==="started"){
       showToast(t("updateOk"),4000);
-      setTimeout(()=>{ loadStats(); loadTenders(); },35000);
+      setTimeout(()=>{ loadStats(); loadFilters(); loadTenders(); },35000);
     } else { showToast(t("updateErr"),3000); }
   }catch(e){ showToast(t("updateErr"),3000); }
   setTimeout(()=>{ btn.disabled=false; document.getElementById("updateLabel").textContent=t("updateLabel"); },35000);
@@ -410,6 +421,7 @@ function showToast(msg,ms=2500){
 }
 
 loadStats();
+loadFilters();
 loadTenders();
 </script>
 </body>

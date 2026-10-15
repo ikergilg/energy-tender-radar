@@ -1,6 +1,6 @@
 """
 Pipeline principal: ingesta + limpieza + analisis IA + base de datos.
-Ejecutar con: venv\Scripts\python run_pipeline.py
+Ejecutar con: venv/Scripts/python run_pipeline.py
 """
 import json
 from datetime import datetime, timezone
@@ -10,7 +10,9 @@ from loguru import logger
 from src.logger import setup_logger
 from src.ingestion.ted_fetcher import TedFetcher
 from src.processing.cleaner import process_raw_file
-from src.processing.database import init_database, insert_tenders, log_pipeline_run
+from src.processing.database import (
+    init_database, insert_tenders, log_pipeline_run, get_analyzed_ids,
+)
 from src.ai_layer.analyzer import analyze_batch
 from config.settings import RAW_DIR, PROCESSED_DIR
 
@@ -82,15 +84,24 @@ def run_pipeline(max_pages: int = 2, max_ai_items: int = 5) -> dict:
     # --- FASE 3: ANALISIS IA ---
     logger.info(f"[FASE 3/4] Iniciando analisis IA (primeras {max_ai_items})...")
     try:
-        enriched = analyze_batch(clean_data, max_items=max_ai_items)
+        enriched = analyze_batch(
+            clean_data, max_items=max_ai_items, skip_ids=get_analyzed_ids()
+        )
         analyzed_ok = sum(1 for r in enriched if r.get("ai_analyzed"))
+        ai_failed = sum(1 for r in enriched if r.get("ai_failed"))
         stats["ai_analyzed_count"] = analyzed_ok
+        if ai_failed:
+            stats["errors"].append(
+                f"{ai_failed} licitaciones no se pudieron analizar con IA (ver log)"
+            )
 
         ai_path = PROCESSED_DIR / f"tenders_ai_{timestamp}.json"
         with open(ai_path, "w", encoding="utf-8") as f:
             json.dump(enriched, f, ensure_ascii=False, indent=2)
 
-        logger.info(f"[FASE 3/4] Completada — {analyzed_ok}/{max_ai_items} analizadas")
+        logger.info(
+            f"[FASE 3/4] Completada — {analyzed_ok} analizadas, {ai_failed} fallidas"
+        )
 
     except Exception as e:
         error_msg = f"Error en analisis IA: {e}"
@@ -107,20 +118,25 @@ def run_pipeline(max_pages: int = 2, max_ai_items: int = 5) -> dict:
         logger.info(f"[FASE 4/4] Completada — {new} nuevas, {updated} actualizadas")
 
     except Exception as e:
+        # Sin guardar en base de datos la ejecucion no ha servido: el dashboard no cambia
         error_msg = f"Error en base de datos: {e}"
         logger.error(error_msg)
         stats["errors"].append(error_msg)
+        stats["status"] = "failed"
+        log_pipeline_run(stats)
+        return stats
 
     # --- RESUMEN FINAL ---
     elapsed = (datetime.now(timezone.utc) - start_time).total_seconds()
-    stats["status"] = "success"
+    # partial: datos guardados, pero algo no se completo (p. ej. analisis IA fallidos)
+    stats["status"] = "partial" if stats["errors"] else "success"
     stats["elapsed_seconds"] = round(elapsed, 2)
     log_pipeline_run(stats)
 
     logger.info("=" * 55)
     logger.info("  RESUMEN FINAL")
     logger.info("=" * 55)
-    logger.info(f"  Estado        : SUCCESS")
+    logger.info(f"  Estado        : {stats['status'].upper()}")
     logger.info(f"  Descargadas   : {stats['raw_count']}")
     logger.info(f"  Procesadas    : {stats['clean_count']}")
     logger.info(f"  Analizadas IA : {stats['ai_analyzed_count']}")

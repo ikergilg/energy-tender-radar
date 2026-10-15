@@ -23,6 +23,8 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 # Los modelos gpt-oss razonan antes de responder y ese razonamiento cuenta en max_tokens.
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "2000"))
+# Reintentos del SDK ante 429: respeta retry-after (limite por minuto, 8000 TPM en plan gratuito)
+GROQ_MAX_RETRIES = int(os.getenv("GROQ_MAX_RETRIES", "6"))
 AI_MODEL = "claude-sonnet-4-20250514"
 AI_MAX_TOKENS = 1000
 

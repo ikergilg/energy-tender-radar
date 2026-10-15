@@ -5,9 +5,13 @@ Groq es gratuito para desarrollo y usa modelos open source de alta calidad.
 import json
 import time
 from loguru import logger
-from groq import Groq
+from groq import Groq, RateLimitError
 
-from config.settings import GROQ_API_KEY, GROQ_MODEL, GROQ_MAX_TOKENS
+from config.settings import GROQ_API_KEY, GROQ_MODEL, GROQ_MAX_TOKENS, GROQ_MAX_RETRIES
+
+
+class DailyQuotaExceeded(Exception):
+    """La cuota diaria de Groq esta agotada: reintentar no sirve hasta el dia siguiente."""
 
 
 SYSTEM_PROMPT = """Eres un analista experto en el mercado energetico europeo.
@@ -80,6 +84,12 @@ def analyze_tender(tender: dict, client: Groq) -> dict | None:
     except json.JSONDecodeError as e:
         logger.error(f"La IA no devolvio JSON valido: {e}")
         return None
+    except RateLimitError as e:
+        # El SDK ya ha reintentado; si el limite es diario no se recupera en esta ejecucion
+        if "per day" in str(e):
+            raise DailyQuotaExceeded(str(e)) from e
+        logger.error(f"Limite por minuto de Groq tras {GROQ_MAX_RETRIES} reintentos: {e}")
+        return None
     except Exception as e:
         logger.error(f"Error inesperado al analizar licitacion: {e}")
         return None
@@ -88,41 +98,66 @@ def analyze_tender(tender: dict, client: Groq) -> dict | None:
 def analyze_batch(
     tenders: list[dict],
     max_items: int = 5,
-    delay_seconds: float = 0.5
+    delay_seconds: float = 0.5,
+    skip_ids: set[str] = frozenset(),
 ) -> list[dict]:
     """
-    Analiza un lote de licitaciones con Groq.
-    max_items: cuantas licitaciones analizar (las demas se devuelven sin analisis)
+    Analiza con Groq las primeras max_items licitaciones que no esten en skip_ids
+    (las ya analizadas en ejecuciones anteriores).
     delay_seconds: pausa entre llamadas (Groq es muy rapido)
-    Devuelve siempre todas las licitaciones, para que se guarden en la base de datos.
+    Devuelve siempre todas las licitaciones, en el mismo orden, para guardarlas.
+    Las que tocaba analizar y no se pudo llevan ai_failed=True.
     """
+    pending = [t for t in tenders if t.get("id") not in skip_ids][:max_items]
+    skipped = sum(1 for t in tenders if t.get("id") in skip_ids)
+    if skipped:
+        logger.info(f"{skipped} licitaciones ya analizadas en ejecuciones previas: se omiten")
+
     if not GROQ_API_KEY:
         logger.error("GROQ_API_KEY no configurada en .env — se guardan sin analisis IA")
-        return [_without_analysis(t) for t in tenders]
+        analyses = {}
+    else:
+        analyses = _analyze_pending(pending, delay_seconds)
 
-    client = Groq(api_key=GROQ_API_KEY)
-    subset = tenders[:max_items]
+    pending_ids = {t.get("id") for t in pending}
     results = []
-
-    logger.info(f"Iniciando analisis IA ({GROQ_MODEL}) de {len(subset)} licitaciones...")
-
-    for i, tender in enumerate(subset, 1):
-        logger.info(f"Analizando [{i}/{len(subset)}]: {tender.get('title','')[:60]}")
-        analysis = analyze_tender(tender, client)
-
-        if analysis:
-            results.append({**tender, "ai_analysis": analysis, "ai_analyzed": True})
+    for tender in tenders:
+        tid = tender.get("id")
+        if tid in analyses:
+            results.append({**tender, "ai_analysis": analyses[tid], "ai_analyzed": True})
+        elif tid in pending_ids:
+            results.append({**_without_analysis(tender), "ai_failed": True})
         else:
             results.append(_without_analysis(tender))
+    return results
 
-        if i < len(subset):
+
+def _analyze_pending(pending: list[dict], delay_seconds: float) -> dict:
+    """
+    Llama a Groq para cada licitacion pendiente. Devuelve {id: analisis} de las que salieron bien.
+    """
+    client = Groq(api_key=GROQ_API_KEY, max_retries=GROQ_MAX_RETRIES)
+    analyses = {}
+
+    logger.info(f"Iniciando analisis IA ({GROQ_MODEL}) de {len(pending)} licitaciones...")
+
+    for i, tender in enumerate(pending, 1):
+        logger.info(f"Analizando [{i}/{len(pending)}]: {tender.get('title','')[:60]}")
+        try:
+            analysis = analyze_tender(tender, client)
+        except DailyQuotaExceeded as e:
+            logger.error(f"Cuota diaria de Groq agotada, quedan {len(pending) - i + 1} "
+                         f"sin analizar: {e}")
+            break
+
+        if analysis:
+            analyses[tender.get("id")] = analysis
+
+        if i < len(pending):
             time.sleep(delay_seconds)
 
-    success = sum(1 for r in results if r["ai_analyzed"])
-    logger.info(f"Analisis completado: {success}/{len(subset)} exitosos")
-
-    results += [_without_analysis(t) for t in tenders[max_items:]]
-    return results
+    logger.info(f"Analisis completado: {len(analyses)}/{len(pending)} exitosos")
+    return analyses
 
 
 def _without_analysis(tender: dict) -> dict:
