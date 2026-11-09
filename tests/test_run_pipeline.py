@@ -4,6 +4,7 @@ No llaman a TED ni a Groq.
 """
 import pytest
 import run_pipeline as rp
+import src.pipeline_lock as lock_module
 import src.processing.database as db
 
 
@@ -27,6 +28,7 @@ def isolated_pipeline(tmp_path, monkeypatch):
     monkeypatch.setattr(rp, "RAW_DIR", tmp_path / "raw")
     monkeypatch.setattr(rp, "PROCESSED_DIR", tmp_path / "processed")
     monkeypatch.setattr(rp, "TedFetcher", FakeFetcher)
+    monkeypatch.setattr(lock_module, "LOCK_FILE", tmp_path / "pipeline.lock")
 
 
 def fake_analysis(failed_ids=(), seen=None):
@@ -93,3 +95,22 @@ def test_already_analyzed_ids_are_skipped(monkeypatch):
     rp.run_pipeline()
 
     assert seen == {"T1"}
+
+
+def test_run_is_skipped_while_another_run_holds_the_lock(monkeypatch):
+    """Una segunda ejecucion no descarga ni gasta cuota de Groq: se cancela al momento."""
+    fetch_calls = []
+
+    class CountingFetcher(FakeFetcher):
+        def fetch(self):
+            fetch_calls.append(1)
+            return super().fetch()
+
+    monkeypatch.setattr(rp, "TedFetcher", CountingFetcher)
+    monkeypatch.setattr(rp, "analyze_batch", fake_analysis())
+
+    with lock_module.pipeline_lock():
+        stats = rp.run_pipeline()
+
+    assert stats["status"] == "skipped"
+    assert fetch_calls == []

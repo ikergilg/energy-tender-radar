@@ -17,6 +17,7 @@ from config.settings import DB_PATH
 from src.processing.database import (
     init_database, query_tenders, count_tenders, filter_options,
 )
+from src.pipeline_lock import is_pipeline_running
 
 app = FastAPI(title="Energy Tenders Intelligence")
 
@@ -85,6 +86,9 @@ def get_stats():
 
 @app.post("/api/run-pipeline")
 def run_pipeline_endpoint():
+    # El pipeline tambien se bloquea solo; aqui se comprueba antes para avisar al usuario
+    if is_pipeline_running():
+        return JSONResponse(content={"status": "running"}, status_code=409)
     try:
         python = str(Path(sys.executable))
         pipeline = str(Path(__file__).resolve().parent.parent.parent / "run_pipeline.py")

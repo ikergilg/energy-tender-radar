@@ -14,10 +14,22 @@ from src.processing.database import (
     init_database, insert_tenders, log_pipeline_run, get_analyzed_ids,
 )
 from src.ai_layer.analyzer import analyze_batch
+from src.pipeline_lock import pipeline_lock, PipelineAlreadyRunning
 from config.settings import RAW_DIR, PROCESSED_DIR
 
 
 def run_pipeline(max_pages: int = 2, max_ai_items: int = 5) -> dict:
+    # Terminal, tarea programada y boton del dashboard no deben descargar
+    # ni gastar cuota de Groq a la vez: la segunda ejecucion se cancela
+    try:
+        with pipeline_lock():
+            return _run_pipeline(max_pages, max_ai_items)
+    except PipelineAlreadyRunning:
+        logger.warning("Ya hay una ejecucion del pipeline en curso: esta se cancela")
+        return {"status": "skipped", "errors": ["Ya habia una ejecucion en curso"]}
+
+
+def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
     start_time = datetime.now(timezone.utc)
     stats = {
         "started_at": start_time.isoformat(),

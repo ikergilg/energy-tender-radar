@@ -43,3 +43,6 @@ LOG_LEVEL = "DEBUG"
 LOG_FILE = LOGS_DIR / "pipeline.log"
 
 DB_PATH = BASE_DIR / "pipeline.db"
+
+# Archivo de bloqueo para que no corran dos ejecuciones del pipeline a la vez
+LOCK_FILE = BASE_DIR / "pipeline.lock"
