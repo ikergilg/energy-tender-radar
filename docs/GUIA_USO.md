@@ -23,7 +23,7 @@ Solo pipeline de datos:
     python run_pipeline.py
 
 Solo dashboard:
-    streamlit run src\dashboard\app.py
+    python src\dashboard\app.py
 
 Ejecutar todos los tests:
     python -m pytest tests/ -v

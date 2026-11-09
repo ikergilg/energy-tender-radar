@@ -7,11 +7,11 @@ energeticas europeas.
 Doble clic en `start_pipeline.bat`
 
 ## Stack tecnico
-- Python 3.14
+- Python 3.15
 - TED Europa API (fuente de datos oficial UE)
 - Groq API, modelo configurable con GROQ_MODEL en .env (analisis IA)
 - SQLite (base de datos)
-- Streamlit (dashboard)
+- FastAPI + uvicorn (dashboard)
 
 ## Estructura
 - src/ingestion/    — descarga de datos TED
