@@ -3,6 +3,7 @@ Modulo de limpieza y normalizacion de licitaciones crudas de TED.
 Transforma datos raw en datos estructurados y consistentes.
 """
 import json
+import math
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -117,10 +118,32 @@ def is_energy_relevant(tender: dict) -> bool:
     return False
 
 
+def normalize_budget(raw_budget, raw_currency: str = "") -> tuple[float | None, str]:
+    """
+    Devuelve (importe, moneda). El importe es un numero, o None si no hay dato util.
+    Acepta tambien el formato antiguo, todo en un texto: "12900000 CZK".
+    En TED un importe 0 significa "no informado": se guarda como None, no como 0.
+    Ejemplo: (12900000.0, "czk") -> (12900000.0, "CZK")
+    """
+    currency = (raw_currency or "").strip().upper()
+    if isinstance(raw_budget, str):
+        amount_text, _, old_currency = raw_budget.strip().partition(" ")
+        raw_budget = amount_text
+        currency = currency or old_currency.strip().upper()
+    try:
+        amount = float(raw_budget)
+    except (TypeError, ValueError):
+        return None, ""
+    if not math.isfinite(amount) or amount <= 0:
+        return None, ""
+    return amount, currency
+
+
 def clean_tender(raw: dict) -> dict:
     """
     Transforma una licitacion cruda en una licitacion limpia y normalizada.
     """
+    budget, currency = normalize_budget(raw.get("budget"), raw.get("currency", ""))
     return {
         "id": raw.get("id", "").strip(),
         "title": raw.get("title", "Sin titulo").strip(),
@@ -136,7 +159,8 @@ def clean_tender(raw: dict) -> dict:
         "processed_at": datetime.now(timezone.utc).isoformat(),
         "link": raw.get("link", ""),
         "deadline": normalize_date(raw.get("deadline", "")),
-        "budget": raw.get("budget", ""),
+        "budget": budget,
+        "currency": currency,
         "description": raw.get("description", ""),
     }
 

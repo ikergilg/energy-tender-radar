@@ -49,15 +49,36 @@ def test_extract_notice_missing_fields():
 
 
 def test_search_body_sorts_newest_first():
-    """La busqueda debe traer primero las licitaciones mas recientes."""
+    """Mas recientes primero. El numero de publicacion es unico: el orden no cambia."""
     body = TedFetcher._build_search_body(days_back=90)
-    assert body["query"].endswith("SORT BY publication-date DESC")
+    assert body["query"].endswith("SORT BY publication-number DESC")
 
 
 def test_search_body_requests_100_per_page():
     """Sin limit la API devuelve solo 10 avisos por pagina."""
     body = TedFetcher._build_search_body(days_back=90)
     assert body["limit"] == 100
+
+
+def test_search_body_page_size_is_configurable():
+    body = TedFetcher._build_search_body(days_back=90, page_size=25)
+    assert body["limit"] == 25
+
+
+def test_fetch_sends_page_size_in_every_request(monkeypatch):
+    fetcher = TedFetcher(max_pages=2, page_size=50)
+    bodies = []
+
+    def fake_post(body):
+        bodies.append(body)
+        return {"notices": [{"ND": f"{len(bodies)}-2026"}], "iterationNextToken": "next"}
+
+    monkeypatch.setattr(fetcher, "_post_request", fake_post)
+
+    tenders = fetcher.fetch()
+
+    assert [b["limit"] for b in bodies] == [50, 50]
+    assert len(tenders) == 2
 
 
 def test_search_body_requests_deadline_budget_description():
@@ -74,23 +95,60 @@ def test_extract_notice_deadline_takes_earliest_lot():
     assert fetcher._extract_notice(notice)["deadline"] == "2026-11-16+02:00"
 
 
-def test_extract_notice_budget_includes_currency():
+def test_extract_notice_budget_is_a_number_and_currency_goes_apart():
     fetcher = TedFetcher()
     notice = {"ND": "1-2026", "estimated-value-proc": "12900000",
               "estimated-value-cur-proc": "CZK"}
-    assert fetcher._extract_notice(notice)["budget"] == "12900000 CZK"
+    result = fetcher._extract_notice(notice)
+    assert result["budget"] == 12900000.0
+    assert isinstance(result["budget"], float)
+    assert result["currency"] == "CZK"
 
 
-def test_extract_notice_description_prefers_english():
+def test_extract_notice_budget_that_is_not_a_number_is_none():
+    fetcher = TedFetcher()
+    notice = {"ND": "1-2026", "estimated-value-proc": "n/a"}
+    assert fetcher._extract_notice(notice)["budget"] is None
+
+
+def test_extract_notice_description_prefers_spanish():
+    fetcher = TedFetcher()
+    notice = {"ND": "1-2026", "description-proc": {
+        "eng": "Supply of electricity", "spa": "Suministro de electricidad"}}
+    assert fetcher._extract_notice(notice)["description"] == "Suministro de electricidad"
+
+
+def test_extract_notice_description_falls_back_to_english():
     fetcher = TedFetcher()
     notice = {"ND": "1-2026", "description-proc": {
         "ces": "Predmetem zakazky...", "eng": "Supply of electricity"}}
     assert fetcher._extract_notice(notice)["description"] == "Supply of electricity"
 
 
+def test_extract_notice_description_falls_back_to_first_language():
+    fetcher = TedFetcher()
+    notice = {"ND": "1-2026", "description-proc": {
+        "ces": "Predmetem zakazky...", "pol": "Dostawa energii"}}
+    assert fetcher._extract_notice(notice)["description"] == "Predmetem zakazky..."
+
+
+def test_extract_notice_title_still_prefers_english():
+    fetcher = TedFetcher()
+    notice = {"ND": "1-2026", "TI": {"spa": "Suministro", "eng": "Supply"}}
+    assert fetcher._extract_notice(notice)["title"] == "Supply"
+
+
+def test_extract_notice_removes_repeated_cpv_keeping_order():
+    """TED repite el CPV una vez por lote."""
+    fetcher = TedFetcher()
+    notice = {"ND": "1-2026", "PC": ["09310000", "45315100", "09310000", "09310000"]}
+    assert fetcher._extract_notice(notice)["cpv_codes"] == ["09310000", "45315100"]
+
+
 def test_extract_notice_without_new_fields_leaves_them_empty():
     fetcher = TedFetcher()
     result = fetcher._extract_notice({"ND": "1-2026"})
     assert result["deadline"] == ""
-    assert result["budget"] == ""
+    assert result["budget"] is None
+    assert result["currency"] == ""
     assert result["description"] == ""

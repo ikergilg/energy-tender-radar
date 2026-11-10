@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from loguru import logger
 
 from config.settings import DB_PATH
+from src.processing.cleaner import normalize_budget
 
 
 def get_connection() -> sqlite3.Connection:
@@ -59,10 +60,12 @@ def init_database() -> None:
             ai_title_ca            TEXT,
             tender_link            TEXT,
             deadline               TEXT,
-            budget                 TEXT,
-            description            TEXT
+            budget                 REAL,
+            description            TEXT,
+            currency               TEXT
         )
     """)
+    _migrate_tenders(conn)
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS pipeline_runs (
@@ -82,6 +85,51 @@ def init_database() -> None:
     logger.info("Base de datos inicializada correctamente")
 
 
+def _migrate_tenders(conn: sqlite3.Connection) -> None:
+    """
+    Adapta una base de datos creada por una version anterior, sin perder datos.
+    CREATE TABLE IF NOT EXISTS no cambia una tabla que ya existe: hay que hacerlo aqui.
+    """
+    columns = {row["name"]: row["type"].upper()
+               for row in conn.execute("PRAGMA table_info(tenders)")}
+
+    if "currency" not in columns:
+        conn.execute("ALTER TABLE tenders ADD COLUMN currency TEXT")
+        logger.info("Migracion: columna currency anadida")
+
+    if "budget" not in columns:
+        conn.execute("ALTER TABLE tenders ADD COLUMN budget REAL")
+    elif columns["budget"] != "REAL":
+        _budget_to_real(conn)
+
+
+def _budget_to_real(conn: sqlite3.Connection) -> None:
+    """
+    Antes budget era un texto con importe y moneda juntos ("12900000 CZK").
+    SQLite no permite cambiar el tipo de una columna: se crea una columna numerica,
+    se copian los valores y se sustituye la antigua. Todo en una transaccion:
+    si algo falla a medias, la tabla queda como estaba.
+    """
+    rows = conn.execute("SELECT id, budget, currency FROM tenders").fetchall()
+    if not conn.in_transaction:
+        conn.execute("BEGIN")
+    try:
+        conn.execute("ALTER TABLE tenders ADD COLUMN budget_real REAL")
+        for row in rows:
+            amount, currency = normalize_budget(row["budget"], row["currency"])
+            conn.execute(
+                "UPDATE tenders SET budget_real = ?, currency = ? WHERE id = ?",
+                (amount, currency or None, row["id"]),
+            )
+        conn.execute("ALTER TABLE tenders DROP COLUMN budget")
+        conn.execute("ALTER TABLE tenders RENAME COLUMN budget_real TO budget")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    logger.info(f"Migracion: budget convertido a numero en {len(rows)} filas")
+
+
 def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
     """
     Inserta licitaciones en la base de datos.
@@ -96,6 +144,8 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
     for t in tenders:
         ai = t.get("ai_analysis") or {}
         cpv_str = json.dumps(t.get("cpv_codes", []))
+        budget = t.get("budget")
+        currency = t.get("currency") or None
 
         # Verificar si ya existe
         existing = conn.execute(
@@ -103,18 +153,26 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
         ).fetchone()
 
         if existing:
-            # Completar campos que faltaban sin borrar los que ya habia
+            # El analisis de esta ejecucion ha fallado: la fila guardada no se toca.
+            # Una ejecucion con errores no debe modificar datos que ya estaban bien
+            if t.get("ai_failed"):
+                continue
+
+            # Completar campos que faltaban sin borrar los que ya habia.
+            # Importe y moneda son una pareja: se actualizan juntos o ninguno
             conn.execute("""
                 UPDATE tenders SET
                     tender_link = COALESCE(NULLIF(?, ''), tender_link),
                     deadline    = COALESCE(NULLIF(?, ''), deadline),
-                    budget      = COALESCE(NULLIF(?, ''), budget),
+                    budget      = COALESCE(?, budget),
+                    currency    = CASE WHEN ? IS NULL THEN currency ELSE ? END,
                     description = COALESCE(NULLIF(?, ''), description)
                 WHERE id = ?
             """, (
                 t.get("link", ""),
                 t.get("deadline", ""),
-                t.get("budget", ""),
+                budget,
+                budget, currency,
                 t.get("description", ""),
                 t.get("id"),
             ))
@@ -157,43 +215,46 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 t.get("id"),
             ))
         else:
-            conn.execute("""
-                INSERT INTO tenders VALUES (
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-                )
-            """, (
-                t.get("id"),
-                t.get("title"),
-                t.get("category"),
-                cpv_str,
-                t.get("country"),
-                t.get("country_code"),
-                t.get("authority"),
-                t.get("publication_date"),
-                1 if t.get("is_energy_relevant") else 0,
-                t.get("source"),
-                t.get("fetched_at"),
-                t.get("processed_at"),
-                ai.get("technology"),
-                ai.get("strategic_score"),
-                ai.get("strategic_reason"),
-                ai.get("target_company"),
-                ai.get("market_signal"),
-                1 if t.get("ai_analyzed") else 0,
-                now,
-                ai.get("strategic_reason_en"),
-                ai.get("strategic_reason_ca"),
-                ai.get("market_signal_en"),
-                ai.get("market_signal_ca"),
-                ai.get("title_es"),
-                ai.get("title_en"),
-                ai.get("title_ca"),
-                t.get("link", ""),
-                t.get("deadline", ""),
-                t.get("budget", ""),
-                t.get("description", ""),
-            ))
+            # Columnas con nombre: en una base migrada el orden fisico de las columnas
+            # no es el del CREATE TABLE, y un INSERT por posicion mezclaria los datos
+            row = {
+                "id": t.get("id"),
+                "title": t.get("title"),
+                "category": t.get("category"),
+                "cpv_codes": cpv_str,
+                "country": t.get("country"),
+                "country_code": t.get("country_code"),
+                "authority": t.get("authority"),
+                "publication_date": t.get("publication_date"),
+                "is_energy_relevant": 1 if t.get("is_energy_relevant") else 0,
+                "source": t.get("source"),
+                "fetched_at": t.get("fetched_at"),
+                "processed_at": t.get("processed_at"),
+                "ai_technology": ai.get("technology"),
+                "ai_strategic_score": ai.get("strategic_score"),
+                "ai_strategic_reason": ai.get("strategic_reason"),
+                "ai_target_company": ai.get("target_company"),
+                "ai_market_signal": ai.get("market_signal"),
+                "ai_analyzed": 1 if t.get("ai_analyzed") else 0,
+                "inserted_at": now,
+                "ai_strategic_reason_en": ai.get("strategic_reason_en"),
+                "ai_strategic_reason_ca": ai.get("strategic_reason_ca"),
+                "ai_market_signal_en": ai.get("market_signal_en"),
+                "ai_market_signal_ca": ai.get("market_signal_ca"),
+                "ai_title_es": ai.get("title_es"),
+                "ai_title_en": ai.get("title_en"),
+                "ai_title_ca": ai.get("title_ca"),
+                "tender_link": t.get("link", ""),
+                "deadline": t.get("deadline", ""),
+                "budget": budget,
+                "currency": currency,
+                "description": t.get("description", ""),
+            }
+            conn.execute(
+                f"INSERT INTO tenders ({', '.join(row)}) "
+                f"VALUES ({', '.join('?' * len(row))})",
+                list(row.values()),
+            )
             new_count += 1
 
     conn.commit()

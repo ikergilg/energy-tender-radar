@@ -23,13 +23,15 @@ class TedFetcher(BaseFetcher):
     API_URL = "https://api.ted.europa.eu/v3/notices/search"
 
     @staticmethod
-    def _build_search_body(days_back: int = 90) -> dict:
+    def _build_search_body(days_back: int = 90, page_size: int = 100) -> dict:
         cutoff_date = datetime.now(timezone.utc) - timedelta(days=days_back)
         date_str = cutoff_date.strftime("%Y%m%d")
-        # Sin SORT la API devuelve primero las mas antiguas (las del dia -days_back)
+        # Sin SORT la API devuelve primero las mas antiguas (las del dia -days_back).
+        # Se ordena por numero de publicacion porque es unico: por fecha empatan
+        # todos los avisos del mismo dia y el orden entre ellos no esta definido
         query = (
             f"(PC=09* OR PC=45315* OR PC=71314*) AND PD>={date_str} "
-            "SORT BY publication-date DESC"
+            "SORT BY publication-number DESC"
         )
         return {
             "query": query,
@@ -39,16 +41,17 @@ class TedFetcher(BaseFetcher):
                 "estimated-value-proc", "estimated-value-cur-proc",
                 "description-proc",
             ],
-            "limit": 100,  # por defecto la API devuelve solo 10 por pagina
+            "limit": page_size,  # por defecto la API devuelve solo 10 por pagina
             "page": 1,
             "paginationMode": "ITERATION",
             "onlyLatestVersions": True
         }
 
-    def __init__(self, max_pages: int = 3, days_back: int = 90):
+    def __init__(self, max_pages: int = 3, days_back: int = 90, page_size: int = 100):
         super().__init__(source_name="TED-Europa-API")
         self.max_pages = max_pages
         self.days_back = days_back
+        self.page_size = page_size
 
     def fetch(self) -> list[dict]:
         """
@@ -61,7 +64,7 @@ class TedFetcher(BaseFetcher):
 
         while page <= self.max_pages:
             logger.info(f"Descargando pagina {page}/{self.max_pages}...")
-            body = self._build_search_body(self.days_back)
+            body = self._build_search_body(self.days_back, self.page_size)
 
             if next_token:
                 body["iterationNextToken"] = next_token
@@ -140,15 +143,21 @@ class TedFetcher(BaseFetcher):
                 deadlines = [deadlines]
             deadline = min(deadlines, key=lambda d: d[:10]) if deadlines else ""
 
-            # El valor estimado viene en la moneda local (EUR, PLN, CZK...)
-            amount = safe_get("estimated-value-proc")
+            # El valor estimado viene en la moneda local (EUR, PLN, CZK...).
+            # Importe y moneda van en campos separados para poder hacer calculos
+            budget = self._to_float(safe_get("estimated-value-proc", None))
             currency = safe_get("estimated-value-cur-proc")
-            budget = f"{amount} {currency}".strip() if amount else ""
+
+            # TED repite el mismo CPV una vez por lote: se quitan los repetidos.
+            # dict.fromkeys conserva el orden (un set lo perderia)
+            cpv_codes = notice.get("PC") or []
+            if isinstance(cpv_codes, str):
+                cpv_codes = [cpv_codes]
 
             return {
                 "id": safe_get("ND"),
                 "title": title.strip() if title else "Sin titulo",
-                "cpv_codes": notice.get("PC", []),
+                "cpv_codes": list(dict.fromkeys(cpv_codes)),
                 "publication_date": safe_get("PD"),
                 "authority": safe_get("AU"),
                 "country": safe_get("CY"),
@@ -157,25 +166,40 @@ class TedFetcher(BaseFetcher):
                 "link": f"https://ted.europa.eu/en/notice/-/detail/{safe_get('ND')}",
                 "deadline": deadline,
                 "budget": budget,
-                "description": self._pick_language(notice.get("description-proc", {})),
+                "currency": currency,
+                # La descripcion va al analisis IA, que responde en espanol
+                "description": self._pick_language(
+                    notice.get("description-proc", {}), priority=("spa", "eng")
+                ),
             }
         except Exception as e:
             logger.warning(f"Error extrayendo notice: {e}")
             return None
 
     @staticmethod
-    def _pick_language(texts) -> str:
+    def _to_float(value) -> float | None:
+        """
+        Convierte un importe de TED a numero. None si falta o no es un numero.
+        """
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+
+    @staticmethod
+    def _pick_language(texts, priority=("eng", "spa")) -> str:
         """
         Elige un texto de un campo multilingue de TED ({"eng": ..., "ces": ...}).
-        Prioridad: ingles, espanol, cualquier otro idioma disponible.
+        Prueba los idiomas de priority en orden; si no hay ninguno, el primero disponible.
         """
         if isinstance(texts, str):
             return texts
         if not isinstance(texts, dict) or not texts:
             return ""
-        for lang in ("ENG", "eng", "SPA", "spa"):
-            if texts.get(lang):
-                value = texts[lang]
+        for lang in priority:
+            # TED usa codigos en minuscula; se admite tambien mayuscula
+            value = texts.get(lang) or texts.get(lang.upper())
+            if value:
                 break
         else:
             value = next(iter(texts.values()), "")

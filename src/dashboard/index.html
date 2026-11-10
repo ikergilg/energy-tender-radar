@@ -360,10 +360,11 @@ function selectRow(idx){
   document.getElementById("btnPortal").href = portalUrl;
   document.getElementById("dDeadline").textContent =
     d.deadline || "—";
-  // budget llega como "12900000 CZK"; filas antiguas pueden traer solo el numero
-  const [amount, currency] = (d.budget || "").split(" ");
+  // budget es un numero (o null) y la moneda llega aparte en currency
   document.getElementById("dBudget").textContent =
-    amount ? Number(amount).toLocaleString() + " " + (currency || "€") : "—";
+    d.budget != null
+      ? (Number(d.budget).toLocaleString() + " " + (d.currency || "")).trim()
+      : "—";
   const desc = d.description || "";
   const descBlock = document.getElementById("dDescBlock");
   document.getElementById("dDesc").textContent =

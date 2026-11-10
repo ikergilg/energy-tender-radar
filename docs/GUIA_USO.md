@@ -28,9 +28,16 @@ Solo dashboard:
 Ejecutar todos los tests:
     python -m pytest tests/ -v
 
+Exportar a CSV para Power BI (data/export/licitaciones_powerbi.csv):
+    python export_powerbi.py
+
+Consultas de analisis listas para usar: sql/consultas.sql
+(se pueden abrir con DB Browser for SQLite sobre pipeline.db)
+
 ## Parametros configurables
 En run_pipeline.py puedes ajustar:
 - max_pages: paginas de TED a descargar (1 pagina = 100 licitaciones, las mas recientes primero)
+- page_size: licitaciones por pagina (parametro de TedFetcher, por defecto 100)
 - max_ai_items: cuantas licitaciones analizar con IA por ejecucion
 - days_back: ventana de dias hacia atras (por defecto 90)
 

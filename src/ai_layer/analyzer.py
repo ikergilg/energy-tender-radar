@@ -14,6 +14,14 @@ class DailyQuotaExceeded(Exception):
     """La cuota diaria de Groq esta agotada: reintentar no sirve hasta el dia siguiente."""
 
 
+# Campos sin los que un analisis no sirve: el dashboard filtra y ordena por ellos
+REQUIRED_FIELDS = ("technology", "strategic_score", "target_company",
+                   "market_signal", "title_es")
+
+# Caracteres de la descripcion que se envian a la IA (mas texto = mas tokens de cuota)
+DESCRIPTION_MAX_CHARS = 500
+
+
 SYSTEM_PROMPT = """Eres un analista experto en el mercado energetico europeo.
 Tu tarea es analizar licitaciones publicas del sector energia y extraer inteligencia estructurada.
 
@@ -42,6 +50,13 @@ def build_user_message(tender: dict) -> str:
     """
     Construye el mensaje de usuario con los datos de la licitacion.
     """
+    budget = tender.get("budget")
+    if isinstance(budget, (int, float)):
+        budget_text = f"{budget:,.0f} {tender.get('currency') or ''}".strip()
+    else:
+        budget_text = "No disponible"
+    description = (tender.get("description") or "No disponible")[:DESCRIPTION_MAX_CHARS]
+
     return f"""Analiza esta licitacion energetica europea:
 
 ID: {tender.get('id', 'N/A')}
@@ -52,11 +67,41 @@ Pais: {tender.get('country', 'N/A')}
 Autoridad contratante: {tender.get('authority', 'N/A')}
 Fecha publicacion: {tender.get('publication_date', 'N/A')}
 
-Fecha limite presentacion: {tender.get('deadline', 'No disponible')}
-Presupuesto estimado: {tender.get('budget', 'No disponible')}
-Descripcion: {tender.get('description', 'No disponible')[:300]}
+Fecha limite presentacion: {tender.get('deadline') or 'No disponible'}
+Presupuesto estimado: {budget_text}
+Descripcion: {description}
 
 Responde unicamente con el JSON estructurado."""
+
+
+def validate_analysis(analysis) -> dict:
+    """
+    Comprueba que la respuesta de la IA sirve para guardarla en la base de datos.
+    Devuelve el analisis con el score como entero. Lanza ValueError si no es valido.
+    Un modelo puede devolver JSON bien formado y aun asi incompleto o con valores absurdos.
+    """
+    if not isinstance(analysis, dict):
+        raise ValueError("la respuesta no es un objeto JSON")
+
+    missing = [
+        field for field in REQUIRED_FIELDS
+        if analysis.get(field) is None or str(analysis[field]).strip() == ""
+    ]
+    if missing:
+        raise ValueError(f"faltan campos obligatorios: {', '.join(missing)}")
+
+    score = analysis["strategic_score"]
+    # "4" y 4.0 son un 4 valido mal escrito; 4.5, True o "alto" no son un score
+    if isinstance(score, str) and score.strip().isdigit():
+        score = int(score)
+    elif isinstance(score, float) and score.is_integer():
+        score = int(score)
+    if type(score) is not int or not 1 <= score <= 5:
+        raise ValueError(
+            f"strategic_score debe ser un entero de 1 a 5, no {analysis['strategic_score']!r}"
+        )
+
+    return {**analysis, "strategic_score": score}
 
 
 def analyze_tender(tender: dict, client: Groq) -> dict | None:
@@ -69,6 +114,8 @@ def analyze_tender(tender: dict, client: Groq) -> dict | None:
         response = client.chat.completions.create(
             model=GROQ_MODEL,
             max_tokens=GROQ_MAX_TOKENS,
+            # Modo JSON: la API garantiza un objeto JSON valido, sin texto alrededor
+            response_format={"type": "json_object"},
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": build_user_message(tender)}
@@ -76,13 +123,17 @@ def analyze_tender(tender: dict, client: Groq) -> dict | None:
         )
 
         raw_response = response.choices[0].message.content.strip()
-        analysis = json.loads(raw_response)
+        analysis = validate_analysis(json.loads(raw_response))
 
         logger.debug(f"Analisis OK — score: {analysis.get('strategic_score')}/5")
         return analysis
 
     except json.JSONDecodeError as e:
         logger.error(f"La IA no devolvio JSON valido: {e}")
+        return None
+    except ValueError as e:
+        # JSON valido pero inservible: se descarta y se reintentara en otra ejecucion
+        logger.error(f"Analisis IA descartado ({tender.get('id')}): {e}")
         return None
     except RateLimitError as e:
         # El SDK ya ha reintentado; si el limite es diario no se recupera en esta ejecucion

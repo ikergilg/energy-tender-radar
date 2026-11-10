@@ -189,3 +189,144 @@ def test_analyze_tender_returns_none_when_minute_limit_persists():
     error = _rate_limit_error("Rate limit reached on tokens per minute (TPM): Limit 8000")
 
     assert analyzer.analyze_tender({"id": "T0"}, _client_raising(error)) is None
+
+
+# --- Validacion de la respuesta de la IA ---
+
+VALID_ANALYSIS = {
+    "technology": "Solar PV",
+    "strategic_score": 4,
+    "target_company": "EPC Contractor",
+    "market_signal": "Crece la demanda solar",
+    "title_es": "Planta solar",
+}
+
+
+def test_validate_analysis_accepts_complete_answer():
+    from src.ai_layer.analyzer import validate_analysis
+    assert validate_analysis(dict(VALID_ANALYSIS)) == VALID_ANALYSIS
+
+
+@pytest.mark.parametrize("field", ["technology", "strategic_score", "target_company",
+                                   "market_signal", "title_es"])
+def test_validate_analysis_rejects_missing_field(field):
+    from src.ai_layer.analyzer import validate_analysis
+    incomplete = {k: v for k, v in VALID_ANALYSIS.items() if k != field}
+    with pytest.raises(ValueError, match=field):
+        validate_analysis(incomplete)
+
+
+@pytest.mark.parametrize("empty", ["", "   ", None])
+def test_validate_analysis_rejects_empty_field(empty):
+    from src.ai_layer.analyzer import validate_analysis
+    with pytest.raises(ValueError, match="title_es"):
+        validate_analysis({**VALID_ANALYSIS, "title_es": empty})
+
+
+@pytest.mark.parametrize("score", [0, 6, -1, 4.5, "alto", True, [4]])
+def test_validate_analysis_rejects_score_that_is_not_an_integer_from_1_to_5(score):
+    from src.ai_layer.analyzer import validate_analysis
+    with pytest.raises(ValueError, match="strategic_score"):
+        validate_analysis({**VALID_ANALYSIS, "strategic_score": score})
+
+
+@pytest.mark.parametrize("score", ["4", 4.0])
+def test_validate_analysis_stores_score_as_integer(score):
+    """La IA a veces devuelve "4" o 4.0: es un 4 valido y se guarda como entero."""
+    from src.ai_layer.analyzer import validate_analysis
+    result = validate_analysis({**VALID_ANALYSIS, "strategic_score": score})
+    assert result["strategic_score"] == 4
+    assert type(result["strategic_score"]) is int
+
+
+@pytest.mark.parametrize("answer", [[], "texto", None, 5])
+def test_validate_analysis_rejects_answer_that_is_not_an_object(answer):
+    from src.ai_layer.analyzer import validate_analysis
+    with pytest.raises(ValueError):
+        validate_analysis(answer)
+
+
+def _client_returning(content, calls=None):
+    """Cliente Groq simulado: devuelve content y anota los argumentos de la llamada."""
+    class Message:
+        pass
+
+    class Choice:
+        message = Message
+
+    class Response:
+        choices = [Choice]
+
+    Message.content = content
+
+    class Completions:
+        @staticmethod
+        def create(**kwargs):
+            if calls is not None:
+                calls.append(kwargs)
+            return Response
+
+    class Chat:
+        completions = Completions
+
+    class Client:
+        chat = Chat
+
+    return Client
+
+
+def test_analyze_tender_asks_groq_for_a_json_object():
+    """Con response_format la API garantiza JSON valido, sin texto alrededor."""
+    import json
+    import src.ai_layer.analyzer as analyzer
+    calls = []
+    client = _client_returning(json.dumps(VALID_ANALYSIS), calls)
+
+    analyzer.analyze_tender({"id": "T0"}, client)
+
+    assert calls[0]["response_format"] == {"type": "json_object"}
+
+
+def test_analyze_tender_returns_validated_analysis():
+    import json
+    import src.ai_layer.analyzer as analyzer
+    client = _client_returning(json.dumps({**VALID_ANALYSIS, "strategic_score": "5"}))
+
+    result = analyzer.analyze_tender({"id": "T0"}, client)
+
+    assert result["strategic_score"] == 5
+    assert result["technology"] == "Solar PV"
+
+
+def test_analyze_tender_discards_incomplete_analysis():
+    """JSON valido pero sin los campos necesarios: cuenta como analisis fallido."""
+    import json
+    import src.ai_layer.analyzer as analyzer
+    client = _client_returning(json.dumps({"technology": "Solar PV"}))
+
+    assert analyzer.analyze_tender({"id": "T0"}, client) is None
+
+
+def test_analyze_tender_discards_score_out_of_range():
+    import json
+    import src.ai_layer.analyzer as analyzer
+    client = _client_returning(json.dumps({**VALID_ANALYSIS, "strategic_score": 9}))
+
+    assert analyzer.analyze_tender({"id": "T0"}, client) is None
+
+
+def test_user_message_includes_up_to_500_characters_of_description():
+    message = build_user_message({"description": "Ñ" * 600})
+    assert message.count("Ñ") == 500
+
+
+def test_user_message_shows_budget_with_currency():
+    message = build_user_message({"budget": 12900000.0, "currency": "CZK"})
+    assert "Presupuesto estimado: 12,900,000 CZK" in message
+
+
+def test_user_message_without_budget_deadline_or_description():
+    message = build_user_message({"budget": None, "deadline": "", "description": None})
+    assert "Presupuesto estimado: No disponible" in message
+    assert "Fecha limite presentacion: No disponible" in message
+    assert "Descripcion: No disponible" in message

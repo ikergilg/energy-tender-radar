@@ -139,21 +139,177 @@ def test_reinsert_without_analysis_keeps_previous_analysis():
 
 def test_reinsert_backfills_empty_fields():
     """Filas antiguas sin plazo/presupuesto se completan al volver a descargarlas."""
-    insert_tenders([_tender("B1", deadline="", budget="", description="")])
-    insert_tenders([_tender("B1", deadline="2026-11-19", budget="500 EUR",
+    insert_tenders([_tender("B1", deadline="", budget=None, currency="", description="")])
+    insert_tenders([_tender("B1", deadline="2026-11-19", budget=500.0, currency="EUR",
                             description="Supply of electricity")])
     row = query_tenders()[0]
     assert row["deadline"] == "2026-11-19"
-    assert row["budget"] == "500 EUR"
+    assert row["budget"] == 500.0
+    assert row["currency"] == "EUR"
     assert row["description"] == "Supply of electricity"
 
 
 def test_reinsert_with_empty_fields_keeps_existing_values():
-    insert_tenders([_tender("B2", deadline="2026-11-19", budget="500 EUR")])
-    insert_tenders([_tender("B2", deadline="", budget="")])
+    insert_tenders([_tender("B2", deadline="2026-11-19", budget=500.0, currency="EUR")])
+    insert_tenders([_tender("B2", deadline="", budget=None, currency="")])
     row = query_tenders()[0]
     assert row["deadline"] == "2026-11-19"
-    assert row["budget"] == "500 EUR"
+    assert row["budget"] == 500.0
+    assert row["currency"] == "EUR"
+
+
+def test_reinsert_updates_budget_and_currency_together():
+    """Importe y moneda son una pareja: no puede quedar el importe nuevo con la moneda vieja."""
+    insert_tenders([_tender("B3", budget=500.0, currency="EUR")])
+    insert_tenders([_tender("B3", budget=900.0, currency="PLN")])
+    row = query_tenders()[0]
+    assert (row["budget"], row["currency"]) == (900.0, "PLN")
+
+
+def _columns():
+    from src.processing.database import get_connection
+    conn = get_connection()
+    columns = {r["name"]: r["type"] for r in conn.execute("PRAGMA table_info(tenders)")}
+    conn.close()
+    return columns
+
+
+def _raw_row(tender_id):
+    from src.processing.database import get_connection
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT *, typeof(budget) AS budget_type FROM tenders WHERE id = ?", (tender_id,)
+    ).fetchone()
+    conn.close()
+    return dict(row)
+
+
+def test_new_database_has_numeric_budget_and_currency_column():
+    columns = _columns()
+    assert columns["budget"] == "REAL"
+    assert columns["currency"] == "TEXT"
+
+
+def test_budget_is_stored_as_a_number():
+    """Con budget numerico SQL puede sumar, promediar y ordenar sin convertir texto."""
+    insert_tenders([_tender("N1", budget=518905.97, currency="EUR")])
+    row = _raw_row("N1")
+    assert (row["budget_type"], row["budget"], row["currency"]) == ("real", 518905.97, "EUR")
+
+
+def test_missing_budget_is_stored_as_null():
+    insert_tenders([_tender("N2", budget=None, currency="")])
+    row = _raw_row("N2")
+    assert row["budget"] is None
+    assert row["currency"] is None
+
+
+# Esquema anterior a esta version: budget era texto ("12900000 CZK") y no habia currency
+OLD_SCHEMA = """
+    CREATE TABLE tenders (
+        id TEXT PRIMARY KEY, title TEXT, category TEXT, cpv_codes TEXT, country TEXT,
+        country_code TEXT, authority TEXT, publication_date TEXT,
+        is_energy_relevant INTEGER, source TEXT, fetched_at TEXT, processed_at TEXT,
+        ai_technology TEXT, ai_strategic_score INTEGER, ai_strategic_reason TEXT,
+        ai_target_company TEXT, ai_market_signal TEXT, ai_analyzed INTEGER DEFAULT 0,
+        inserted_at TEXT, ai_strategic_reason_en TEXT, ai_strategic_reason_ca TEXT,
+        ai_market_signal_en TEXT, ai_market_signal_ca TEXT, ai_title_es TEXT,
+        ai_title_en TEXT, ai_title_ca TEXT, tender_link TEXT, deadline TEXT,
+        budget TEXT, description TEXT
+    )
+"""
+
+
+@pytest.fixture
+def old_database(tmp_path, monkeypatch):
+    """Base de datos creada por la version anterior, con filas reales de ejemplo."""
+    import src.processing.database as db_module
+    old_db = tmp_path / "old_pipeline.db"
+    conn = sqlite3.connect(old_db)
+    conn.execute(OLD_SCHEMA)
+    conn.executemany(
+        "INSERT INTO tenders (id, title, ai_strategic_score, ai_analyzed, deadline, "
+        "budget, description) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [
+            ("OLD-1", "Dodavka elektriny", 4, 1, "2026-11-19", "12900000 CZK", "Texto"),
+            ("OLD-2", "Solar plant", None, 0, "", "134056.00 EUR", ""),
+            ("OLD-3", "Sin presupuesto", None, 0, "", "", ""),
+            ("OLD-4", "Presupuesto cero", None, 0, "", "0 CZK", ""),
+            ("OLD-5", "Solo numero", None, 0, "", "700000", ""),
+        ],
+    )
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(db_module, "DB_PATH", old_db)
+    return old_db
+
+
+def test_old_database_gets_currency_column_and_numeric_budget(old_database):
+    init_database()
+    columns = _columns()
+    assert columns["budget"] == "REAL"
+    assert "currency" in columns
+
+
+def test_old_database_budgets_are_split_into_amount_and_currency(old_database):
+    init_database()
+    assert [(_raw_row(i)["budget"], _raw_row(i)["currency"], _raw_row(i)["budget_type"])
+            for i in ("OLD-1", "OLD-2", "OLD-3", "OLD-4", "OLD-5")] == [
+        (12900000.0, "CZK", "real"),
+        (134056.0, "EUR", "real"),
+        (None, None, "null"),
+        (None, None, "null"),
+        (700000.0, None, "real"),
+    ]
+
+
+def test_old_database_keeps_the_rest_of_the_data(old_database):
+    init_database()
+    row = _raw_row("OLD-1")
+    assert row["title"] == "Dodavka elektriny"
+    assert row["ai_strategic_score"] == 4
+    assert row["ai_analyzed"] == 1
+    assert row["deadline"] == "2026-11-19"
+    assert row["description"] == "Texto"
+
+
+def test_migration_is_safe_to_repeat(old_database):
+    init_database()
+    init_database()
+    assert _raw_row("OLD-1")["budget"] == 12900000.0
+    assert _raw_row("OLD-1")["currency"] == "CZK"
+
+
+def test_migrated_database_accepts_new_tenders(old_database):
+    init_database()
+    new, updated = insert_tenders([_tender("NEW-1", score=5, budget=1000.0, currency="EUR"),
+                                   _tender("OLD-2", budget=200000.0, currency="EUR")])
+    assert (new, updated) == (1, 1)
+    assert _raw_row("NEW-1")["budget"] == 1000.0
+    assert _raw_row("OLD-2")["budget"] == 200000.0
+
+
+def test_failed_analysis_leaves_existing_row_untouched():
+    """Si la IA falla en una licitacion ya guardada, esa fila queda exactamente como estaba."""
+    insert_tenders([_tender("F9", deadline="2026-11-19", budget=500.0, currency="EUR",
+                            description="Original")])
+    before = _raw_row("F9")
+
+    new, updated = insert_tenders([{
+        **_tender("F9", deadline="2026-12-01", budget=900.0, currency="PLN",
+                  description="Otra"),
+        "ai_failed": True,
+    }])
+
+    assert (new, updated) == (0, 0)
+    assert _raw_row("F9") == before
+
+
+def test_failed_analysis_on_new_tender_is_saved_without_analysis():
+    """Una licitacion nueva se guarda aunque la IA falle: se analizara en la proxima ejecucion."""
+    new, updated = insert_tenders([{**_tender("F10"), "ai_failed": True}])
+    assert (new, updated) == (1, 0)
+    assert _raw_row("F10")["ai_analyzed"] == 0
 
 
 def test_query_min_score_1_includes_unanalyzed():

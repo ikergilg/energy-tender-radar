@@ -10,6 +10,7 @@ from src.processing.cleaner import (
     is_energy_relevant,
     clean_tender,
     deduplicate,
+    normalize_budget,
 )
 
 
@@ -86,3 +87,32 @@ def test_deduplicate_removes_duplicates():
     result = deduplicate(tenders)
     assert len(result) == 2
     assert result[0]["title"] == "A"
+
+
+def test_normalize_budget_number_with_currency():
+    assert normalize_budget(12900000.0, "czk") == (12900000.0, "CZK")
+
+def test_normalize_budget_missing_is_none():
+    assert normalize_budget(None, "EUR") == (None, "")
+    assert normalize_budget("", "") == (None, "")
+
+def test_normalize_budget_zero_means_not_informed():
+    assert normalize_budget(0.0, "CZK") == (None, "")
+
+def test_normalize_budget_accepts_old_text_format():
+    """Los JSON y las filas antiguas guardaban "importe moneda" en un solo texto."""
+    assert normalize_budget("134056.00 EUR") == (134056.0, "EUR")
+    assert normalize_budget("700000") == (700000.0, "")
+
+def test_normalize_budget_garbage_is_none():
+    assert normalize_budget("a consultar", "EUR") == (None, "")
+
+def test_clean_tender_budget_is_numeric_with_currency():
+    result = clean_tender({"id": "1-2026", "budget": 518905.97, "currency": "EUR"})
+    assert result["budget"] == 518905.97
+    assert result["currency"] == "EUR"
+
+def test_clean_tender_without_budget():
+    result = clean_tender({"id": "1-2026"})
+    assert result["budget"] is None
+    assert result["currency"] == ""
