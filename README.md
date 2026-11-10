@@ -4,7 +4,10 @@ Pipeline automatizado de inteligencia sobre licitaciones
 energeticas europeas.
 
 ## Inicio rapido
-Doble clic en `start_pipeline.bat`
+1. Descargar, limpiar, analizar y guardar: `venv\Scripts\python run_pipeline.py`
+2. Ver el dashboard: doble clic en `start_pipeline.bat` (solo arranca el
+   dashboard en http://localhost:8501; el boton "Actualizar datos" lanza
+   el pipeline desde ahi)
 
 ## Stack tecnico
 - Python 3.15
