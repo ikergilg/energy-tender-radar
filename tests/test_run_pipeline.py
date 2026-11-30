@@ -40,7 +40,7 @@ def isolated_pipeline(tmp_path, monkeypatch):
 
 def fake_extraction(failed_ids=(), errors=(), seen=None):
     """extract_batch simulado: no extrae failed_ids y anota las licitaciones recibidas."""
-    def extract_batch(tenders, max_items, delay_seconds=0.5):
+    def extract_batch(tenders, max_items, delay_seconds=0.5, on_extraction=None):
         if seen is not None:
             seen.extend(t["id"] for t in tenders)
         rows = [{"tender_id": t["id"], "prompt_version": "v1", "model": "m",
@@ -48,6 +48,10 @@ def fake_extraction(failed_ids=(), errors=(), seen=None):
                  "title_es": "t", "title_en": "", "title_ca": "",
                  "summary_es": "s", "summary_en": "", "summary_ca": "", "extracted_at": "x"}
                 for t in tenders[:max_items] if t["id"] not in failed_ids]
+        # Como el extractor real: avisa de cada extraccion para que se guarde
+        if on_extraction:
+            for row in rows:
+                on_extraction(row)
         return rows, list(errors)
     return extract_batch
 
@@ -72,7 +76,8 @@ def test_status_partial_when_extraction_reports_errors(monkeypatch):
 
 
 def test_tenders_are_saved_even_if_nothing_is_extracted(monkeypatch):
-    monkeypatch.setattr(rp, "extract_batch", lambda tenders, max_items, delay_seconds=0.5:
+    monkeypatch.setattr(rp, "extract_batch",
+                        lambda tenders, max_items, delay_seconds=0.5, on_extraction=None:
                         ([], ["GROQ_API_KEY no configurada: 2 licitaciones sin extraer"]))
     stats = rp.run_pipeline()
     assert stats["status"] == "partial" and db.count_tenders() == 2
@@ -157,7 +162,7 @@ def test_awarded_contracts_and_expired_tenders_never_reach_the_ai(monkeypatch):
 def test_max_ai_items_reaches_the_extractor(monkeypatch):
     limits = []
 
-    def extract_batch(tenders, max_items, delay_seconds=0.5):
+    def extract_batch(tenders, max_items, delay_seconds=0.5, on_extraction=None):
         limits.append(max_items)
         return [], []
 
@@ -218,3 +223,16 @@ def test_priority_countries_come_from_the_profiles(monkeypatch):
     monkeypatch.setattr(rp, "extract_batch", fake_extraction(seen=seen))
     rp.run_pipeline()
     assert seen == ["ES", "PL"]
+
+
+def test_extractions_done_before_a_crash_are_saved(monkeypatch):
+    """Si el proceso falla a mitad del lote, lo ya extraido no se pierde."""
+    def crashing_batch(tenders, max_items, delay_seconds=0.5, on_extraction=None):
+        row = fake_extraction()(tenders[:1], 1)[0][0]
+        on_extraction(row)
+        raise RuntimeError("se fue la luz")
+
+    monkeypatch.setattr(rp, "extract_batch", crashing_batch)
+    stats = rp.run_pipeline()
+    assert stats["status"] == "partial"
+    assert len(db.tenders_without_extraction("v1")) == 1

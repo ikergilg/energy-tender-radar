@@ -362,6 +362,17 @@ def log_pipeline_run(stats: dict) -> None:
     conn.close()
 
 
+def last_run() -> dict | None:
+    """Ultima ejecucion registrada del pipeline, o None si aun no hay ninguna."""
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT started_at, status, raw_count, ai_count, notes "
+        "FROM pipeline_runs ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
 EXTRACTION_COLUMNS = (
     "tender_id", "prompt_version", "model", "technology", "scope", "capacity_kw",
     "title_es", "title_en", "title_ca", "summary_es", "summary_en", "summary_ca",

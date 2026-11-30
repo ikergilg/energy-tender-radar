@@ -10,6 +10,7 @@ opinado por un modelo no se puede comprobar.
 """
 import json
 import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 
 from groq import Groq, RateLimitError
@@ -167,6 +168,7 @@ def extract_batch(
     tenders: list[dict],
     max_items: int,
     delay_seconds: float = 0.5,
+    on_extraction: Callable[[dict], None] | None = None,
 ) -> tuple[list[dict], list[str]]:
     """
     Extrae los hechos de las primeras max_items licitaciones, en el orden recibido
@@ -175,6 +177,10 @@ def extract_batch(
     Devuelve (extracciones, avisos). Cada extraccion lleva la licitacion, la
     version del prompt, el modelo y la hora. Los avisos son textos para el
     registro de la ejecucion: si hay alguno, la ejecucion termina como partial.
+
+    on_extraction se llama con cada extraccion en cuanto esta lista. El pipeline
+    la usa para guardarla al momento: un lote tarda minutos, y si el proceso se
+    corta a mitad no se debe perder lo ya hecho (ni la cuota gastada).
     """
     batch = tenders[:max_items]
     if not batch:
@@ -200,13 +206,16 @@ def extract_batch(
         if facts is None:
             failed += 1
         else:
-            rows.append({
+            row = {
                 **facts,
                 "tender_id": tender.get("id"),
                 "prompt_version": PROMPT_VERSION,
                 "model": GROQ_MODEL,
                 "extracted_at": datetime.now(timezone.utc).isoformat(),
-            })
+            }
+            rows.append(row)
+            if on_extraction:
+                on_extraction(row)
 
         if i < len(batch) - 1:
             time.sleep(delay_seconds)

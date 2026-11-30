@@ -15,7 +15,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 
 from radar.settings import DB_PATH
 from radar.processing.database import (
-    init_database, query_tenders, count_tenders, filter_options,
+    init_database, query_tenders, count_tenders, filter_options, last_run,
 )
 from radar.pipeline_lock import is_pipeline_running
 from radar.scoring.profiles import load_profiles
@@ -51,6 +51,17 @@ def get_radar(profile: str = Query(None)):
     for tender in tenders:
         counts[tender["label"]] += 1
     return {"profile": slug, "today": today, "counts": counts, "tenders": tenders}
+
+
+@app.get("/api/status")
+def get_status():
+    """Estado del sistema: si hay una ejecucion en marcha y como fue la ultima."""
+    init_database()
+    return {
+        "running": is_pipeline_running(),
+        "last_run": last_run(),
+        "demo_date": None,
+    }
 
 
 @app.get("/", response_class=HTMLResponse)

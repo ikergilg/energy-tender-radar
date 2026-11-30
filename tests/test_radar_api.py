@@ -42,3 +42,18 @@ def test_unknown_profile_is_a_404_with_a_clear_message(client):
     response = client.get("/api/radar", params={"profile": "no_existe"})
     assert response.status_code == 404
     assert response.json() == {"detail": "Perfil desconocido: no_existe"}
+
+
+def test_status_endpoint_reports_last_run_and_idle_state(client, tmp_path, monkeypatch):
+    import radar.pipeline_lock as lock_module
+    monkeypatch.setattr(lock_module, "LOCK_FILE", tmp_path / "pipeline.lock")
+    assert client.get("/api/status").json() == {"running": False, "last_run": None, "demo_date": None}
+
+    db.log_pipeline_run({"started_at": "2026-11-30T10:00:00+00:00", "status": "partial",
+                         "raw_count": 5, "clean_count": 5, "ai_analyzed_count": 2,
+                         "errors": ["Cuota diaria de Groq agotada: quedan 3 sin extraer"]})
+    body = client.get("/api/status").json()
+    assert body["running"] is False
+    assert body["last_run"] == {"started_at": "2026-11-30T10:00:00+00:00", "status": "partial",
+                                "raw_count": 5, "ai_count": 2,
+                                "notes": "Cuota diaria de Groq agotada: quedan 3 sin extraer"}

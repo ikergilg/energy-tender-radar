@@ -127,14 +127,19 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
             tenders_without_extraction(PROMPT_VERSION), today,
             priority_countries(load_profiles().values()),
         )
-        rows, extraction_errors = extract_batch(pending, max_items=max_ai_items)
-        save_extractions(rows)
+        # Cada extraccion se guarda en cuanto llega, no al final del lote:
+        # si el proceso se corta a mitad, lo ya extraido esta en la base
+        def save_one(row: dict) -> None:
+            save_extractions([row])
+            stats["ai_analyzed_count"] += 1
 
-        stats["ai_analyzed_count"] = len(rows)
+        _, extraction_errors = extract_batch(
+            pending, max_items=max_ai_items, on_extraction=save_one
+        )
         stats["errors"].extend(extraction_errors)
         logger.info(
-            f"[FASE 4/4] Completada — {len(rows)} extraidas, "
-            f"{len(pending) - len(rows)} siguen pendientes"
+            f"[FASE 4/4] Completada — {stats['ai_analyzed_count']} extraidas, "
+            f"{len(pending) - stats['ai_analyzed_count']} siguen pendientes"
         )
     except Exception as e:
         # Las licitaciones ya estan guardadas: la extraccion se reintenta en la proxima ejecucion

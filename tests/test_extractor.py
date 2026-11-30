@@ -153,3 +153,20 @@ def test_extract_tender_discards_a_bad_answer(content):
 
 def test_extract_tender_survives_an_unexpected_error():
     assert ex.extract_tender({"id": "T1"}, FakeClient(error=RuntimeError("sin red"))) is None
+
+
+def test_batch_reports_each_extraction_as_soon_as_it_is_done(monkeypatch):
+    monkeypatch.setattr(ex, "GROQ_API_KEY", "k")
+    monkeypatch.setattr(ex, "Groq", lambda **kw: object())
+
+    def extract(tender, client):
+        if tender["id"] == "T2":
+            raise ex.DailyQuotaExceeded("per day")
+        return dict(GOOD)
+
+    monkeypatch.setattr(ex, "extract_tender", extract)
+    reported = []
+    rows, errors = ex.extract_batch(tenders(3), max_items=3, delay_seconds=0,
+                                    on_extraction=reported.append)
+    assert [r["tender_id"] for r in reported] == ["T0", "T1"]
+    assert reported == rows and len(errors) == 1
