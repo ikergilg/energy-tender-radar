@@ -1,0 +1,73 @@
+import pytest
+import radar.processing.database as db
+from radar.scoring.profiles import parse_profile
+from radar.scoring.radar import build_radar
+
+TODAY = "2026-11-30"
+EPC = parse_profile("epc", {
+    "name": "EPC", "technologies": ["solar_pv"], "scopes": ["build"], "exclude_scopes": ["commodity"],
+    "countries": {"home": ["Spain"], "secondary": ["France"]},
+})
+
+def extraction(tender_id, technology="solar_pv", scope="build", version="v1"):
+    return {"tender_id": tender_id, "prompt_version": version, "model": "m", "technology": technology,
+            "scope": scope, "capacity_kw": 500.0, "title_es": f"es {tender_id}", "title_en": "en",
+            "title_ca": "ca", "summary_es": "resumen", "summary_en": "", "summary_ca": "",
+            "extracted_at": "x"}
+
+def tender(tender_id, **changes):
+    base = {"id": tender_id, "title": f"orig {tender_id}", "country": "Spain", "form_type": "competition",
+            "deadline": "2026-12-31", "publication_date": "2026-11-20", "link": f"https://ted/{tender_id}",
+            "budget": 1000.0, "currency": "EUR", "budget_eur": 1000.0, "authority": "Ayto",
+            "contract_nature": "works", "description": "texto largo"}
+    return {**base, **changes}
+
+@pytest.fixture(autouse=True)
+def database(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
+    db.init_database()
+
+def ids(rows):
+    return [r["id"] for r in rows]
+
+def test_only_open_competitions_are_in_the_radar():
+    db.insert_tenders([tender("OPEN"), tender("EXPIRED", deadline="2026-11-29"),
+                       tender("AWARDED", form_type="result"), tender("OLD", form_type=None),
+                       tender("NODATE", deadline="")])
+    assert sorted(ids(build_radar(EPC, TODAY))) == ["NODATE", "OPEN"]
+
+def test_rows_carry_facts_score_and_reasons():
+    db.insert_tenders([tender("A")])
+    db.save_extractions([extraction("A")])
+    row = build_radar(EPC, TODAY)[0]
+    assert set(row) == {"id", "title", "title_es", "title_en", "title_ca", "summary_es", "summary_en",
+                        "summary_ca", "country", "authority", "publication_date", "deadline", "budget",
+                        "currency", "budget_eur", "contract_nature", "link", "technology", "scope",
+                        "capacity_kw", "score", "label", "reasons"}
+    assert row["link"] == "https://ted/A" and row["title_es"] == "es A" and row["capacity_kw"] == 500.0
+    assert row["label"] == "fit" and row["reasons"][0] == {"code": "technology_match", "points": 35}
+
+def test_tender_without_extraction_is_pending():
+    db.insert_tenders([tender("A")])
+    row = build_radar(EPC, TODAY)[0]
+    assert (row["score"], row["label"], row["technology"], row["title_es"]) == (None, "pending", None, None)
+
+def test_extraction_of_another_prompt_version_does_not_count():
+    db.insert_tenders([tender("A")])
+    db.save_extractions([extraction("A", version="v0")])
+    assert build_radar(EPC, TODAY)[0]["label"] == "pending"
+
+def test_order_is_score_then_deadline_then_pending_last():
+    db.insert_tenders([tender("PENDING"), tender("LOW"), tender("HIGH-LATE", deadline="2027-01-31"),
+                       tender("HIGH-SOON", deadline="2026-12-15"), tender("OUT", country="Poland")])
+    db.save_extractions([extraction("LOW", technology="wind"), extraction("HIGH-LATE"),
+                         extraction("HIGH-SOON"), extraction("OUT")])
+    assert ids(build_radar(EPC, TODAY)) == ["HIGH-SOON", "HIGH-LATE", "LOW", "OUT", "PENDING"]
+
+def test_the_same_tender_scores_differently_for_another_profile():
+    db.insert_tenders([tender("A")])
+    db.save_extractions([extraction("A", technology="electricity_supply", scope="commodity")])
+    supplier = parse_profile("s", {"name": "S", "technologies": ["electricity_supply"],
+                                   "scopes": ["commodity"], "countries": {"home": ["Spain"]}})
+    assert build_radar(EPC, TODAY)[0]["label"] == "discarded"
+    assert build_radar(supplier, TODAY)[0]["label"] == "fit"
