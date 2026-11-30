@@ -222,6 +222,12 @@ let filterOptions={countries:[],technologies:[]};
 
 function t(k){ return i18n[lang][k]||k; }
 
+// Los titulos, paises y textos llegan de TED y de la IA: pueden traer HTML.
+// esc() los convierte en texto literal antes de insertarlos con innerHTML.
+function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+// Solo se aceptan enlaces https: un enlace "javascript:..." ejecutaria codigo al pulsarlo.
+function safeUrl(u){ return /^https:\/\//.test(u || "") ? u : "#"; }
+
 function changeLang(l){
   lang=l;
   Object.keys(i18n.es).forEach(k=>{
@@ -255,7 +261,7 @@ async function loadStats(){
 async function loadTenders(){
   const country=document.getElementById("fCountry").value;
   const tech=document.getElementById("fTech").value;
-  const url=`/api/tenders?min_score=${minScore}&country=${country}&technology=${tech}&limit=200`;
+  const url=`/api/tenders?min_score=${minScore}&country=${encodeURIComponent(country)}&technology=${encodeURIComponent(tech)}&limit=200`;
   try{
     const r=await fetch(url);
     allTenders=await r.json();
@@ -280,8 +286,8 @@ function populateFilters(){
   const fc=document.getElementById("fCountry");
   const ft=document.getElementById("fTech");
   const cv=fc.value, tv=ft.value;
-  fc.innerHTML=`<option value="all">${t("lAllCountry")}</option>`+countries.map(c=>`<option value="${c}" ${c===cv?"selected":""}>${(FLAGS[c]||"")} ${c}</option>`).join("");
-  ft.innerHTML=`<option value="all">${t("lAllTech")}</option>`+techs.map(c=>`<option value="${c}" ${c===tv?"selected":""}>${c}</option>`).join("");
+  fc.innerHTML=`<option value="all">${t("lAllCountry")}</option>`+countries.map(c=>`<option value="${esc(c)}" ${c===cv?"selected":""}>${(FLAGS[c]||"")} ${esc(c)}</option>`).join("");
+  ft.innerHTML=`<option value="all">${t("lAllTech")}</option>`+techs.map(c=>`<option value="${esc(c)}" ${c===tv?"selected":""}>${esc(c)}</option>`).join("");
 }
 
 function renderTable(data){
@@ -294,15 +300,15 @@ function renderTable(data){
   empty.style.display="none";
   tbody.innerHTML=data.map((d,i)=>`
     <tr onclick="selectRow(${i})">
-      <td style="max-width:200px;line-height:1.4">${
+      <td style="max-width:200px;line-height:1.4">${esc(
         lang==="en" ? (d.ai_title_en||d.title||"—") :
         lang==="ca" ? (d.ai_title_ca||d.title||"—") :
         (d.ai_title_es||d.title||"—")
-      }</td>
-      <td style="white-space:nowrap">${FLAGS[d.country]||""} ${d.country||"—"}</td>
-      <td><span class="tech-tag">${d.ai_technology||d.category||"—"}</span></td>
-      <td><span class="score-badge s${d.ai_strategic_score||1}"><span class="score-dot"></span>${d.ai_strategic_score||"—"}/5</span></td>
-      <td style="color:#999;white-space:nowrap">${d.publication_date||"—"}</td>
+      )}</td>
+      <td style="white-space:nowrap">${esc(FLAGS[d.country]||"")} ${esc(d.country||"—")}</td>
+      <td><span class="tech-tag">${esc(d.ai_technology||d.category||"—")}</span></td>
+      <td><span class="score-badge s${Number(d.ai_strategic_score)||1}"><span class="score-dot"></span>${esc(d.ai_strategic_score||"—")}/5</span></td>
+      <td style="color:#999;white-space:nowrap">${esc(d.publication_date||"—")}</td>
     </tr>`).join("");
 }
 
@@ -324,8 +330,8 @@ function selectRow(idx){
     lang==="en" ? (d.ai_market_signal_en||d.ai_market_signal||"—") :
     lang==="ca" ? (d.ai_market_signal_ca||d.ai_market_signal||"—") :
     (d.ai_market_signal||"—");
-  const tedUrl = d.tender_link ||
-    `https://ted.europa.eu/en/notice/-/detail/${d.id}`;
+  const tedUrl = safeUrl(d.tender_link ||
+    "https://ted.europa.eu/en/notice/-/detail/" + encodeURIComponent(d.id));
   document.getElementById("btnTED").href = tedUrl;
   const portalUrls = {
     Germany: "https://www.bund.de/DE/Themen/OeffentlicheAuftraege",
