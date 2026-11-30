@@ -201,3 +201,51 @@ actualiza al cerrar cada fase.
 - **Motivo.** La API devuelve `technology_match` y sus puntos, no una frase. Así la API no depende del idioma y la página traduce cada código.
 - **Alternativa descartada.** Frases ya traducidas dentro de la API.
 - **Cuándo cambiaría.** No previsto.
+
+## 34. Página sin librerías y sin cargar nada de internet
+
+- **Motivo.** Es una sola página HTML con CSS y JavaScript propios. No hay paso de compilación ni dependencias que mantener, funciona sin conexión y cualquiera puede leer el código entero.
+- **Alternativa descartada.** React u otra librería, con su compilación.
+- **Cuándo cambiaría.** Si la interfaz crece a varias pantallas con estado compartido.
+
+## 35. La página nunca construye HTML con texto
+
+- **Motivo.** Los títulos vienen de TED y los resúmenes de la IA: podrían traer HTML. La página crea cada elemento con `createElement` y escribe el texto con `textContent`. Un test comprueba que la palabra `innerHTML` no aparece.
+- **Alternativa descartada.** Escapar el texto antes de insertarlo con `innerHTML`: funciona, pero basta olvidarlo una vez.
+- **Cuándo cambiaría.** Nunca.
+
+## 36. Los textos de la interfaz están en un bloque JSON
+
+- **Motivo.** Los tests leen ese bloque y comprueban que cada código de motivo, tecnología y etiqueta tiene texto en los tres idiomas. Si se añade un motivo al score y falta su traducción, un test falla.
+- **Alternativa descartada.** Textos repartidos por el código de la página.
+- **Cuándo cambiaría.** No previsto.
+
+## 37. Los filtros se aplican en el navegador
+
+- **Motivo.** El radar tiene unas mil filas. Filtrar en el navegador es instantáneo y la API queda con una sola pregunta: el radar de un perfil.
+- **Alternativa descartada.** Una llamada al servidor por cada cambio de filtro.
+- **Cuándo cambiaría.** Con decenas de miles de filas.
+
+## 38. Las descartadas y las pendientes no salen por defecto
+
+- **Motivo.** De mil licitaciones abiertas, la mayoría se descarta para cada perfil. Enseñarlas primero taparía las que importan. Siguen a un clic, con su motivo.
+- **Alternativa descartada.** Enseñar todo.
+- **Cuándo cambiaría.** No previsto.
+
+## 39. Datos de demostración con fecha fija
+
+- **Motivo.** El paquete lleva licitaciones reales ya extraídas, para arrancar sin clave ni descarga. Sus plazos vencen con el tiempo, así que el radar usa la fecha del archivo como "hoy" mientras los datos sean de demostración, y lo dice en pantalla.
+- **Alternativa descartada.** Una demo que se vacía sola cuando vencen los plazos, o plazos inventados.
+- **Cuándo cambiaría.** La primera ejecución real borra esa fecha.
+
+## 40. Cada extracción se guarda al producirse
+
+- **Motivo.** Un lote de extracciones tarda minutos. Antes se guardaba todo al final: si el proceso se cortaba, se perdía el trabajo y la cuota gastada.
+- **Alternativa descartada.** Guardar al terminar el lote.
+- **Cuándo cambiaría.** No previsto.
+
+## 41. Borrar las columnas del análisis antiguo
+
+- **Motivo.** El score opinado por la IA ya no se usa. Dejar sus 13 columnas vacías en la tabla confunde a quien lea el esquema. La migración las borra y conserva las licitaciones.
+- **Alternativa descartada.** Dejarlas sin usar.
+- **Cuándo cambiaría.** No previsto.

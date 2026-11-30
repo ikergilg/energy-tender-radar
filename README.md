@@ -14,13 +14,20 @@ qué se compra.
 Con Python 3.11 o posterior:
 
     pip install -e .
-    radar run        # descarga, limpia, guarda y extrae hechos con IA
-    radar serve      # dashboard en http://localhost:8501
-    radar export     # CSV para Power BI
+    radar demo       # dashboard en http://localhost:8501, con datos de demostración
 
 Sin instalar Python, con Docker:
 
     docker compose up
+
+`radar demo` no necesita clave ni descarga: el paquete incluye licitaciones
+reales de TED ya extraídas. Para trabajar con datos propios:
+
+    radar run        # descarga, limpia, guarda y extrae hechos con IA
+    radar serve      # dashboard con tus datos
+    radar export     # CSV para Power BI, con el score de un perfil
+
+![El radar para el perfil de una ingeniería](docs/img/dashboard.jpg)
 
 Cada orden acepta `--help`.
 
@@ -37,15 +44,19 @@ Cada orden acepta `--help`.
 1. `radar run` descarga de TED las licitaciones abiertas, las limpia y las guarda
    en `pipeline.db`. Después envía a la IA las que aún no tienen hechos
    extraídos, por orden de prioridad.
-2. `radar serve` sirve el dashboard, que lee `pipeline.db`.
-3. `radar export` escribe `data/export/licitaciones_powerbi.csv`.
+2. `radar serve` sirve el dashboard. El score de cada licitación se calcula al
+   leer, para el perfil elegido.
+3. `radar export --profile epc_fotovoltaico` escribe
+   `data/export/licitaciones_powerbi.csv` con el score de ese perfil.
 
 | Carpeta | Contenido |
 | --- | --- |
 | `radar/ingestion/` | Descarga de TED, con reintentos |
 | `radar/processing/` | Limpieza, control de calidad, euros y base de datos SQLite |
 | `radar/ai_layer/` | Orden de prioridad, extracción con IA y validación |
-| `radar/dashboard/` | API con FastAPI y página web |
+| `radar/scoring/` | Perfiles de empresa, score y lectura del radar |
+| `radar/dashboard/` | API con FastAPI y página web, sin librerías |
+| `radar/demo.py` | Datos de demostración |
 | `radar/cli.py` | La orden `radar` |
 | `sql/consultas.sql` | Consultas de análisis sobre la base de datos |
 | `tests/` | Tests automáticos. No llaman a TED ni a la IA |
@@ -65,7 +76,8 @@ perfil. La API lo ofrece en dos direcciones:
 - `GET /api/radar?profile=epc_fotovoltaico`: las licitaciones abiertas con su
   score, su etiqueta y sus motivos.
 
-El dashboard todavía no usa estas direcciones. Lo hará en la fase siguiente.
+El dashboard usa estas dos direcciones. Al cambiar de perfil, la lista se
+reordena sin volver a llamar a la IA.
 
 ## Tests
 
