@@ -31,3 +31,8 @@ def test_run_button_refuses_while_pipeline_running(launched):
     assert response.status_code == 409
     assert response.json()["status"] == "running"
     assert launched == []
+
+
+def test_run_button_launches_the_cli(launched):
+    TestClient(app_module.app).post("/api/run-pipeline")
+    assert launched[0][1:] == ["-m", "radar", "run"]

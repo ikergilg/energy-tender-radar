@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 from fastapi import FastAPI, Query
 from fastapi.responses import HTMLResponse, JSONResponse
-import uvicorn
 
 from radar.settings import DB_PATH
 from radar.processing.database import (
@@ -89,9 +88,8 @@ def run_pipeline_endpoint():
     if is_pipeline_running():
         return JSONResponse(content={"status": "running"}, status_code=409)
     try:
-        python = str(Path(sys.executable))
-        pipeline = str(Path(__file__).resolve().parent.parent.parent / "run_pipeline.py")
-        subprocess.Popen([python, pipeline])
+        # La misma orden que usa una persona en la terminal: radar run
+        subprocess.Popen([sys.executable, "-m", "radar", "run"])
         return JSONResponse(content={"status": "started"})
     except Exception as e:
         return JSONResponse(content={"status": "error", "detail": str(e)}, status_code=500)
