@@ -83,6 +83,28 @@ def init_database() -> None:
     """)
     _migrate_tenders(conn)
 
+    # Lo que la IA extrae de cada licitacion, separado de lo que viene de TED.
+    # La clave incluye la version del prompt: se puede repetir la extraccion
+    # con otro prompt u otro modelo y comparar los resultados.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS extractions (
+            tender_id      TEXT NOT NULL,
+            prompt_version TEXT NOT NULL,
+            model          TEXT,
+            technology     TEXT,
+            scope          TEXT,
+            capacity_kw    REAL,
+            title_es       TEXT,
+            title_en       TEXT,
+            title_ca       TEXT,
+            summary_es     TEXT,
+            summary_en     TEXT,
+            summary_ca     TEXT,
+            extracted_at   TEXT,
+            PRIMARY KEY (tender_id, prompt_version)
+        )
+    """)
+
     conn.execute("""
         CREATE TABLE IF NOT EXISTS pipeline_runs (
             id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -338,6 +360,46 @@ def log_pipeline_run(stats: dict) -> None:
     ))
     conn.commit()
     conn.close()
+
+
+EXTRACTION_COLUMNS = (
+    "tender_id", "prompt_version", "model", "technology", "scope", "capacity_kw",
+    "title_es", "title_en", "title_ca", "summary_es", "summary_en", "summary_ca",
+    "extracted_at",
+)
+
+
+def save_extractions(rows: list[dict]) -> int:
+    """
+    Guarda las extracciones de la IA. Si ya existe una con la misma licitacion
+    y la misma version de prompt, la sustituye. Devuelve cuantas guarda.
+    """
+    conn = get_connection()
+    conn.executemany(
+        f"INSERT OR REPLACE INTO extractions ({', '.join(EXTRACTION_COLUMNS)}) "
+        f"VALUES ({', '.join('?' * len(EXTRACTION_COLUMNS))})",
+        [[row.get(column) for column in EXTRACTION_COLUMNS] for row in rows],
+    )
+    conn.commit()
+    conn.close()
+    return len(rows)
+
+
+def tenders_without_extraction(prompt_version: str) -> list[dict]:
+    """
+    Licitaciones que aun no tienen extraccion con esa version del prompt.
+    Devuelve todas, sin filtrar: decidir cuales merecen gastar cuota es
+    trabajo de prioritize().
+    """
+    conn = get_connection()
+    rows = conn.execute("""
+        SELECT t.* FROM tenders t
+        LEFT JOIN extractions e
+               ON e.tender_id = t.id AND e.prompt_version = ?
+        WHERE e.tender_id IS NULL
+    """, (prompt_version,)).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
 
 
 def get_analyzed_ids() -> set[str]:
