@@ -24,7 +24,7 @@ from radar.ingestion.ted_fetcher import TedFetcher
 from radar.pipeline_lock import PipelineAlreadyRunning, pipeline_lock
 from radar.processing.cleaner import process_raw_file
 from radar.processing.database import (
-    backfill_budget_eur, init_database, insert_tenders, log_pipeline_run,
+    backfill_budget_eur, delete_meta, init_database, insert_tenders, log_pipeline_run,
     save_extractions, tenders_without_extraction,
 )
 from radar.processing.fx import load_rates
@@ -109,6 +109,8 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
     logger.info("[FASE 3/4] Guardando licitaciones en SQLite...")
     try:
         new, updated = insert_tenders(clean_data)
+        # Con datos reales en la base, el radar deja de usar la fecha de la demostracion
+        delete_meta("demo_date")
         backfilled = backfill_budget_eur(rates)
         logger.info(
             f"[FASE 3/4] Completada — {new} nuevas, {updated} actualizadas, "

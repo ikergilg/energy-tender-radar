@@ -1,0 +1,94 @@
+"""
+Tests de los datos de demostracion: el proyecto arranca con datos reales
+ya extraidos, sin clave de IA ni descarga.
+"""
+import json
+
+import pytest
+
+import radar.processing.database as db
+from radar import demo
+from radar.scoring.profiles import load_profiles, parse_profile
+from radar.scoring.radar import build_radar, current_day
+
+TODAY = "2026-11-30"
+PROFILE = parse_profile("p", {"name": "P", "technologies": ["solar_pv"], "scopes": ["build"],
+                              "countries": {"home": ["Spain"]}})
+
+
+def tender(tender_id, deadline="2026-12-31"):
+    return {"id": tender_id, "title": f"Planta {tender_id}", "country": "Spain",
+            "form_type": "competition", "deadline": deadline, "cpv_codes": ["09330000"],
+            "link": f"https://ted.europa.eu/{tender_id}", "description": "texto largo " * 50,
+            "budget": 1000.0, "currency": "EUR", "budget_eur": 1000.0}
+
+
+def extraction(tender_id):
+    return {"tender_id": tender_id, "prompt_version": "v1", "model": "m", "technology": "solar_pv",
+            "scope": "build", "capacity_kw": None, "title_es": "t", "title_en": "", "title_ca": "",
+            "summary_es": "s", "summary_en": "", "summary_ca": "", "extracted_at": "x"}
+
+
+@pytest.fixture(autouse=True)
+def database(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
+    db.init_database()
+
+
+def test_snapshot_keeps_only_open_tenders_with_extraction():
+    db.insert_tenders([tender("A"), tender("B"), tender("C", deadline="2026-11-01")])
+    db.save_extractions([extraction("A"), extraction("C")])
+    snapshot = demo.build_snapshot(TODAY)
+    assert snapshot["demo_date"] == TODAY
+    assert [t["id"] for t in snapshot["tenders"]] == ["A"]
+    assert [e["tender_id"] for e in snapshot["extractions"]] == ["A"]
+
+
+def test_snapshot_has_no_description_and_keeps_cpv_codes_as_a_list():
+    db.insert_tenders([tender("A")])
+    db.save_extractions([extraction("A")])
+    saved = demo.build_snapshot(TODAY)["tenders"][0]
+    assert "description" not in saved
+    assert saved["cpv_codes"] == ["09330000"] and saved["link"] == "https://ted.europa.eu/A"
+
+
+def test_load_demo_fills_an_empty_database_and_sets_the_demo_date(tmp_path, monkeypatch):
+    db.insert_tenders([tender("A")])
+    db.save_extractions([extraction("A")])
+    path = tmp_path / "demo.json"
+    path.write_text(json.dumps(demo.build_snapshot(TODAY)), encoding="utf-8")
+
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
+    assert demo.load_demo(path) is True
+    assert db.count_tenders() == 1 and db.get_meta("demo_date") == TODAY
+    row = build_radar(PROFILE)[0]
+    assert (row["id"], row["label"], row["link"]) == ("A", "fit", "https://ted.europa.eu/A")
+
+
+def test_load_demo_does_not_touch_a_database_with_tenders(tmp_path):
+    db.insert_tenders([tender("MIA")])
+    path = tmp_path / "demo.json"
+    path.write_text(json.dumps({"demo_date": TODAY, "tenders": [tender("A")], "extractions": []}),
+                    encoding="utf-8")
+    assert demo.load_demo(path) is False
+    assert db.count_tenders() == 1 and db.get_meta("demo_date") is None
+
+
+def test_radar_uses_the_demo_date_as_today():
+    db.insert_tenders([tender("A", deadline="2020-06-01")])
+    db.save_extractions([extraction("A")])
+    assert build_radar(PROFILE) == []
+
+    db.set_meta("demo_date", "2020-01-01")
+    assert current_day() == "2020-01-01"
+    assert [r["id"] for r in build_radar(PROFILE)] == ["A"]
+
+    db.delete_meta("demo_date")
+    assert build_radar(PROFILE) == []
+
+
+def test_bundled_demo_file_loads_and_gives_a_radar_for_every_profile():
+    assert demo.load_demo() is True
+    assert db.count_tenders() > 0
+    for profile in load_profiles().values():
+        assert len(build_radar(profile)) > 0

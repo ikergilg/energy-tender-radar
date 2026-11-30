@@ -105,6 +105,14 @@ def init_database() -> None:
         )
     """)
 
+    # Datos sueltos sobre la propia base: hoy, solo la fecha de los datos de demostracion
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS meta (
+            key   TEXT PRIMARY KEY,
+            value TEXT
+        )
+    """)
+
     conn.execute("""
         CREATE TABLE IF NOT EXISTS pipeline_runs (
             id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -362,6 +370,28 @@ def log_pipeline_run(stats: dict) -> None:
     conn.close()
 
 
+def get_meta(key: str) -> str | None:
+    """Valor guardado con esa clave, o None si no existe."""
+    conn = get_connection()
+    row = conn.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
+    conn.close()
+    return row["value"] if row else None
+
+
+def set_meta(key: str, value: str) -> None:
+    conn = get_connection()
+    conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", (key, value))
+    conn.commit()
+    conn.close()
+
+
+def delete_meta(key: str) -> None:
+    conn = get_connection()
+    conn.execute("DELETE FROM meta WHERE key = ?", (key,))
+    conn.commit()
+    conn.close()
+
+
 def last_run() -> dict | None:
     """Ultima ejecucion registrada del pipeline, o None si aun no hay ninguna."""
     conn = get_connection()
@@ -394,6 +424,16 @@ def save_extractions(rows: list[dict]) -> int:
     conn.commit()
     conn.close()
     return len(rows)
+
+
+def extractions_for(prompt_version: str) -> list[dict]:
+    """Todas las extracciones hechas con esa version del prompt."""
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT * FROM extractions WHERE prompt_version = ?", (prompt_version,)
+    ).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
 
 
 def tenders_without_extraction(prompt_version: str) -> list[dict]:

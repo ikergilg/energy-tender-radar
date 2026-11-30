@@ -57,3 +57,15 @@ def test_status_endpoint_reports_last_run_and_idle_state(client, tmp_path, monke
     assert body["last_run"] == {"started_at": "2026-11-30T10:00:00+00:00", "status": "partial",
                                 "raw_count": 5, "ai_count": 2,
                                 "notes": "Cuota diaria de Groq agotada: quedan 3 sin extraer"}
+
+
+def test_status_endpoint_reports_the_demo_date(client, tmp_path, monkeypatch):
+    import radar.pipeline_lock as lock_module
+    monkeypatch.setattr(lock_module, "LOCK_FILE", tmp_path / "pipeline.lock")
+    db.set_meta("demo_date", "2026-11-30")
+    assert client.get("/api/status").json()["demo_date"] == "2026-11-30"
+
+
+def test_radar_endpoint_uses_the_demo_date_as_today(client):
+    db.set_meta("demo_date", "2026-11-30")
+    assert client.get("/api/radar").json()["today"] == "2026-11-30"

@@ -52,3 +52,21 @@ def test_no_command_exits_with_usage_error():
     with pytest.raises(SystemExit) as error:
         cli.main([])
     assert error.value.code == 2
+
+
+def test_demo_loads_data_and_serves(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(cli, "load_demo", lambda: seen.update(loaded=True) or True)
+    monkeypatch.setattr(cli.uvicorn, "run", lambda app, host, port: seen.update(host=host, port=port))
+    assert cli.main(["demo", "--host", "0.0.0.0"]) == 0
+    assert seen == {"loaded": True, "host": "0.0.0.0", "port": 8501}
+
+
+def test_snapshot_writes_the_file(monkeypatch, tmp_path):
+    import json
+    monkeypatch.setattr(cli, "build_snapshot",
+                        lambda today: {"demo_date": today, "tenders": [], "extractions": []})
+    out = tmp_path / "demo.json"
+    assert cli.main(["snapshot", "--out", str(out)]) == 0
+    saved = json.loads(out.read_text(encoding="utf-8"))
+    assert saved["tenders"] == [] and len(saved["demo_date"]) == 10

@@ -8,7 +8,7 @@ de perfil no gasta cuota de IA.
 from datetime import datetime, timezone
 
 from radar.ai_layer.extractor import PROMPT_VERSION
-from radar.processing.database import open_tenders_with_extraction
+from radar.processing.database import get_meta, open_tenders_with_extraction
 from radar.scoring.profiles import Profile
 from radar.scoring.score import score_tender
 
@@ -34,12 +34,21 @@ def _sort_key(row: dict) -> tuple:
     )
 
 
+def current_day() -> str:
+    """
+    El "hoy" del radar, en formato AAAA-MM-DD. Con datos de demostracion es la
+    fecha en que se creo el archivo: asi sus licitaciones no vencen con el tiempo.
+    Con datos propios es la fecha real, en UTC.
+    """
+    return get_meta("demo_date") or datetime.now(timezone.utc).date().isoformat()
+
+
 def build_radar(profile: Profile, today: str | None = None) -> list[dict]:
     """
     Devuelve las licitaciones abiertas con su score, etiqueta y motivos para
-    ese perfil, ya ordenadas. today (AAAA-MM-DD) es hoy en UTC por defecto.
+    ese perfil, ya ordenadas. today (AAAA-MM-DD) es current_day() por defecto.
     """
-    today = today or datetime.now(timezone.utc).date().isoformat()
+    today = today or current_day()
     rows = []
     for tender in open_tenders_with_extraction(PROMPT_VERSION, today):
         row = {field: tender.get(field) for field in ROW_FIELDS}

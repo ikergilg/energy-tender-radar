@@ -8,18 +8,17 @@ import sqlite3
 import subprocess
 import sys
 from dataclasses import asdict
-from datetime import datetime, timezone
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from radar.settings import DB_PATH
 from radar.processing.database import (
-    init_database, query_tenders, count_tenders, filter_options, last_run,
+    init_database, query_tenders, count_tenders, filter_options, last_run, get_meta,
 )
 from radar.pipeline_lock import is_pipeline_running
 from radar.scoring.profiles import load_profiles
-from radar.scoring.radar import build_radar
+from radar.scoring.radar import build_radar, current_day
 
 app = FastAPI(title="Energy Tenders Intelligence")
 
@@ -45,7 +44,7 @@ def get_radar(profile: str = Query(None)):
     if slug not in profiles:
         raise HTTPException(status_code=404, detail=f"Perfil desconocido: {slug}")
 
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = current_day()
     tenders = build_radar(profiles[slug], today)
     counts = {"open": len(tenders), **{label: 0 for label in LABELS}}
     for tender in tenders:
@@ -60,7 +59,7 @@ def get_status():
     return {
         "running": is_pipeline_running(),
         "last_run": last_run(),
-        "demo_date": None,
+        "demo_date": get_meta("demo_date"),
     }
 
 

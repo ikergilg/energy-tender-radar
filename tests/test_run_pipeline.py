@@ -236,3 +236,12 @@ def test_extractions_done_before_a_crash_are_saved(monkeypatch):
     stats = rp.run_pipeline()
     assert stats["status"] == "partial"
     assert len(db.tenders_without_extraction("v1")) == 1
+
+
+def test_real_run_clears_the_demo_date(monkeypatch):
+    """Tras una ejecucion real, el radar deja de usar la fecha de la demostracion."""
+    db.init_database()
+    db.set_meta("demo_date", "2020-01-01")
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    rp.run_pipeline()
+    assert db.get_meta("demo_date") is None
