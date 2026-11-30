@@ -72,14 +72,16 @@ def test_fetch_sends_page_size_in_every_request(monkeypatch):
 
     def fake_post(body):
         bodies.append(body)
-        return {"notices": [{"ND": f"{len(bodies)}-2026"}], "iterationNextToken": "next"}
+        # Paginas completas: una pagina incompleta seria la ultima
+        notices = [{"ND": f"{len(bodies)}{i:02d}-2026"} for i in range(50)]
+        return {"notices": notices, "iterationNextToken": "next"}
 
     monkeypatch.setattr(fetcher, "_post_request", fake_post)
 
     tenders = fetcher.fetch()
 
     assert [b["limit"] for b in bodies] == [50, 50]
-    assert len(tenders) == 2
+    assert len(tenders) == 100
 
 
 def test_search_body_requests_deadline_budget_description():
@@ -219,7 +221,7 @@ def test_post_html_body_is_a_controlled_failure():
 
 
 def test_failed_page_is_reported_and_earlier_pages_are_kept(monkeypatch):
-    fetcher = TedFetcher(max_pages=3)
+    fetcher = TedFetcher(max_pages=3, page_size=1)
     pages = [{"notices": [{"ND": "1-2026", "TI": {"eng": "A"}}], "iterationNextToken": "t"}, None]
     monkeypatch.setattr(fetcher, "_post_request", lambda body: pages.pop(0))
     tenders = fetcher.fetch()
@@ -260,3 +262,42 @@ def test_extract_notice_without_notice_type_leaves_it_empty():
 
 def test_default_download_covers_twenty_pages():
     assert TedFetcher().max_pages == 20
+
+
+# --- Fin de la paginacion ---
+
+def test_fetch_stops_at_a_short_page_even_if_ted_sends_a_token(monkeypatch):
+    # TED sigue enviando token tras la ultima pagina y vuelve a empezar desde el principio
+    fetcher = TedFetcher(max_pages=5, page_size=2)
+    pages = [
+        {"notices": [{"ND": "1-2026"}, {"ND": "2-2026"}], "iterationNextToken": "t"},
+        {"notices": [{"ND": "3-2026"}], "iterationNextToken": "t"},
+        {"notices": [{"ND": "1-2026"}, {"ND": "2-2026"}], "iterationNextToken": "t"},
+    ]
+    calls = []
+
+    def fake_post(body):
+        calls.append(body)
+        return pages[len(calls) - 1]
+
+    monkeypatch.setattr(fetcher, "_post_request", fake_post)
+    tenders = fetcher.fetch()
+    assert sorted(t["id"] for t in tenders) == ["1-2026", "2-2026", "3-2026"]
+    assert len(calls) == 2
+
+
+def test_fetch_stops_at_an_empty_page(monkeypatch):
+    fetcher = TedFetcher(max_pages=5, page_size=2)
+    pages = [
+        {"notices": [{"ND": "1-2026"}, {"ND": "2-2026"}], "iterationNextToken": "t"},
+        {"notices": [], "iterationNextToken": "t"},
+        {"notices": [{"ND": "1-2026"}, {"ND": "2-2026"}], "iterationNextToken": "t"},
+    ]
+    calls = []
+
+    def fake_post(body):
+        calls.append(body)
+        return pages[len(calls) - 1]
+
+    monkeypatch.setattr(fetcher, "_post_request", fake_post)
+    assert len(fetcher.fetch()) == 2 and len(calls) == 2

@@ -147,3 +147,9 @@ actualiza al cerrar cada fase.
 - **Motivo.** Si el BCE no responde, la ejecución no se para. Un tipo de hace unos días es mejor que ningún dato.
 - **Alternativa descartada.** Fallar sin red.
 - **Cuándo cambiaría.** No previsto.
+
+## 25. La descarga termina en la primera página incompleta
+
+- **Motivo.** TED sigue enviando un token de paginación después de la última página y vuelve a empezar desde el principio. Con el token como única señal, 1.046 licitaciones llegaban como 1.846 avisos. Lo detectó la ejecución real, no los tests.
+- **Alternativa descartada.** Parar solo cuando no hay token.
+- **Cuándo cambiaría.** Si TED corrige ese comportamiento, la regla sigue siendo válida.

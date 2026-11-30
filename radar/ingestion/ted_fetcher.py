@@ -91,8 +91,11 @@ class TedFetcher(BaseFetcher):
                 if tender:
                     all_tenders.append(tender)
 
+            # Una pagina incompleta es la ultima. No basta con mirar el token:
+            # TED sigue enviando uno tras la ultima pagina y vuelve a empezar
+            # desde el principio (comprobado: 1.046 avisos llegaban como 1.846).
             next_token = result.get("iterationNextToken")
-            if not next_token:
+            if len(notices) < self.page_size or not next_token:
                 logger.info("No hay mas paginas disponibles.")
                 break
 
