@@ -11,3 +11,4 @@ data/export/
 *.egg-info/
 .pytest_cache/
 .superpowers/
+.claude/

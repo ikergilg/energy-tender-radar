@@ -22,3 +22,19 @@ def test_no_tender_field_is_inserted_raw():
 
 def test_filter_options_are_escaped():
     assert "${c}" not in HTML
+
+
+# --- Empaquetado: la pagina viaja dentro del paquete instalado ---
+
+from importlib import resources
+
+
+def test_index_html_travels_inside_the_package():
+    assert resources.files("radar.dashboard").joinpath("index.html").is_file()
+
+
+def test_dashboard_reads_the_page_from_the_package(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+    import radar.dashboard.app as app_module
+    monkeypatch.chdir(tmp_path)
+    assert "<html" in TestClient(app_module.app).get("/").text.lower()
