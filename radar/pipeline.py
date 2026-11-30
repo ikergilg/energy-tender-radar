@@ -1,24 +1,37 @@
 """
-Pipeline principal: ingesta + limpieza + analisis IA + base de datos.
+Pipeline principal: descarga, limpieza, guardado y extraccion con IA.
 Ejecutar con: radar run
+
+Orden de las fases:
+  1. Descarga de TED (solo licitaciones con el plazo abierto).
+  2. Limpieza, control de calidad e importe en euros.
+  3. Guardado de las licitaciones en la base de datos.
+  4. Extraccion con IA de las pendientes, por orden de prioridad.
+
+La extraccion va al final y trabaja sobre lo que hay en la base, no sobre
+la descarga de hoy. Asi, lo que quedo sin extraer en dias anteriores
+(cuota agotada, fallos) se procesa solo en la ejecucion siguiente.
 """
 import json
 from datetime import datetime, timezone
-from pathlib import Path
+
 from loguru import logger
 
-from radar.logger import setup_logger
+from radar.logger import setup_logger  # noqa: F401  (configura el log al importar)
+from radar.ai_layer.extractor import PROMPT_VERSION, extract_batch
+from radar.ai_layer.priority import prioritize
 from radar.ingestion.ted_fetcher import TedFetcher
+from radar.pipeline_lock import PipelineAlreadyRunning, pipeline_lock
 from radar.processing.cleaner import process_raw_file
 from radar.processing.database import (
-    init_database, insert_tenders, log_pipeline_run, get_analyzed_ids,
+    backfill_budget_eur, init_database, insert_tenders, log_pipeline_run,
+    save_extractions, tenders_without_extraction,
 )
-from radar.ai_layer.analyzer import analyze_batch
-from radar.pipeline_lock import pipeline_lock, PipelineAlreadyRunning
-from radar.settings import RAW_DIR, PROCESSED_DIR
+from radar.processing.fx import load_rates
+from radar.settings import PRIORITY_COUNTRIES, PROCESSED_DIR, RAW_DIR
 
 
-def run_pipeline(max_pages: int = 2, max_ai_items: int = 5) -> dict:
+def run_pipeline(max_pages: int = 20, max_ai_items: int = 100) -> dict:
     # Terminal, tarea programada y boton del dashboard no deben descargar
     # ni gastar cuota de Groq a la vez: la segunda ejecucion se cancela
     try:
@@ -27,6 +40,15 @@ def run_pipeline(max_pages: int = 2, max_ai_items: int = 5) -> dict:
     except PipelineAlreadyRunning:
         logger.warning("Ya hay una ejecucion del pipeline en curso: esta se cancela")
         return {"status": "skipped", "errors": ["Ya habia una ejecucion en curso"]}
+
+
+def _fail(stats: dict, message: str) -> dict:
+    """Registra una fase fallida: la ejecucion termina aqui y queda anotada."""
+    logger.error(message)
+    stats["errors"].append(message)
+    stats["status"] = "failed"
+    log_pipeline_run(stats)
+    return stats
 
 
 def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
@@ -41,14 +63,13 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
     }
 
     logger.info("=" * 55)
-    logger.info("  AI ENERGY TENDERS PIPELINE — Ejecucion completa")
+    logger.info("  ENERGY TENDER RADAR — Ejecucion completa")
     logger.info("=" * 55)
 
-    # Inicializar base de datos
     init_database()
 
-    # --- FASE 1: INGESTA ---
-    logger.info("[FASE 1/4] Iniciando ingesta de datos TED...")
+    # --- FASE 1: DESCARGA ---
+    logger.info("[FASE 1/4] Descargando licitaciones abiertas de TED...")
     try:
         fetcher = TedFetcher(max_pages=max_pages)
         tenders_raw = fetcher.fetch()
@@ -63,87 +84,64 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
         RAW_DIR.mkdir(parents=True, exist_ok=True)
         timestamp = start_time.strftime("%Y%m%d_%H%M%S")
         raw_path = RAW_DIR / f"tenders_ted_{timestamp}.json"
-
         with open(raw_path, "w", encoding="utf-8") as f:
             json.dump(tenders_raw, f, ensure_ascii=False, indent=2)
 
         logger.info(f"[FASE 1/4] Completada — {len(tenders_raw)} licitaciones crudas")
-
     except Exception as e:
-        error_msg = f"Error en ingesta: {e}"
-        logger.error(error_msg)
-        stats["errors"].append(error_msg)
-        stats["status"] = "failed"
-        log_pipeline_run(stats)
-        return stats
+        return _fail(stats, f"Error en ingesta: {e}")
 
     # --- FASE 2: LIMPIEZA ---
-    logger.info("[FASE 2/4] Iniciando limpieza y normalizacion...")
+    logger.info("[FASE 2/4] Limpieza, control de calidad e importe en euros...")
     try:
-        clean_path = process_raw_file(raw_path, PROCESSED_DIR)
-
+        rates = load_rates()
+        clean_path = process_raw_file(raw_path, PROCESSED_DIR, rates)
         with open(clean_path, "r", encoding="utf-8") as f:
             clean_data = json.load(f)
 
         stats["clean_count"] = len(clean_data)
         logger.info(f"[FASE 2/4] Completada — {len(clean_data)} licitaciones limpias")
-
     except Exception as e:
-        error_msg = f"Error en limpieza: {e}"
-        logger.error(error_msg)
-        stats["errors"].append(error_msg)
-        stats["status"] = "failed"
-        log_pipeline_run(stats)
-        return stats
+        return _fail(stats, f"Error en limpieza: {e}")
 
-    # --- FASE 3: ANALISIS IA ---
-    logger.info(f"[FASE 3/4] Iniciando analisis IA (primeras {max_ai_items})...")
+    # --- FASE 3: BASE DE DATOS ---
+    logger.info("[FASE 3/4] Guardando licitaciones en SQLite...")
     try:
-        enriched = analyze_batch(
-            clean_data, max_items=max_ai_items, skip_ids=get_analyzed_ids()
-        )
-        analyzed_ok = sum(1 for r in enriched if r.get("ai_analyzed"))
-        ai_failed = sum(1 for r in enriched if r.get("ai_failed"))
-        stats["ai_analyzed_count"] = analyzed_ok
-        if ai_failed:
-            stats["errors"].append(
-                f"{ai_failed} licitaciones no se pudieron analizar con IA (ver log)"
-            )
-
-        ai_path = PROCESSED_DIR / f"tenders_ai_{timestamp}.json"
-        with open(ai_path, "w", encoding="utf-8") as f:
-            json.dump(enriched, f, ensure_ascii=False, indent=2)
-
+        new, updated = insert_tenders(clean_data)
+        backfilled = backfill_budget_eur(rates)
         logger.info(
-            f"[FASE 3/4] Completada — {analyzed_ok} analizadas, {ai_failed} fallidas"
+            f"[FASE 3/4] Completada — {new} nuevas, {updated} actualizadas, "
+            f"{backfilled} importes antiguos pasados a euros"
         )
-
     except Exception as e:
-        error_msg = f"Error en analisis IA: {e}"
-        logger.error(error_msg)
-        stats["errors"].append(error_msg)
-        stats["status"] = "failed"
-        log_pipeline_run(stats)
-        return stats
+        # Sin licitaciones guardadas no tiene sentido gastar cuota de IA
+        return _fail(stats, f"Error en base de datos: {e}")
 
-    # --- FASE 4: BASE DE DATOS ---
-    logger.info("[FASE 4/4] Guardando en base de datos SQLite...")
+    # --- FASE 4: EXTRACCION CON IA ---
+    logger.info(f"[FASE 4/4] Extraccion con IA (maximo {max_ai_items})...")
     try:
-        new, updated = insert_tenders(enriched)
-        logger.info(f"[FASE 4/4] Completada — {new} nuevas, {updated} actualizadas")
+        today = datetime.now(timezone.utc).date().isoformat()
+        pending = prioritize(
+            tenders_without_extraction(PROMPT_VERSION), today, PRIORITY_COUNTRIES
+        )
+        rows, extraction_errors = extract_batch(pending, max_items=max_ai_items)
+        save_extractions(rows)
 
+        stats["ai_analyzed_count"] = len(rows)
+        stats["errors"].extend(extraction_errors)
+        logger.info(
+            f"[FASE 4/4] Completada — {len(rows)} extraidas, "
+            f"{len(pending) - len(rows)} siguen pendientes"
+        )
     except Exception as e:
-        # Sin guardar en base de datos la ejecucion no ha servido: el dashboard no cambia
-        error_msg = f"Error en base de datos: {e}"
-        logger.error(error_msg)
-        stats["errors"].append(error_msg)
-        stats["status"] = "failed"
-        log_pipeline_run(stats)
-        return stats
+        # Las licitaciones ya estan guardadas: la extraccion se reintenta en la proxima ejecucion
+        message = f"Error en extraccion IA: {e}"
+        logger.error(message)
+        stats["errors"].append(message)
 
     # --- RESUMEN FINAL ---
     elapsed = (datetime.now(timezone.utc) - start_time).total_seconds()
-    # partial: datos guardados, pero algo no se completo (p. ej. analisis IA fallidos)
+    # partial: las licitaciones estan guardadas, pero algo no se completo
     stats["status"] = "partial" if stats["errors"] else "success"
     stats["elapsed_seconds"] = round(elapsed, 2)
     log_pipeline_run(stats)
@@ -154,25 +152,9 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
     logger.info(f"  Estado        : {stats['status'].upper()}")
     logger.info(f"  Descargadas   : {stats['raw_count']}")
     logger.info(f"  Procesadas    : {stats['clean_count']}")
-    logger.info(f"  Analizadas IA : {stats['ai_analyzed_count']}")
     logger.info(f"  En base datos : {new} nuevas, {updated} actualizadas")
+    logger.info(f"  Extraidas IA  : {stats['ai_analyzed_count']}")
     logger.info(f"  Tiempo total  : {elapsed:.2f} segundos")
     logger.info("=" * 55)
 
-    scored = [r for r in enriched if r.get("ai_analyzed")]
-    scored.sort(
-        key=lambda x: x["ai_analysis"].get("strategic_score", 0),
-        reverse=True
-    )
-    logger.info("Top licitaciones por score estrategico:")
-    for i, t in enumerate(scored[:3], 1):
-        ai = t["ai_analysis"]
-        logger.info(
-            f"  [{i}] Score {ai.get('strategic_score')}/5 "
-            f"| {t.get('country_code','??')} "
-            f"| {ai.get('technology')} "
-            f"| {t.get('title','')[:45]}"
-        )
-
     return stats
-
