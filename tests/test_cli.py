@@ -41,11 +41,26 @@ def test_serve_passes_host_and_port(monkeypatch):
     assert seen == {"host": "127.0.0.1", "port": 9000}
 
 
-def test_export_writes_to_out(monkeypatch, tmp_path):
+def test_export_uses_the_first_profile_by_default(monkeypatch, tmp_path):
     seen = []
-    monkeypatch.setattr(cli, "export_powerbi", lambda path: seen.append(path) or 3)
+    monkeypatch.setattr(cli, "export_powerbi", lambda path, profile: seen.append((path, profile.slug)) or 3)
     assert cli.main(["export", "--out", str(tmp_path / "x.csv")]) == 0
-    assert seen == [tmp_path / "x.csv"]
+    assert seen == [(tmp_path / "x.csv", "comercializadora")]
+
+
+def test_export_for_a_chosen_profile(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(cli, "export_powerbi", lambda path, profile: seen.append(profile.slug) or 3)
+    assert cli.main(["export", "--out", str(tmp_path / "x.csv"), "--profile", "epc_fotovoltaico"]) == 0
+    assert seen == ["epc_fotovoltaico"]
+
+
+def test_export_unknown_profile_exits_with_usage_error(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(cli, "export_powerbi", lambda path, profile: pytest.fail("no debe exportar"))
+    with pytest.raises(SystemExit) as error:
+        cli.main(["export", "--out", str(tmp_path / "x.csv"), "--profile", "no_existe"])
+    assert error.value.code == 2
+    assert "no_existe" in capsys.readouterr().err
 
 
 def test_no_command_exits_with_usage_error():

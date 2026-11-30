@@ -1,5 +1,5 @@
 """
-Modulo de base de datos SQLite para persistir licitaciones analizadas.
+Modulo de base de datos SQLite: licitaciones, extracciones de la IA y ejecuciones.
 SQLite es una base de datos de archivo unico, sin servidor, incluida en Python.
 """
 import json
@@ -23,6 +23,15 @@ NEW_COLUMNS = {
 }
 
 
+# Columnas del analisis antiguo. Ya no se usan: _migrate_tenders las borra
+# de las bases creadas por versiones anteriores.
+LEGACY_AI_COLUMNS = (
+    "ai_technology", "ai_strategic_score", "ai_strategic_reason", "ai_target_company",
+    "ai_market_signal", "ai_analyzed", "ai_strategic_reason_en", "ai_strategic_reason_ca",
+    "ai_market_signal_en", "ai_market_signal_ca", "ai_title_es", "ai_title_en", "ai_title_ca",
+)
+
+
 def get_connection() -> sqlite3.Connection:
     """
     Abre y devuelve una conexion a la base de datos.
@@ -44,41 +53,28 @@ def init_database() -> None:
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS tenders (
-            id                TEXT PRIMARY KEY,
-            title             TEXT,
-            category          TEXT,
-            cpv_codes         TEXT,
-            country           TEXT,
-            country_code      TEXT,
-            authority         TEXT,
-            publication_date  TEXT,
+            id                 TEXT PRIMARY KEY,
+            title              TEXT,
+            category           TEXT,
+            cpv_codes          TEXT,
+            country            TEXT,
+            country_code       TEXT,
+            authority          TEXT,
+            publication_date   TEXT,
             is_energy_relevant INTEGER,
-            source            TEXT,
-            fetched_at        TEXT,
-            processed_at      TEXT,
-            ai_technology     TEXT,
-            ai_strategic_score INTEGER,
-            ai_strategic_reason TEXT,
-            ai_target_company TEXT,
-            ai_market_signal  TEXT,
-            ai_analyzed       INTEGER DEFAULT 0,
-            inserted_at       TEXT,
-            ai_strategic_reason_en TEXT,
-            ai_strategic_reason_ca TEXT,
-            ai_market_signal_en    TEXT,
-            ai_market_signal_ca    TEXT,
-            ai_title_es            TEXT,
-            ai_title_en            TEXT,
-            ai_title_ca            TEXT,
-            tender_link            TEXT,
-            deadline               TEXT,
-            budget                 REAL,
-            description            TEXT,
-            currency               TEXT,
-            form_type              TEXT,
-            notice_type            TEXT,
-            contract_nature        TEXT,
-            budget_eur             REAL
+            source             TEXT,
+            fetched_at         TEXT,
+            processed_at       TEXT,
+            inserted_at        TEXT,
+            tender_link        TEXT,
+            deadline           TEXT,
+            budget             REAL,
+            description        TEXT,
+            currency           TEXT,
+            form_type          TEXT,
+            notice_type        TEXT,
+            contract_nature    TEXT,
+            budget_eur         REAL
         )
     """)
     _migrate_tenders(conn)
@@ -154,6 +150,13 @@ def _migrate_tenders(conn: sqlite3.Connection) -> None:
     elif columns["budget"] != "REAL":
         _budget_to_real(conn)
 
+    # El analisis antiguo (un score opinado por la IA) vivia en columnas ai_*
+    # dentro de tenders. Lo sustituye la tabla extractions: esas columnas se borran.
+    for name in LEGACY_AI_COLUMNS:
+        if name in columns:
+            conn.execute(f"ALTER TABLE tenders DROP COLUMN {name}")
+            logger.info(f"Migracion: columna antigua {name} borrada")
+
 
 def _budget_to_real(conn: sqlite3.Connection) -> None:
     """
@@ -184,9 +187,10 @@ def _budget_to_real(conn: sqlite3.Connection) -> None:
 
 def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
     """
-    Inserta licitaciones en la base de datos.
-    Si una licitacion ya existe (mismo id), la actualiza.
-    Devuelve (insertadas_nuevas, actualizadas).
+    Guarda licitaciones. Si una ya existe (mismo id), completa sus campos
+    vacios sin borrar los que ya tenia. Devuelve (nuevas, actualizadas).
+
+    Guardar dos veces lo mismo deja la base igual que guardarlo una vez.
     """
     conn = get_connection()
     new_count = 0
@@ -194,31 +198,24 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
     now = datetime.now(timezone.utc).isoformat()
 
     for t in tenders:
-        ai = t.get("ai_analysis") or {}
-        cpv_str = json.dumps(t.get("cpv_codes", []))
         budget = t.get("budget")
         currency = t.get("currency") or None
 
-        # Verificar si ya existe
         existing = conn.execute(
             "SELECT id FROM tenders WHERE id = ?", (t.get("id"),)
         ).fetchone()
 
         if existing:
-            # El analisis de esta ejecucion ha fallado: la fila guardada no se toca.
-            # Una ejecucion con errores no debe modificar datos que ya estaban bien
-            if t.get("ai_failed"):
-                continue
-
-            # Completar campos que faltaban sin borrar los que ya habia.
+            # COALESCE devuelve el primer valor no vacio: un dato nuevo vacio
+            # nunca borra uno antiguo bueno.
             # Importe y moneda son una pareja: se actualizan juntos o ninguno
             conn.execute("""
                 UPDATE tenders SET
-                    tender_link = COALESCE(NULLIF(?, ''), tender_link),
-                    deadline    = COALESCE(NULLIF(?, ''), deadline),
-                    budget      = COALESCE(?, budget),
-                    currency    = CASE WHEN ? IS NULL THEN currency ELSE ? END,
-                    description = COALESCE(NULLIF(?, ''), description),
+                    tender_link     = COALESCE(NULLIF(?, ''), tender_link),
+                    deadline        = COALESCE(NULLIF(?, ''), deadline),
+                    budget          = COALESCE(?, budget),
+                    currency        = CASE WHEN ? IS NULL THEN currency ELSE ? END,
+                    description     = COALESCE(NULLIF(?, ''), description),
                     form_type       = COALESCE(NULLIF(?, ''), form_type),
                     notice_type     = COALESCE(NULLIF(?, ''), notice_type),
                     contract_nature = COALESCE(NULLIF(?, ''), contract_nature),
@@ -237,43 +234,6 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 t.get("id"),
             ))
             updated_count += 1
-
-            # Si la IA fallo o no se llego a analizar, se conserva el analisis previo
-            if not t.get("ai_analyzed"):
-                continue
-
-            conn.execute("""
-                UPDATE tenders SET
-                    ai_technology          = ?,
-                    ai_strategic_score     = ?,
-                    ai_strategic_reason    = ?,
-                    ai_target_company      = ?,
-                    ai_market_signal       = ?,
-                    ai_analyzed            = ?,
-                    ai_strategic_reason_en = ?,
-                    ai_strategic_reason_ca = ?,
-                    ai_market_signal_en    = ?,
-                    ai_market_signal_ca    = ?,
-                    ai_title_es            = ?,
-                    ai_title_en            = ?,
-                    ai_title_ca            = ?
-                WHERE id = ?
-            """, (
-                ai.get("technology"),
-                ai.get("strategic_score"),
-                ai.get("strategic_reason"),
-                ai.get("target_company"),
-                ai.get("market_signal"),
-                1,
-                ai.get("strategic_reason_en"),
-                ai.get("strategic_reason_ca"),
-                ai.get("market_signal_en"),
-                ai.get("market_signal_ca"),
-                ai.get("title_es"),
-                ai.get("title_en"),
-                ai.get("title_ca"),
-                t.get("id"),
-            ))
         else:
             # Columnas con nombre: en una base migrada el orden fisico de las columnas
             # no es el del CREATE TABLE, y un INSERT por posicion mezclaria los datos
@@ -281,7 +241,7 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 "id": t.get("id"),
                 "title": t.get("title"),
                 "category": t.get("category"),
-                "cpv_codes": cpv_str,
+                "cpv_codes": json.dumps(t.get("cpv_codes", [])),
                 "country": t.get("country"),
                 "country_code": t.get("country_code"),
                 "authority": t.get("authority"),
@@ -290,20 +250,7 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 "source": t.get("source"),
                 "fetched_at": t.get("fetched_at"),
                 "processed_at": t.get("processed_at"),
-                "ai_technology": ai.get("technology"),
-                "ai_strategic_score": ai.get("strategic_score"),
-                "ai_strategic_reason": ai.get("strategic_reason"),
-                "ai_target_company": ai.get("target_company"),
-                "ai_market_signal": ai.get("market_signal"),
-                "ai_analyzed": 1 if t.get("ai_analyzed") else 0,
                 "inserted_at": now,
-                "ai_strategic_reason_en": ai.get("strategic_reason_en"),
-                "ai_strategic_reason_ca": ai.get("strategic_reason_ca"),
-                "ai_market_signal_en": ai.get("market_signal_en"),
-                "ai_market_signal_ca": ai.get("market_signal_ca"),
-                "ai_title_es": ai.get("title_es"),
-                "ai_title_en": ai.get("title_en"),
-                "ai_title_ca": ai.get("title_ca"),
                 "tender_link": t.get("link", ""),
                 "deadline": t.get("deadline", ""),
                 "budget": budget,
@@ -476,82 +423,22 @@ def open_tenders_with_extraction(prompt_version: str, today: str) -> list[dict]:
     return [dict(row) for row in rows]
 
 
-def get_analyzed_ids() -> set[str]:
-    """
-    IDs de las licitaciones que ya tienen analisis IA guardado.
-    """
-    conn = get_connection()
-    rows = conn.execute("SELECT id FROM tenders WHERE ai_analyzed = 1").fetchall()
-    conn.close()
-    return {row["id"] for row in rows}
-
-
-def filter_options() -> dict:
-    """
-    Paises y tecnologias de toda la tabla, para los desplegables del dashboard.
-    """
-    conn = get_connection()
-    countries = [row[0] for row in conn.execute(
-        "SELECT DISTINCT country FROM tenders "
-        "WHERE country IS NOT NULL AND country <> '' ORDER BY country"
-    )]
-    technologies = [row[0] for row in conn.execute(
-        "SELECT DISTINCT ai_technology FROM tenders "
-        "WHERE ai_technology IS NOT NULL AND ai_technology <> '' ORDER BY ai_technology"
-    )]
-    conn.close()
-    return {"countries": countries, "technologies": technologies}
-
-
-def query_tenders(
-    country: str = None,
-    min_score: int = None,
-    technology: str = None,
-    limit: int = 50
-) -> list[dict]:
-    """
-    Consulta licitaciones con filtros opcionales.
-    Ejemplo: query_tenders(country='Germany', min_score=4)
-    """
-    where, params = _tender_filters(country, min_score, technology)
-    query = "SELECT * FROM tenders" + where
-    query += " ORDER BY ai_strategic_score DESC, publication_date DESC LIMIT ?"
-    params.append(limit)
-
+def query_tenders(limit: int | None = None) -> list[dict]:
+    """Licitaciones guardadas, de la mas reciente a la mas antigua."""
+    query = "SELECT * FROM tenders ORDER BY publication_date DESC, id DESC"
+    params: list = []
+    if limit is not None:
+        query += " LIMIT ?"
+        params.append(limit)
     conn = get_connection()
     rows = conn.execute(query, params).fetchall()
     conn.close()
     return [dict(row) for row in rows]
 
 
-def count_tenders(
-    country: str = None,
-    min_score: int = None,
-    technology: str = None,
-) -> int:
-    """
-    Cuenta las licitaciones que cumplen los mismos filtros que query_tenders.
-    """
-    where, params = _tender_filters(country, min_score, technology)
+def count_tenders() -> int:
+    """Numero de licitaciones guardadas."""
     conn = get_connection()
-    total = conn.execute("SELECT COUNT(*) FROM tenders" + where, params).fetchone()[0]
+    total = conn.execute("SELECT COUNT(*) FROM tenders").fetchone()[0]
     conn.close()
     return total
-
-
-def _tender_filters(country, min_score, technology) -> tuple[str, list]:
-    query = " WHERE 1=1"
-    params = []
-
-    if country:
-        query += " AND country = ?"
-        params.append(country)
-    # Score 1+ equivale a "todas": incluye las que aun no tienen analisis IA (score NULL)
-    if min_score is not None and min_score > 1:
-        query += " AND ai_strategic_score >= ?"
-        params.append(min_score)
-    if technology:
-        query += " AND ai_technology LIKE ?"
-        params.append(f"%{technology}%")
-
-    return query, params

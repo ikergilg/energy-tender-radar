@@ -19,6 +19,7 @@ from radar.demo import DEMO_PATH, build_snapshot, load_demo
 from radar.export_powerbi import EXPORT_PATH, export_powerbi
 from radar.pipeline import run_pipeline
 from radar.processing.database import init_database
+from radar.scoring.profiles import load_profiles
 
 
 def _add_server_options(command: argparse.ArgumentParser) -> None:
@@ -48,6 +49,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     export = commands.add_parser("export", help="escribe el CSV para Power BI")
     export.add_argument("--out", type=Path, default=EXPORT_PATH)
+    export.add_argument("--profile", default=None,
+                        help="perfil de empresa para el score (por defecto, el primero)")
 
     snapshot = commands.add_parser(
         "snapshot", help="guarda la base actual como datos de demostracion"
@@ -62,7 +65,8 @@ def main(argv: list[str] | None = None) -> int:
     Ejecuta la suborden pedida. Devuelve el codigo de salida del proceso:
     0 si ha ido bien, 1 si el pipeline ha fallado.
     """
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
 
     if args.command == "run":
         stats = run_pipeline(max_pages=args.pages, max_ai_items=args.max_ai)
@@ -90,6 +94,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(data['tenders'])} licitaciones guardadas en {args.out}")
         return 0
 
-    count = export_powerbi(args.out)
-    print(f"{count} licitaciones exportadas a {args.out}")
+    profiles = load_profiles()
+    slug = args.profile or next(iter(profiles))
+    if slug not in profiles:
+        # Mismo trato que una opcion mal escrita: mensaje y codigo de salida 2
+        parser.error(f"perfil desconocido: {slug}. Disponibles: {', '.join(profiles)}")
+    count = export_powerbi(args.out, profiles[slug])
+    print(f"{count} licitaciones exportadas a {args.out} (perfil {slug})")
     return 0

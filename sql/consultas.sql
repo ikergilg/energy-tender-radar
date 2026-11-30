@@ -1,64 +1,82 @@
 -- Consultas de analisis sobre pipeline.db (SQLite).
--- Tablas: tenders (una fila por licitacion) y pipeline_runs (una fila por ejecucion).
+-- Tablas:
+--   tenders        una fila por licitacion, con los datos de TED
+--   extractions    los hechos que extrae la IA (tecnologia, alcance), por version de prompt
+--   pipeline_runs  una fila por ejecucion del pipeline
+-- "Abierta" significa: anuncio de licitacion con el plazo vacio o sin vencer.
+-- El score no esta aqui: se calcula al leer, para el perfil de empresa elegido.
 -- Cada consulta termina en punto y coma y solo lee datos.
 
--- 1. Calidad del dato: cuantas licitaciones hay y que porcentaje trae plazo y presupuesto
+-- 1. Calidad del dato: cuantas licitaciones hay y cuantas traen plazo e importe en euros
 SELECT
-    COUNT(*)                                          AS licitaciones,
-    SUM(ai_analyzed)                                  AS analizadas_ia,
-    COUNT(DISTINCT country)                           AS paises,
-    ROUND(100.0 * SUM(deadline <> '') / COUNT(*), 1)  AS pct_con_plazo,
-    ROUND(100.0 * COUNT(budget) / COUNT(*), 1)        AS pct_con_presupuesto
+    COUNT(*)                                              AS licitaciones,
+    COUNT(DISTINCT country)                               AS paises,
+    ROUND(100.0 * SUM(deadline <> '') / COUNT(*), 1)      AS pct_con_plazo,
+    ROUND(100.0 * COUNT(budget) / COUNT(*), 1)            AS pct_con_presupuesto,
+    ROUND(100.0 * COUNT(budget_eur) / COUNT(*), 1)        AS pct_con_euros
 FROM tenders;
 
--- 2. Licitaciones por pais, con el score medio de las analizadas
+-- 2. Licitaciones abiertas por pais, y cuantas tienen ya los hechos extraidos
 SELECT
-    country                            AS pais,
-    COUNT(*)                           AS licitaciones,
-    SUM(ai_analyzed)                   AS analizadas,
-    ROUND(AVG(ai_strategic_score), 2)  AS score_medio
-FROM tenders
-GROUP BY country
-ORDER BY licitaciones DESC
+    t.country            AS pais,
+    COUNT(*)             AS abiertas_del_pais,
+    COUNT(e.tender_id)   AS con_extraccion
+FROM tenders t
+LEFT JOIN extractions e
+  ON e.tender_id = t.id
+ AND e.prompt_version = (SELECT MAX(prompt_version) FROM extractions)
+WHERE t.form_type = 'competition'
+  AND (t.deadline IS NULL OR t.deadline = '' OR t.deadline >= date('now'))
+GROUP BY t.country
+ORDER BY abiertas_del_pais DESC, pais
 LIMIT 15;
 
--- 3. Tecnologias mas frecuentes (solo las que aparecen al menos 3 veces)
+-- 3. Licitaciones abiertas por tecnologia y alcance (hechos extraidos por IA)
 SELECT
-    ai_technology                      AS tecnologia,
-    COUNT(*)                           AS licitaciones,
-    ROUND(AVG(ai_strategic_score), 2)  AS score_medio
-FROM tenders
-WHERE ai_analyzed = 1
-GROUP BY ai_technology
-HAVING COUNT(*) >= 3
-ORDER BY licitaciones DESC;
+    e.technology  AS tecnologia,
+    e.scope       AS alcance,
+    COUNT(*)      AS licitaciones_abiertas
+FROM tenders t
+JOIN extractions e
+  ON e.tender_id = t.id
+ AND e.prompt_version = (SELECT MAX(prompt_version) FROM extractions)
+WHERE t.form_type = 'competition'
+  AND (t.deadline IS NULL OR t.deadline = '' OR t.deadline >= date('now'))
+GROUP BY e.technology, e.scope
+ORDER BY licitaciones_abiertas DESC, tecnologia, alcance;
 
--- 4. Reparto de scores, con el porcentaje sobre el total analizado
+-- 4. Cobertura de la extraccion: de las licitaciones abiertas, cuantas tienen hechos
 SELECT
-    ai_strategic_score                                  AS score,
-    COUNT(*)                                            AS licitaciones,
-    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1)  AS pct
-FROM tenders
-WHERE ai_analyzed = 1
-GROUP BY ai_strategic_score
-ORDER BY score DESC;
+    COUNT(*)                                                      AS abiertas,
+    COUNT(e.tender_id)                                            AS con_extraccion,
+    ROUND(100.0 * COUNT(e.tender_id) / MAX(COUNT(*), 1), 1)       AS pct_cobertura
+FROM tenders t
+LEFT JOIN extractions e
+  ON e.tender_id = t.id
+ AND e.prompt_version = (SELECT MAX(prompt_version) FROM extractions)
+WHERE t.form_type = 'competition'
+  AND (t.deadline IS NULL OR t.deadline = '' OR t.deadline >= date('now'));
 
--- 5. Oportunidades abiertas: score 4 o 5 con el plazo todavia sin vencer
+-- 5. Obras fotovoltaicas abiertas, por orden de plazo
 SELECT
-    id,
-    substr(COALESCE(ai_title_es, title), 1, 60)                    AS titulo,
-    country                                                        AS pais,
-    ai_technology                                                  AS tecnologia,
-    ai_strategic_score                                             AS score,
-    deadline                                                       AS plazo,
-    CAST(julianday(deadline) - julianday(date('now')) AS INTEGER)  AS dias_restantes
-FROM tenders
-WHERE ai_strategic_score >= 4
-  AND deadline >= date('now')
-ORDER BY deadline, ai_strategic_score DESC
+    t.id,
+    substr(COALESCE(NULLIF(e.title_es, ''), t.title), 1, 60)           AS titulo,
+    t.country                                                          AS pais,
+    CAST(ROUND(t.budget_eur) AS INTEGER)                               AS importe_eur,
+    t.deadline                                                         AS plazo,
+    CAST(julianday(t.deadline) - julianday(date('now')) AS INTEGER)    AS dias_restantes
+FROM tenders t
+JOIN extractions e
+  ON e.tender_id = t.id
+ AND e.prompt_version = (SELECT MAX(prompt_version) FROM extractions)
+WHERE t.form_type = 'competition'
+  AND t.deadline >= date('now')
+  AND e.technology = 'solar_pv'
+  AND e.scope = 'build'
+ORDER BY t.deadline, t.id
 LIMIT 15;
 
--- 6. Presupuesto por moneda. Nunca se suman monedas distintas: 1 CZK no vale 1 EUR
+-- 6. Presupuesto por moneda original. Nunca se suman monedas distintas: 1 CZK no vale 1 EUR
 SELECT
     currency            AS moneda,
     COUNT(*)            AS licitaciones,
@@ -70,42 +88,52 @@ WHERE budget IS NOT NULL
 GROUP BY currency
 ORDER BY licitaciones DESC, moneda;
 
--- 7. Las 10 licitaciones en euros de mayor presupuesto
+-- 7. Las 10 licitaciones abiertas de mayor importe, ya en euros
 SELECT
-    id,
-    substr(COALESCE(ai_title_es, title), 1, 60)  AS titulo,
-    country                                      AS pais,
-    CAST(ROUND(budget) AS INTEGER)               AS presupuesto_eur,
-    ai_strategic_score                           AS score
-FROM tenders
-WHERE currency = 'EUR'
-ORDER BY budget DESC
+    t.id,
+    substr(COALESCE(NULLIF(e.title_es, ''), t.title), 1, 60)  AS titulo,
+    t.country                                                 AS pais,
+    e.technology                                              AS tecnologia,
+    CAST(ROUND(t.budget_eur) AS INTEGER)                      AS mayor_importe_eur
+FROM tenders t
+LEFT JOIN extractions e
+  ON e.tender_id = t.id
+ AND e.prompt_version = (SELECT MAX(prompt_version) FROM extractions)
+WHERE t.form_type = 'competition'
+  AND (t.deadline IS NULL OR t.deadline = '' OR t.deadline >= date('now'))
+  AND t.budget_eur IS NOT NULL
+ORDER BY t.budget_eur DESC, t.id
 LIMIT 10;
 
--- 8. La licitacion mejor puntuada de cada pais (funcion de ventana)
+-- 8. La licitacion abierta de mayor importe de cada tecnologia (funcion de ventana)
 WITH ranking AS (
     SELECT
-        country,
-        COALESCE(ai_title_es, title)  AS titulo,
-        ai_technology,
-        ai_strategic_score,
+        e.technology,
+        t.country,
+        t.budget_eur,
+        COALESCE(NULLIF(e.title_es, ''), t.title)  AS titulo,
         ROW_NUMBER() OVER (
-            PARTITION BY country
-            ORDER BY ai_strategic_score DESC, budget DESC, id
+            PARTITION BY e.technology
+            ORDER BY t.budget_eur DESC, t.id
         ) AS puesto
-    FROM tenders
-    WHERE ai_analyzed = 1
+    FROM tenders t
+    JOIN extractions e
+      ON e.tender_id = t.id
+     AND e.prompt_version = (SELECT MAX(prompt_version) FROM extractions)
+    WHERE t.form_type = 'competition'
+      AND (t.deadline IS NULL OR t.deadline = '' OR t.deadline >= date('now'))
+      AND t.budget_eur IS NOT NULL
 )
 SELECT
-    country                 AS pais,
-    ai_strategic_score      AS score,
-    ai_technology           AS tecnologia,
-    substr(titulo, 1, 60)   AS titulo
+    technology                            AS tecnologia,
+    country                               AS pais,
+    CAST(ROUND(budget_eur) AS INTEGER)    AS importe_eur,
+    substr(titulo, 1, 60)                 AS titulo
 FROM ranking
 WHERE puesto = 1
-ORDER BY score DESC, pais;
+ORDER BY importe_eur DESC, tecnologia;
 
--- 9. Urgencia de los plazos, en tramos
+-- 9. Urgencia de los plazos de las licitaciones, en tramos
 SELECT
     CASE
         WHEN deadline IS NULL OR deadline = ''    THEN '5. Sin plazo'
@@ -116,6 +144,7 @@ SELECT
     END       AS urgencia,
     COUNT(*)  AS licitaciones
 FROM tenders
+WHERE form_type = 'competition'
 GROUP BY urgencia
 ORDER BY urgencia;
 
@@ -130,48 +159,48 @@ HAVING COUNT(*) >= 2
 ORDER BY licitaciones DESC, organismo
 LIMIT 10;
 
--- 11. Licitaciones publicadas por mes
+-- 11. Importe en euros por tecnologia, entre las licitaciones abiertas
 SELECT
-    substr(publication_date, 1, 7)  AS mes,
-    COUNT(*)                        AS licitaciones,
-    SUM(ai_analyzed)                AS analizadas
-FROM tenders
-GROUP BY mes
-ORDER BY mes;
-
--- 12. Historial de ejecuciones del pipeline
-SELECT
-    id,
-    substr(started_at, 1, 16)        AS inicio_utc,
-    status                           AS estado,
-    raw_count                        AS descargadas,
-    ai_count                         AS analizadas,
-    ROUND(elapsed_secs / 60.0, 1)    AS minutos
-FROM pipeline_runs
-ORDER BY started_at;
-
--- 13. Licitaciones abiertas por tecnologia y alcance (hechos extraidos por IA)
-SELECT
-    e.technology  AS tecnologia,
-    e.scope       AS alcance,
-    COUNT(*)      AS licitaciones_abiertas
+    e.technology                                  AS tecnologia,
+    COUNT(*)                                      AS licitaciones,
+    COUNT(t.budget_eur)                           AS con_importe,
+    CAST(ROUND(SUM(t.budget_eur)) AS INTEGER)     AS total_eur,
+    CAST(ROUND(AVG(t.budget_eur)) AS INTEGER)     AS media_eur
 FROM tenders t
 JOIN extractions e
   ON e.tender_id = t.id
  AND e.prompt_version = (SELECT MAX(prompt_version) FROM extractions)
 WHERE t.form_type = 'competition'
   AND (t.deadline IS NULL OR t.deadline = '' OR t.deadline >= date('now'))
-GROUP BY e.technology, e.scope
-ORDER BY licitaciones_abiertas DESC, tecnologia, alcance;
+GROUP BY e.technology
+ORDER BY total_eur DESC, tecnologia;
 
--- 14. Cobertura de la extraccion: de las licitaciones abiertas, cuantas tienen hechos
+-- 12. Licitaciones publicadas por mes
 SELECT
-    COUNT(*)                                                      AS abiertas,
-    COUNT(e.tender_id)                                            AS con_extraccion,
-    ROUND(100.0 * COUNT(e.tender_id) / MAX(COUNT(*), 1), 1)       AS pct_cobertura
-FROM tenders t
-LEFT JOIN extractions e
-  ON e.tender_id = t.id
- AND e.prompt_version = (SELECT MAX(prompt_version) FROM extractions)
-WHERE t.form_type = 'competition'
-  AND (t.deadline IS NULL OR t.deadline = '' OR t.deadline >= date('now'));
+    substr(publication_date, 1, 7)  AS mes,
+    COUNT(*)                        AS licitaciones
+FROM tenders
+GROUP BY mes
+ORDER BY mes;
+
+-- 13. Extracciones por modelo y version de prompt
+SELECT
+    model                             AS modelo,
+    prompt_version                    AS version_prompt,
+    COUNT(*)                          AS extracciones,
+    substr(MIN(extracted_at), 1, 10)  AS primera,
+    substr(MAX(extracted_at), 1, 10)  AS ultima
+FROM extractions
+GROUP BY model, prompt_version
+ORDER BY ultima DESC;
+
+-- 14. Historial de ejecuciones del pipeline
+SELECT
+    id,
+    substr(started_at, 1, 16)        AS inicio_utc,
+    status                           AS estado,
+    raw_count                        AS descargadas,
+    ai_count                         AS extraidas,
+    ROUND(elapsed_secs / 60.0, 1)    AS minutos
+FROM pipeline_runs
+ORDER BY started_at;

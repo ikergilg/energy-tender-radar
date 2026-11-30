@@ -69,3 +69,9 @@ def test_status_endpoint_reports_the_demo_date(client, tmp_path, monkeypatch):
 def test_radar_endpoint_uses_the_demo_date_as_today(client):
     db.set_meta("demo_date", "2026-11-30")
     assert client.get("/api/radar").json()["today"] == "2026-11-30"
+
+
+@pytest.mark.parametrize("path", ["/api/tenders", "/api/filters", "/api/stats"])
+def test_old_endpoints_are_gone(client, path):
+    assert client.get(path).status_code == 404
+
