@@ -50,6 +50,23 @@ Cada orden acepta `--help`.
 | `sql/consultas.sql` | Consultas de análisis sobre la base de datos |
 | `tests/` | Tests automáticos. No llaman a TED ni a la IA |
 
+## Perfiles y score
+
+Un perfil describe qué busca una empresa: países, tecnologías, tipo de trabajo
+y tamaño de contrato. Hay tres perfiles de ejemplo en
+`radar/scoring/bundled_profiles/`. Para añadir uno propio, crea un archivo
+`.toml` en la carpeta `profiles/` de tu carpeta de datos.
+
+Cada licitación abierta recibe un score de 0 a 100 para el perfil elegido, con
+un motivo por criterio. La misma licitación tiene un score distinto para cada
+perfil. La API lo ofrece en dos direcciones:
+
+- `GET /api/profiles`: los perfiles disponibles.
+- `GET /api/radar?profile=epc_fotovoltaico`: las licitaciones abiertas con su
+  score, su etiqueta y sus motivos.
+
+El dashboard todavía no usa estas direcciones. Lo hará en la fase siguiente.
+
 ## Tests
 
     pip install -e ".[dev]"

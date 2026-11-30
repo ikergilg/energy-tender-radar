@@ -153,3 +153,51 @@ actualiza al cerrar cada fase.
 - **Motivo.** TED sigue enviando un token de paginación después de la última página y vuelve a empezar desde el principio. Con el token como única señal, 1.046 licitaciones llegaban como 1.846 avisos. Lo detectó la ejecución real, no los tests.
 - **Alternativa descartada.** Parar solo cuando no hay token.
 - **Cuándo cambiaría.** Si TED corrige ese comportamiento, la regla sigue siendo válida.
+
+## 26. Perfiles de empresa en archivos TOML
+
+- **Motivo.** Un perfil es configuración, no código: se edita sin tocar el programa. TOML se lee con la librería estándar de Python desde la versión 3.11, sin instalar nada.
+- **Alternativa descartada.** YAML, que pide instalar una librería, o perfiles escritos en Python.
+- **Cuándo cambiaría.** Si los perfiles los edita un usuario desde la web: irían a la base de datos.
+
+## 27. Un error en el perfil detiene la carga
+
+- **Motivo.** Una errata como `solar_pb` haría que el perfil no encajara con ninguna licitación, sin avisar. El error nombra el archivo y el valor.
+- **Alternativa descartada.** Ignorar los valores desconocidos.
+- **Cuándo cambiaría.** Nunca.
+
+## 28. El score se calcula al leer
+
+- **Motivo.** Con mil filas tarda milisegundos y nunca queda desfasado. Cambiar de perfil no gasta cuota de IA.
+- **Alternativa descartada.** Guardar el score en la base de datos.
+- **Cuándo cambiaría.** Con cientos de miles de filas.
+
+## 29. Score por suma de puntos con pesos fijos
+
+- **Motivo.** Cada punto tiene un motivo que se puede enseñar y probar con un test. Los pesos (tecnología 35, alcance 25, país 20, importe 15, plazo 5) son una propuesta inicial, no un valor medido: están en un solo sitio para poder cambiarlos.
+- **Alternativa descartada.** Un modelo que aprende los pesos, o un score opinado por la IA.
+- **Cuándo cambiaría.** Cuando haya datos de qué licitaciones se ganaron: se podrían ajustar los pesos con ellos.
+
+## 30. Descartes antes de puntuar
+
+- **Motivo.** País fuera del perfil, plazo vencido o tipo de trabajo excluido hacen inútil la licitación. Un 0 con su motivo es más claro que un 35.
+- **Alternativa descartada.** Puntuar todo.
+- **Cuándo cambiaría.** No previsto.
+
+## 31. Importe desconocido da puntos parciales
+
+- **Motivo.** La mayoría de las licitaciones no informa el importe. Descartarlas escondería oportunidades reales. Reciben 7 puntos de 15.
+- **Alternativa descartada.** 0 puntos, o descarte.
+- **Cuándo cambiaría.** Si el importe se extrae de los pliegos.
+
+## 32. Sin extracción no hay score
+
+- **Motivo.** Un score sin hechos sería un número inventado. La licitación se muestra como pendiente. Sí se descarta si los datos de TED bastan: plazo vencido o país fuera.
+- **Alternativa descartada.** Puntuar solo con el código CPV.
+- **Cuándo cambiaría.** La fase 3 mide cuánto aporta la IA frente al código CPV.
+
+## 33. Los motivos viajan como códigos
+
+- **Motivo.** La API devuelve `technology_match` y sus puntos, no una frase. Así la API no depende del idioma y la página traduce cada código.
+- **Alternativa descartada.** Frases ya traducidas dentro de la API.
+- **Cuándo cambiaría.** No previsto.

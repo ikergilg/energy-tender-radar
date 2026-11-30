@@ -7,8 +7,10 @@ import json
 import sqlite3
 import subprocess
 import sys
+from dataclasses import asdict
+from datetime import datetime, timezone
 from pathlib import Path
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from radar.settings import DB_PATH
@@ -16,8 +18,39 @@ from radar.processing.database import (
     init_database, query_tenders, count_tenders, filter_options,
 )
 from radar.pipeline_lock import is_pipeline_running
+from radar.scoring.profiles import load_profiles
+from radar.scoring.radar import build_radar
 
 app = FastAPI(title="Energy Tenders Intelligence")
+
+# Etiquetas posibles de una licitacion en el radar, en el orden en que se cuentan
+LABELS = ("fit", "review", "no_fit", "discarded", "pending")
+
+
+@app.get("/api/profiles")
+def get_profiles():
+    """Perfiles de empresa disponibles, con sus criterios."""
+    return [asdict(profile) for profile in load_profiles().values()]
+
+
+@app.get("/api/radar")
+def get_radar(profile: str = Query(None)):
+    """
+    Licitaciones abiertas con su score para un perfil. Sin perfil, usa el primero.
+    El score se calcula en esta llamada: no esta guardado.
+    """
+    init_database()
+    profiles = load_profiles()
+    slug = profile or next(iter(profiles))
+    if slug not in profiles:
+        raise HTTPException(status_code=404, detail=f"Perfil desconocido: {slug}")
+
+    today = datetime.now(timezone.utc).date().isoformat()
+    tenders = build_radar(profiles[slug], today)
+    counts = {"open": len(tenders), **{label: 0 for label in LABELS}}
+    for tender in tenders:
+        counts[tender["label"]] += 1
+    return {"profile": slug, "today": today, "counts": counts, "tenders": tenders}
 
 
 @app.get("/", response_class=HTMLResponse)

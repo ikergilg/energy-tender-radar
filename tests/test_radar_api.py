@@ -1,0 +1,44 @@
+import pytest
+from fastapi.testclient import TestClient
+import radar.dashboard.app as app_module
+import radar.processing.database as db
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
+    db.init_database()
+    db.insert_tenders([
+        {"id": "FIT", "title": "Planta FV", "country": "Spain", "form_type": "competition",
+         "deadline": "2999-01-01", "budget_eur": 1_000_000.0},
+        {"id": "PENDING", "title": "Otra", "country": "Spain", "form_type": "competition",
+         "deadline": "2999-01-01"},
+    ])
+    db.save_extractions([{"tender_id": "FIT", "prompt_version": "v1", "model": "m",
+        "technology": "solar_pv", "scope": "build", "capacity_kw": None, "title_es": "Planta FV",
+        "title_en": "", "title_ca": "", "summary_es": "s", "summary_en": "", "summary_ca": "",
+        "extracted_at": "x"}])
+    return TestClient(app_module.app)
+
+def test_profiles_endpoint_lists_the_three_profiles(client):
+    body = client.get("/api/profiles").json()
+    assert [p["slug"] for p in body] == ["comercializadora", "epc_fotovoltaico", "ingenieria"]
+    assert body[1]["technologies"] == ["solar_pv", "storage"] and body[1]["min_value_eur"] == 300000
+
+def test_radar_endpoint_scores_for_the_chosen_profile(client):
+    body = client.get("/api/radar", params={"profile": "epc_fotovoltaico"}).json()
+    assert body["profile"] == "epc_fotovoltaico" and len(body["today"]) == 10
+    assert body["counts"] == {"open": 2, "fit": 1, "review": 0, "no_fit": 0, "discarded": 0, "pending": 1}
+    assert [t["id"] for t in body["tenders"]] == ["FIT", "PENDING"]
+    assert body["tenders"][0]["score"] == 100
+
+def test_radar_endpoint_changes_with_the_profile(client):
+    body = client.get("/api/radar", params={"profile": "comercializadora"}).json()
+    assert body["tenders"][0]["label"] == "discarded"
+
+def test_radar_endpoint_defaults_to_the_first_profile(client):
+    assert client.get("/api/radar").json()["profile"] == "comercializadora"
+
+def test_unknown_profile_is_a_404_with_a_clear_message(client):
+    response = client.get("/api/radar", params={"profile": "no_existe"})
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Perfil desconocido: no_existe"}
