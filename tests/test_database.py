@@ -394,3 +394,24 @@ def test_old_database_gets_notice_type_columns(old_database):
     import radar.processing.database as db
     db.init_database()
     assert db.query_tenders()[0]["form_type"] is None
+
+
+# --- Importe en euros ---
+
+def test_budget_eur_is_stored():
+    import radar.processing.database as db
+    db.insert_tenders([{"id": "T1", "title": "x", "budget": 10.0, "currency": "CZK", "budget_eur": 0.41}])
+    assert db.query_tenders()[0]["budget_eur"] == 0.41
+
+
+def test_backfill_budget_eur_fills_only_missing_rows():
+    import radar.processing.database as db
+    db.insert_tenders([
+        {"id": "T1", "title": "x", "budget": 24435.0, "currency": "CZK"},
+        {"id": "T2", "title": "x", "budget": 10.0, "currency": "MDL"},
+        {"id": "T3", "title": "x", "budget": 5.0, "currency": "EUR", "budget_eur": 5.0},
+        {"id": "T4", "title": "x"},
+    ])
+    assert db.backfill_budget_eur({"CZK": 24.435, "EUR": 1.0}) == 1
+    by_id = {r["id"]: r["budget_eur"] for r in db.query_tenders()}
+    assert by_id == {"T1": 1000.0, "T2": None, "T3": 5.0, "T4": None}

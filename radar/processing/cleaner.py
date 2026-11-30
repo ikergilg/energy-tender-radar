@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from loguru import logger
 
+from radar.processing.fx import to_eur
+
 
 # --- DICCIONARIOS DE NORMALIZACION ---
 
@@ -139,9 +141,10 @@ def normalize_budget(raw_budget, raw_currency: str = "") -> tuple[float | None, 
     return amount, currency
 
 
-def clean_tender(raw: dict) -> dict:
+def clean_tender(raw: dict, rates: dict[str, float] | None = None) -> dict:
     """
     Transforma una licitacion cruda en una licitacion limpia y normalizada.
+    rates: tipos de cambio para calcular el importe en euros (sin ellos queda vacio).
     """
     budget, currency = normalize_budget(raw.get("budget"), raw.get("currency", ""))
     return {
@@ -164,6 +167,7 @@ def clean_tender(raw: dict) -> dict:
         "contract_nature": raw.get("contract_nature", ""),
         "budget": budget,
         "currency": currency,
+        "budget_eur": to_eur(budget, currency, rates or {}),
         "description": raw.get("description", ""),
     }
 
@@ -213,7 +217,8 @@ def check_quality(tenders: list[dict]) -> None:
             )
 
 
-def process_raw_file(input_path: Path, output_dir: Path) -> Path:
+def process_raw_file(input_path: Path, output_dir: Path,
+                     rates: dict[str, float] | None = None) -> Path:
     """
     Pipeline completo: lee un JSON crudo, limpia y guarda el resultado.
     """
@@ -226,7 +231,7 @@ def process_raw_file(input_path: Path, output_dir: Path) -> Path:
     logger.info(f"Licitaciones crudas leidas: {len(raw_tenders)}")
 
     # Limpiar cada licitacion
-    cleaned = [clean_tender(t) for t in raw_tenders]
+    cleaned = [clean_tender(t, rates) for t in raw_tenders]
 
     # Antes de quitar duplicados: deduplicate descarta las que no tienen id
     check_quality(cleaned)

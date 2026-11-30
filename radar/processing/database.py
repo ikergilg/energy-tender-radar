@@ -10,6 +10,7 @@ from loguru import logger
 
 from radar.settings import DB_PATH
 from radar.processing.cleaner import normalize_budget
+from radar.processing.fx import to_eur
 
 
 # Columnas que no estaban en la primera version de la tabla tenders.
@@ -18,6 +19,7 @@ NEW_COLUMNS = {
     "form_type": "TEXT",
     "notice_type": "TEXT",
     "contract_nature": "TEXT",
+    "budget_eur": "REAL",
 }
 
 
@@ -75,7 +77,8 @@ def init_database() -> None:
             currency               TEXT,
             form_type              TEXT,
             notice_type            TEXT,
-            contract_nature        TEXT
+            contract_nature        TEXT,
+            budget_eur             REAL
         )
     """)
     _migrate_tenders(conn)
@@ -110,7 +113,7 @@ def _migrate_tenders(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE tenders ADD COLUMN currency TEXT")
         logger.info("Migracion: columna currency anadida")
 
-    # Columnas anadidas en la fase 1: tipo de aviso de TED
+    # Columnas anadidas en la fase 1: tipo de aviso de TED e importe en euros
     for name, sql_type in NEW_COLUMNS.items():
         if name not in columns:
             conn.execute(f"ALTER TABLE tenders ADD COLUMN {name} {sql_type}")
@@ -188,7 +191,8 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                     description = COALESCE(NULLIF(?, ''), description),
                     form_type       = COALESCE(NULLIF(?, ''), form_type),
                     notice_type     = COALESCE(NULLIF(?, ''), notice_type),
-                    contract_nature = COALESCE(NULLIF(?, ''), contract_nature)
+                    contract_nature = COALESCE(NULLIF(?, ''), contract_nature),
+                    budget_eur      = COALESCE(?, budget_eur)
                 WHERE id = ?
             """, (
                 t.get("link", ""),
@@ -199,6 +203,7 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 t.get("form_type"),
                 t.get("notice_type"),
                 t.get("contract_nature"),
+                t.get("budget_eur"),
                 t.get("id"),
             ))
             updated_count += 1
@@ -277,6 +282,7 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 "form_type": t.get("form_type") or None,
                 "notice_type": t.get("notice_type") or None,
                 "contract_nature": t.get("contract_nature") or None,
+                "budget_eur": t.get("budget_eur"),
             }
             conn.execute(
                 f"INSERT INTO tenders ({', '.join(row)}) "
@@ -289,6 +295,27 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
     conn.close()
     logger.info(f"Base de datos: {new_count} nuevas, {updated_count} actualizadas")
     return new_count, updated_count
+
+
+def backfill_budget_eur(rates: dict[str, float]) -> int:
+    """
+    Calcula el importe en euros de las filas que tienen importe y aun no tienen euros
+    (licitaciones guardadas antes de existir la columna). Devuelve cuantas rellena.
+    """
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT id, budget, currency FROM tenders "
+        "WHERE budget IS NOT NULL AND budget_eur IS NULL"
+    ).fetchall()
+    filled = 0
+    for row in rows:
+        amount = to_eur(row["budget"], row["currency"], rates)
+        if amount is not None:
+            conn.execute("UPDATE tenders SET budget_eur = ? WHERE id = ?", (amount, row["id"]))
+            filled += 1
+    conn.commit()
+    conn.close()
+    return filled
 
 
 def log_pipeline_run(stats: dict) -> None:
