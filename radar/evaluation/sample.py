@@ -6,7 +6,7 @@ pocas: en una muestra al azar saldria una o ninguna, y no se podria medir
 nada sobre "encaja". Por eso:
 
 - entran todas las candidatas: las que la IA o la regla CPV dejan en "encaja"
-  o "revisar" para el perfil;
+  para el perfil, y las que tienen una tecnologia del perfil;
 - del resto entra una parte, elegida al azar con semilla fija.
 
 Cada licitacion lleva un peso: a cuantas de la poblacion representa. Una
@@ -39,15 +39,21 @@ SHEET_COLUMNS = (
 )
 SHEET_DESCRIPTION_MAX_CHARS = 1500
 
-CANDIDATE_LABELS = ("fit", "review")
-
-
 def _is_candidate(tender: dict, cpv_codes: list[str], profile: Profile, today: str) -> bool:
-    """Candidata: con los hechos de la IA o con los del CPV, el score la deja en encaja o revisar."""
+    """
+    Candidata: con los hechos de la IA o con los del CPV, el score dice "encaja"
+    o la tecnologia es una de las del perfil.
+
+    La segunda condicion recoge los casos dudosos: una licitacion fotovoltaica
+    que el score descarta por el alcance puede ser un fallo del alcance.
+    "Revisar" no cuenta: son muchas, y dejarian sin sitio a la parte al azar.
+    """
+    ai = {"technology": tender.get("technology"), "scope": tender.get("scope")}
     cpv = baseline_facts(cpv_codes, tender.get("contract_nature"))
     return any(
-        score_tender({**tender, **facts}, profile, today)["label"] in CANDIDATE_LABELS
-        for facts in ({}, cpv)
+        facts["technology"] in profile.technologies
+        or score_tender({**tender, **facts}, profile, today)["label"] == "fit"
+        for facts in (ai, cpv)
     )
 
 

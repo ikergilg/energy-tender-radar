@@ -169,3 +169,19 @@ def test_labels_are_never_overwritten_by_accident(two_solar_ten_diesel, tmp_path
     assert sheet_path.read_text(encoding="utf-8") == "trabajo de una hora"
     write_sample(sample_of(), tmp_path, force=True)
     assert len(read_sheet(sheet_path)) == 5
+
+
+# --- Que es una candidata ---
+
+def test_profile_technology_is_a_candidate_even_if_discarded():
+    # Compra de energia solar: el score la descarta por alcance, pero la tecnologia es la del perfil
+    db.insert_tenders([tender("T")])
+    db.save_extractions([extraction("T", "solar_pv", "commodity")])
+    assert by_id(sample_of())["T"]["stratum"] == "candidate"
+
+
+def test_review_without_the_profile_technology_is_not_a_candidate():
+    # Obra que no es fotovoltaica: 65 puntos, "revisar". Hay muchas: van al estrato al azar
+    db.insert_tenders([tender("R", contract_nature="works", cpv_codes=["45210000"])])
+    db.save_extractions([extraction("R", "other", "build")])
+    assert by_id(sample_of())["R"]["stratum"] == "random"

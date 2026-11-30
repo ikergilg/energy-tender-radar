@@ -72,7 +72,9 @@ Juzga con la fecha de la muestra como "hoy". Está en `muestra.json`, en `sample
 
 La muestra no es al azar del todo. Las licitaciones que encajan con un perfil son pocas. En 60 al azar saldría una o ninguna.
 
-Por eso entran todas las candidatas (las que la IA o la regla CPV dejan en "encaja" o "revisar") y una parte del resto, elegida al azar con semilla fija. Cada licitación lleva un peso que corrige esa diferencia al calcular los porcentajes.
+Por eso entran todas las candidatas y una parte del resto, elegida al azar con semilla fija. Una candidata es una licitación que la IA o la regla CPV dejan en "encaja", o que según una de las dos tiene una tecnología del perfil.
+
+Cada licitación lleva un peso que corrige esa diferencia al calcular los porcentajes.
 
 ## Órdenes
 
