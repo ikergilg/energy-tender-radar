@@ -10,6 +10,17 @@ from loguru import logger
 
 from radar.settings import DB_PATH
 from radar.processing.cleaner import normalize_budget
+from radar.processing.fx import to_eur
+
+
+# Columnas que no estaban en la primera version de la tabla tenders.
+# CREATE TABLE IF NOT EXISTS no las anade a una base que ya existe: lo hace _migrate_tenders.
+NEW_COLUMNS = {
+    "form_type": "TEXT",
+    "notice_type": "TEXT",
+    "contract_nature": "TEXT",
+    "budget_eur": "REAL",
+}
 
 
 def get_connection() -> sqlite3.Connection:
@@ -63,10 +74,36 @@ def init_database() -> None:
             deadline               TEXT,
             budget                 REAL,
             description            TEXT,
-            currency               TEXT
+            currency               TEXT,
+            form_type              TEXT,
+            notice_type            TEXT,
+            contract_nature        TEXT,
+            budget_eur             REAL
         )
     """)
     _migrate_tenders(conn)
+
+    # Lo que la IA extrae de cada licitacion, separado de lo que viene de TED.
+    # La clave incluye la version del prompt: se puede repetir la extraccion
+    # con otro prompt u otro modelo y comparar los resultados.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS extractions (
+            tender_id      TEXT NOT NULL,
+            prompt_version TEXT NOT NULL,
+            model          TEXT,
+            technology     TEXT,
+            scope          TEXT,
+            capacity_kw    REAL,
+            title_es       TEXT,
+            title_en       TEXT,
+            title_ca       TEXT,
+            summary_es     TEXT,
+            summary_en     TEXT,
+            summary_ca     TEXT,
+            extracted_at   TEXT,
+            PRIMARY KEY (tender_id, prompt_version)
+        )
+    """)
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS pipeline_runs (
@@ -97,6 +134,12 @@ def _migrate_tenders(conn: sqlite3.Connection) -> None:
     if "currency" not in columns:
         conn.execute("ALTER TABLE tenders ADD COLUMN currency TEXT")
         logger.info("Migracion: columna currency anadida")
+
+    # Columnas anadidas en la fase 1: tipo de aviso de TED e importe en euros
+    for name, sql_type in NEW_COLUMNS.items():
+        if name not in columns:
+            conn.execute(f"ALTER TABLE tenders ADD COLUMN {name} {sql_type}")
+            logger.info(f"Migracion: columna {name} anadida")
 
     if "budget" not in columns:
         conn.execute("ALTER TABLE tenders ADD COLUMN budget REAL")
@@ -167,7 +210,11 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                     deadline    = COALESCE(NULLIF(?, ''), deadline),
                     budget      = COALESCE(?, budget),
                     currency    = CASE WHEN ? IS NULL THEN currency ELSE ? END,
-                    description = COALESCE(NULLIF(?, ''), description)
+                    description = COALESCE(NULLIF(?, ''), description),
+                    form_type       = COALESCE(NULLIF(?, ''), form_type),
+                    notice_type     = COALESCE(NULLIF(?, ''), notice_type),
+                    contract_nature = COALESCE(NULLIF(?, ''), contract_nature),
+                    budget_eur      = COALESCE(?, budget_eur)
                 WHERE id = ?
             """, (
                 t.get("link", ""),
@@ -175,6 +222,10 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 budget,
                 budget, currency,
                 t.get("description", ""),
+                t.get("form_type"),
+                t.get("notice_type"),
+                t.get("contract_nature"),
+                t.get("budget_eur"),
                 t.get("id"),
             ))
             updated_count += 1
@@ -250,6 +301,10 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 "budget": budget,
                 "currency": currency,
                 "description": t.get("description", ""),
+                "form_type": t.get("form_type") or None,
+                "notice_type": t.get("notice_type") or None,
+                "contract_nature": t.get("contract_nature") or None,
+                "budget_eur": t.get("budget_eur"),
             }
             conn.execute(
                 f"INSERT INTO tenders ({', '.join(row)}) "
@@ -262,6 +317,27 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
     conn.close()
     logger.info(f"Base de datos: {new_count} nuevas, {updated_count} actualizadas")
     return new_count, updated_count
+
+
+def backfill_budget_eur(rates: dict[str, float]) -> int:
+    """
+    Calcula el importe en euros de las filas que tienen importe y aun no tienen euros
+    (licitaciones guardadas antes de existir la columna). Devuelve cuantas rellena.
+    """
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT id, budget, currency FROM tenders "
+        "WHERE budget IS NOT NULL AND budget_eur IS NULL"
+    ).fetchall()
+    filled = 0
+    for row in rows:
+        amount = to_eur(row["budget"], row["currency"], rates)
+        if amount is not None:
+            conn.execute("UPDATE tenders SET budget_eur = ? WHERE id = ?", (amount, row["id"]))
+            filled += 1
+    conn.commit()
+    conn.close()
+    return filled
 
 
 def log_pipeline_run(stats: dict) -> None:
@@ -284,6 +360,46 @@ def log_pipeline_run(stats: dict) -> None:
     ))
     conn.commit()
     conn.close()
+
+
+EXTRACTION_COLUMNS = (
+    "tender_id", "prompt_version", "model", "technology", "scope", "capacity_kw",
+    "title_es", "title_en", "title_ca", "summary_es", "summary_en", "summary_ca",
+    "extracted_at",
+)
+
+
+def save_extractions(rows: list[dict]) -> int:
+    """
+    Guarda las extracciones de la IA. Si ya existe una con la misma licitacion
+    y la misma version de prompt, la sustituye. Devuelve cuantas guarda.
+    """
+    conn = get_connection()
+    conn.executemany(
+        f"INSERT OR REPLACE INTO extractions ({', '.join(EXTRACTION_COLUMNS)}) "
+        f"VALUES ({', '.join('?' * len(EXTRACTION_COLUMNS))})",
+        [[row.get(column) for column in EXTRACTION_COLUMNS] for row in rows],
+    )
+    conn.commit()
+    conn.close()
+    return len(rows)
+
+
+def tenders_without_extraction(prompt_version: str) -> list[dict]:
+    """
+    Licitaciones que aun no tienen extraccion con esa version del prompt.
+    Devuelve todas, sin filtrar: decidir cuales merecen gastar cuota es
+    trabajo de prioritize().
+    """
+    conn = get_connection()
+    rows = conn.execute("""
+        SELECT t.* FROM tenders t
+        LEFT JOIN extractions e
+               ON e.tender_id = t.id AND e.prompt_version = ?
+        WHERE e.tender_id IS NULL
+    """, (prompt_version,)).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
 
 
 def get_analyzed_ids() -> set[str]:

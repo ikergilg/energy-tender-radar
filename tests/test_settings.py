@@ -33,3 +33,13 @@ def test_database_creates_missing_home(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "nueva" / "pipeline.db")
     db.init_database()
     assert (tmp_path / "nueva" / "pipeline.db").is_file()
+
+
+def test_groq_model_configurable_from_env(monkeypatch):
+    import importlib
+    monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    try:
+        assert importlib.reload(settings).GROQ_MODEL == "openai/gpt-oss-20b"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(settings)

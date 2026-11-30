@@ -370,3 +370,48 @@ def test_api_filters_ignores_current_selection():
     insert_tenders([_tender("G1", country="Spain"), _tender("G2", country="Germany")])
     response = TestClient(app).get("/api/filters", params={"country": "Spain"})
     assert response.json()["countries"] == ["Germany", "Spain"]
+
+
+# --- Tipo de aviso ---
+
+def test_notice_type_is_stored():
+    import radar.processing.database as db
+    db.insert_tenders([{"id": "T1", "title": "x", "form_type": "competition",
+                        "notice_type": "cn-standard", "contract_nature": "works"}])
+    row = db.query_tenders()[0]
+    assert (row["form_type"], row["notice_type"], row["contract_nature"]) == \
+        ("competition", "cn-standard", "works")
+
+
+def test_reinsert_backfills_notice_type():
+    import radar.processing.database as db
+    db.insert_tenders([{"id": "T1", "title": "x"}])
+    db.insert_tenders([{"id": "T1", "title": "x", "form_type": "competition"}])
+    assert db.query_tenders()[0]["form_type"] == "competition"
+
+
+def test_old_database_gets_notice_type_columns(old_database):
+    import radar.processing.database as db
+    db.init_database()
+    assert db.query_tenders()[0]["form_type"] is None
+
+
+# --- Importe en euros ---
+
+def test_budget_eur_is_stored():
+    import radar.processing.database as db
+    db.insert_tenders([{"id": "T1", "title": "x", "budget": 10.0, "currency": "CZK", "budget_eur": 0.41}])
+    assert db.query_tenders()[0]["budget_eur"] == 0.41
+
+
+def test_backfill_budget_eur_fills_only_missing_rows():
+    import radar.processing.database as db
+    db.insert_tenders([
+        {"id": "T1", "title": "x", "budget": 24435.0, "currency": "CZK"},
+        {"id": "T2", "title": "x", "budget": 10.0, "currency": "MDL"},
+        {"id": "T3", "title": "x", "budget": 5.0, "currency": "EUR", "budget_eur": 5.0},
+        {"id": "T4", "title": "x"},
+    ])
+    assert db.backfill_budget_eur({"CZK": 24.435, "EUR": 1.0}) == 1
+    by_id = {r["id"]: r["budget_eur"] for r in db.query_tenders()}
+    assert by_id == {"T1": 1000.0, "T2": None, "T3": 5.0, "T4": None}

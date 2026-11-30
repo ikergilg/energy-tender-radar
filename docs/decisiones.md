@@ -93,3 +93,63 @@ actualiza al cerrar cada fase.
 - **Motivo.** Un título puede traer HTML y el navegador lo ejecutaría. Los enlaces solo se aceptan si empiezan por `https://`.
 - **Alternativa descartada.** Confiar en TED y en la IA.
 - **Cuándo cambiaría.** Nunca.
+
+## 16. Descargar solo licitaciones con el plazo abierto
+
+- **Motivo.** Un contrato adjudicado no es una oportunidad. Antes, la mitad de lo descargado eran resultados. Medido el 2026-11-30: TED tiene 8.977 avisos de energía en 90 días y solo 1.207 son licitaciones abiertas. El filtro va en la consulta a TED, así que se ven todas las abiertas y ninguna adjudicada.
+- **Alternativa descartada.** Descargar todo y filtrar después.
+- **Cuándo cambiaría.** Si se quiere analizar quién gana los contratos: se añadiría otra descarga para los resultados.
+
+## 17. La IA extrae hechos y el código decide
+
+- **Motivo.** Un hecho es correcto o no lo es, y por eso se puede medir. Un score opinado por un modelo no se puede comprobar.
+- **Alternativa descartada.** Pedir a la IA un score del 1 al 5.
+- **Cuándo cambiaría.** Nunca.
+
+## 18. Listas cerradas de valores
+
+- **Motivo.** Con texto libre había 20 etiquetas para la misma idea (`Electricity Grid` y `Electrical Grid`). Una lista cerrada se puede filtrar y validar. La validación descarta cualquier valor fuera de la lista.
+- **Alternativa descartada.** Texto libre.
+- **Cuándo cambiaría.** Al añadir un valor a una lista: sube la versión del prompt.
+
+## 19. La potencia no numérica se deja vacía
+
+- **Motivo.** Si el modelo responde "2 MW" en vez de un número, adivinar la unidad sería inventar un dato. El resto de la extracción se conserva.
+- **Alternativa descartada.** Descartar toda la extracción, o interpretar el texto.
+- **Cuándo cambiaría.** Si la potencia pasa a ser un criterio del score: se pediría con unidad explícita.
+
+## 20. Tabla `extractions` con modelo y versión de prompt
+
+- **Motivo.** Separa lo que dice TED de lo que dice la IA. Permite repetir la extracción con otro prompt u otro modelo y comparar.
+- **Alternativa descartada.** Columnas `ai_*` dentro de `tenders`.
+- **Cuándo cambiaría.** No previsto.
+
+## 21. Guardar primero, extraer después
+
+- **Motivo.** La extracción trabaja sobre la base de datos, no sobre la descarga de hoy. Lo que quedó sin extraer otros días se procesa solo. Si la IA falla, las licitaciones ya están guardadas.
+- **Alternativa descartada.** Extraer antes de guardar.
+- **Cuándo cambiaría.** No previsto.
+
+## 22. Prioridad por reglas antes de la IA
+
+- **Motivo.** La cuota diaria es de unas 100 extracciones y hay más de mil licitaciones abiertas. Primero van los países de interés y las más recientes. Una licitación vencida o adjudicada nunca gasta cuota.
+- **Alternativa descartada.** Enviar en el orden de llegada.
+- **Cuándo cambiaría.** Con cuota sin límite.
+
+## 23. Importe en euros con tipos de cambio del BCE
+
+- **Motivo.** Importes en monedas distintas no se pueden comparar ni filtrar por tamaño de contrato. El BCE publica tipos de referencia gratis y sin clave.
+- **Alternativa descartada.** Guardar solo la moneda original.
+- **Cuándo cambiaría.** Si hace falta el tipo de cambio del día de publicación y no el de hoy.
+
+## 24. Copia de los tipos de cambio dentro del paquete
+
+- **Motivo.** Si el BCE no responde, la ejecución no se para. Un tipo de hace unos días es mejor que ningún dato.
+- **Alternativa descartada.** Fallar sin red.
+- **Cuándo cambiaría.** No previsto.
+
+## 25. La descarga termina en la primera página incompleta
+
+- **Motivo.** TED sigue enviando un token de paginación después de la última página y vuelve a empezar desde el principio. Con el token como única señal, 1.046 licitaciones llegaban como 1.846 avisos. Lo detectó la ejecución real, no los tests.
+- **Alternativa descartada.** Parar solo cuando no hay token.
+- **Cuándo cambiaría.** Si TED corrige ese comportamiento, la regla sigue siendo válida.

@@ -2,8 +2,9 @@
 
 ## Qué hace este proyecto
 
-Descarga las licitaciones de energía publicadas en TED en los últimos 90 días,
-las analiza con IA y las muestra en un dashboard.
+Descarga de TED las licitaciones de energía con el plazo abierto, calcula su
+importe en euros, extrae con IA qué tecnología es y qué se compra, y las
+muestra en un dashboard.
 
 ## Instalación
 
@@ -17,10 +18,11 @@ La instalación crea la orden `radar`.
 
 1. Ejecuta `radar serve` y abre http://localhost:8501.
 2. Pulsa "Actualizar datos". El botón lanza `radar run`, que:
-   1. Descarga las licitaciones nuevas de TED.
-   2. Limpia los datos y comprueba su calidad.
-   3. Analiza con IA las que aún no tienen análisis.
-   4. Guarda en la base de datos.
+   1. Descarga de TED las licitaciones con el plazo abierto.
+   2. Limpia los datos, comprueba su calidad y calcula el importe en euros.
+   3. Guarda en la base de datos.
+   4. Extrae con IA los hechos de las que aún no los tienen, por orden de
+      prioridad.
 
 Si ya hay una ejecución en marcha, no se lanza otra.
 
@@ -29,7 +31,7 @@ Si ya hay una ejecución en marcha, no se lanza otra.
 | Orden | Qué hace |
 | --- | --- |
 | `radar run` | Ejecuta el pipeline completo. |
-| `radar run --pages 2 --max-ai 20` | Menos páginas de TED (100 licitaciones cada una) y menos análisis. |
+| `radar run --pages 2 --max-ai 20` | Menos páginas de TED (100 licitaciones cada una; por defecto 20) y menos extracciones. |
 | `radar serve` | Arranca el dashboard. `--port` cambia el puerto. |
 | `radar export` | Escribe `data/export/licitaciones_powerbi.csv`. `--out` cambia la ruta. |
 
@@ -51,7 +53,7 @@ pipeline dentro del contenedor:
 | Estado | Significa |
 | --- | --- |
 | `success` | Todo bien. |
-| `partial` | Los datos se guardaron, pero algo no se completó: análisis de IA fallidos o una página de TED sin respuesta. |
+| `partial` | Las licitaciones se guardaron, pero algo no se completó: extracciones fallidas, cuota diaria agotada, falta la clave de IA o una página de TED sin respuesta. |
 | `failed` | Una fase falló y no se guardó nada nuevo. También si más de la mitad de los avisos llegan sin identificador o sin título. |
 | `skipped` | Ya había otra ejecución en marcha. |
 
@@ -65,8 +67,9 @@ Hoy el pipeline solo se ejecuta a mano. Para ejecutarlo cada día:
 4. Argumentos: `run`.
 5. Iniciar en: ruta completa de la carpeta del proyecto.
 
-Con el plan gratuito de Groq caben unos 100 análisis al día. Una ejecución
-diaria es suficiente.
+Con el plan gratuito de Groq caben unas 100 extracciones al día y entran unas
+50 licitaciones nuevas. Una ejecución diaria es suficiente. Lo que no cabe hoy
+se extrae en la ejecución siguiente.
 
 ## Consultas y exportación
 

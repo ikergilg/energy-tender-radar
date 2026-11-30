@@ -6,7 +6,7 @@ Migracion: TED abandono RSS/ATOM en 2024 y usa ahora API REST JSON via POST.
 """
 import time
 from collections.abc import Callable
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone
 from loguru import logger
 from radar.ingestion.base_fetcher import BaseFetcher
 
@@ -23,14 +23,18 @@ class TedFetcher(BaseFetcher):
     API_URL = "https://api.ted.europa.eu/v3/notices/search"
 
     @staticmethod
-    def _build_search_body(days_back: int = 90, page_size: int = 100) -> dict:
-        cutoff_date = datetime.now(timezone.utc) - timedelta(days=days_back)
-        date_str = cutoff_date.strftime("%Y%m%d")
-        # Sin SORT la API devuelve primero las mas antiguas (las del dia -days_back).
+    def _build_search_body(page_size: int = 100, today: date | None = None) -> dict:
+        today = today or datetime.now(timezone.utc).date()
+        date_str = today.strftime("%Y%m%d")
+        # Solo anuncios de licitacion (form-type=competition) con el plazo abierto.
+        # TED mezcla licitaciones con contratos ya adjudicados y modificaciones:
+        # un contrato adjudicado no es una oportunidad y no debe gastar cuota de IA.
+        # Sin SORT la API devuelve primero las mas antiguas.
         # Se ordena por numero de publicacion porque es unico: por fecha empatan
         # todos los avisos del mismo dia y el orden entre ellos no esta definido
         query = (
-            f"(PC=09* OR PC=45315* OR PC=71314*) AND PD>={date_str} "
+            "(PC=09* OR PC=45315* OR PC=71314*) AND form-type=competition "
+            f"AND deadline-receipt-tender-date-lot>={date_str} "
             "SORT BY publication-number DESC"
         )
         return {
@@ -40,6 +44,7 @@ class TedFetcher(BaseFetcher):
                 "deadline-receipt-tender-date-lot",
                 "estimated-value-proc", "estimated-value-cur-proc",
                 "description-proc",
+                "form-type", "notice-type", "contract-nature",
             ],
             "limit": page_size,  # por defecto la API devuelve solo 10 por pagina
             "page": 1,
@@ -47,11 +52,10 @@ class TedFetcher(BaseFetcher):
             "onlyLatestVersions": True
         }
 
-    def __init__(self, max_pages: int = 3, days_back: int = 90, page_size: int = 100,
+    def __init__(self, max_pages: int = 20, page_size: int = 100,
                  sleep: Callable[[float], None] = time.sleep):
         super().__init__(source_name="TED-Europa-API", sleep=sleep)
         self.max_pages = max_pages
-        self.days_back = days_back
         self.page_size = page_size
 
     def fetch(self) -> list[dict]:
@@ -65,7 +69,7 @@ class TedFetcher(BaseFetcher):
 
         while page <= self.max_pages:
             logger.info(f"Descargando pagina {page}/{self.max_pages}...")
-            body = self._build_search_body(self.days_back, self.page_size)
+            body = self._build_search_body(self.page_size)
 
             if next_token:
                 body["iterationNextToken"] = next_token
@@ -87,8 +91,11 @@ class TedFetcher(BaseFetcher):
                 if tender:
                     all_tenders.append(tender)
 
+            # Una pagina incompleta es la ultima. No basta con mirar el token:
+            # TED sigue enviando uno tras la ultima pagina y vuelve a empezar
+            # desde el principio (comprobado: 1.046 avisos llegaban como 1.846).
             next_token = result.get("iterationNextToken")
-            if not next_token:
+            if len(notices) < self.page_size or not next_token:
                 logger.info("No hay mas paginas disponibles.")
                 break
 
@@ -135,6 +142,10 @@ class TedFetcher(BaseFetcher):
             if isinstance(cpv_codes, str):
                 cpv_codes = [cpv_codes]
 
+            contract_nature = notice.get("contract-nature") or []
+            if isinstance(contract_nature, str):
+                contract_nature = [contract_nature]
+
             return {
                 "id": safe_get("ND"),
                 "title": title.strip() if title else "Sin titulo",
@@ -146,6 +157,10 @@ class TedFetcher(BaseFetcher):
                 "fetched_at": datetime.now(timezone.utc).isoformat(),
                 "link": f"https://ted.europa.eu/en/notice/-/detail/{safe_get('ND')}",
                 "deadline": deadline,
+                "form_type": safe_get("form-type"),
+                "notice_type": safe_get("notice-type"),
+                # TED repite la naturaleza una vez por lote: valores unicos, en orden fijo
+                "contract_nature": ",".join(sorted(set(contract_nature))),
                 "budget": budget,
                 "currency": currency,
                 # La descripcion va al analisis IA, que responde en espanol

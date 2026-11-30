@@ -146,3 +146,20 @@ def test_quality_accepts_exactly_half_missing():
 
 def test_quality_accepts_an_empty_list():
     check_quality([])
+
+
+def test_clean_tender_keeps_notice_type():
+    clean = clean_tender({"id": "T1", "title": "x", "form_type": "competition",
+                          "notice_type": "cn-standard", "contract_nature": "works"})
+    assert (clean["form_type"], clean["notice_type"], clean["contract_nature"]) == \
+        ("competition", "cn-standard", "works")
+
+
+def test_clean_tender_adds_budget_in_euros():
+    clean = clean_tender({"id": "T1", "title": "x", "budget": 24435.0, "currency": "CZK"},
+                         rates={"CZK": 24.435})
+    assert clean["budget_eur"] == 1000.0
+
+
+def test_clean_tender_without_rates_leaves_euros_empty():
+    assert clean_tender({"id": "T1", "title": "x", "budget": 5.0, "currency": "CZK"})["budget_eur"] is None
