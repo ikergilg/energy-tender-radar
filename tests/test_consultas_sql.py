@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-import src.processing.database as db
+import radar.processing.database as db
 
 SQL_FILE = Path(__file__).resolve().parent.parent / "sql" / "consultas.sql"
 

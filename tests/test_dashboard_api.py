@@ -4,9 +4,9 @@ Tests del boton "Actualizar datos": no lanza otra ejecucion si ya hay una en cur
 import pytest
 from fastapi.testclient import TestClient
 
-import src.dashboard.app as app_module
-import src.pipeline_lock as lock_module
-from src.pipeline_lock import pipeline_lock
+import radar.dashboard.app as app_module
+import radar.pipeline_lock as lock_module
+from radar.pipeline_lock import pipeline_lock
 
 
 @pytest.fixture

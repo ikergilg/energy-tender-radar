@@ -4,7 +4,7 @@ Tests para el modulo de base de datos.
 import pytest
 import sqlite3
 from pathlib import Path
-from src.processing.database import (
+from radar.processing.database import (
     init_database,
     insert_tenders,
     query_tenders,
@@ -15,7 +15,7 @@ from src.processing.database import (
 @pytest.fixture(autouse=True)
 def temp_db(tmp_path, monkeypatch):
     """Usa una base de datos temporal para cada test."""
-    import src.processing.database as db_module
+    import radar.processing.database as db_module
     test_db = tmp_path / "test_pipeline.db"
     monkeypatch.setattr(db_module, "DB_PATH", test_db)
     db_module.init_database()
@@ -24,7 +24,7 @@ def temp_db(tmp_path, monkeypatch):
 
 def test_init_creates_tables():
     """Verifica que init_database crea las tablas correctas."""
-    from src.processing.database import DB_PATH, get_connection
+    from radar.processing.database import DB_PATH, get_connection
     conn = get_connection()
     tables = conn.execute(
         "SELECT name FROM sqlite_master WHERE type='table'"
@@ -87,7 +87,7 @@ def test_update_existing():
 
 def test_query_with_min_score():
     """Verifica filtro por score minimo."""
-    from src.processing.database import insert_tenders
+    from radar.processing.database import insert_tenders
     tenders = [
         {"id": "S1", "title": "High Score", "category": "Solar",
          "cpv_codes": [], "country": "Spain", "country_code": "ESP",
@@ -167,7 +167,7 @@ def test_reinsert_updates_budget_and_currency_together():
 
 
 def _columns():
-    from src.processing.database import get_connection
+    from radar.processing.database import get_connection
     conn = get_connection()
     columns = {r["name"]: r["type"] for r in conn.execute("PRAGMA table_info(tenders)")}
     conn.close()
@@ -175,7 +175,7 @@ def _columns():
 
 
 def _raw_row(tender_id):
-    from src.processing.database import get_connection
+    from radar.processing.database import get_connection
     conn = get_connection()
     row = conn.execute(
         "SELECT *, typeof(budget) AS budget_type FROM tenders WHERE id = ?", (tender_id,)
@@ -223,7 +223,7 @@ OLD_SCHEMA = """
 @pytest.fixture
 def old_database(tmp_path, monkeypatch):
     """Base de datos creada por la version anterior, con filas reales de ejemplo."""
-    import src.processing.database as db_module
+    import radar.processing.database as db_module
     old_db = tmp_path / "old_pipeline.db"
     conn = sqlite3.connect(old_db)
     conn.execute(OLD_SCHEMA)
@@ -321,7 +321,7 @@ def test_query_min_score_1_includes_unanalyzed():
 
 def test_api_tenders_default_includes_unanalyzed():
     from fastapi.testclient import TestClient
-    from src.dashboard.app import app
+    from radar.dashboard.app import app
     insert_tenders([_tender("U2"), _tender("A2", score=4)])
     response = TestClient(app).get("/api/tenders")
     assert response.status_code == 200
@@ -331,7 +331,7 @@ def test_api_tenders_default_includes_unanalyzed():
 def test_api_tenders_reports_total_when_truncated():
     """Si la tabla corta en limit, la API indica cuantas hay en total con esos filtros."""
     from fastapi.testclient import TestClient
-    from src.dashboard.app import app
+    from radar.dashboard.app import app
     insert_tenders([_tender("L1"), _tender("L2", score=4), _tender("L3", score=5)])
     client = TestClient(app)
 
@@ -344,14 +344,14 @@ def test_api_tenders_reports_total_when_truncated():
 
 
 def test_get_analyzed_ids_returns_only_analyzed():
-    from src.processing.database import get_analyzed_ids
+    from radar.processing.database import get_analyzed_ids
     insert_tenders([_tender("A1", score=3), _tender("U1")])
     assert get_analyzed_ids() == {"A1"}
 
 
 def test_filter_options_lists_every_country_and_technology():
     """Las opciones de filtro salen de toda la tabla, no del resultado filtrado."""
-    from src.processing.database import filter_options
+    from radar.processing.database import filter_options
     insert_tenders([
         _tender("F1", score=3, country="Spain"),
         _tender("F2", country="Germany"),
@@ -366,7 +366,7 @@ def test_filter_options_lists_every_country_and_technology():
 
 def test_api_filters_ignores_current_selection():
     from fastapi.testclient import TestClient
-    from src.dashboard.app import app
+    from radar.dashboard.app import app
     insert_tenders([_tender("G1", country="Spain"), _tender("G2", country="Germany")])
     response = TestClient(app).get("/api/filters", params={"country": "Spain"})
     assert response.json()["countries"] == ["Germany", "Spain"]

@@ -8,15 +8,16 @@ from pathlib import Path
 from datetime import datetime, timezone
 from loguru import logger
 
-from config.settings import DB_PATH
-from src.processing.cleaner import normalize_budget
+from radar.settings import DB_PATH
+from radar.processing.cleaner import normalize_budget
 
 
 def get_connection() -> sqlite3.Connection:
     """
     Abre y devuelve una conexion a la base de datos.
-    La crea automaticamente si no existe.
+    Crea la base, y su carpeta, si no existen.
     """
+    Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn

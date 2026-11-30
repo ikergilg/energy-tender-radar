@@ -3,9 +3,9 @@ Tests del orquestador: estado final de la ejecucion y licitaciones ya analizadas
 No llaman a TED ni a Groq.
 """
 import pytest
-import run_pipeline as rp
-import src.pipeline_lock as lock_module
-import src.processing.database as db
+import radar.pipeline as rp
+import radar.pipeline_lock as lock_module
+import radar.processing.database as db
 
 
 RAW_TENDERS = [

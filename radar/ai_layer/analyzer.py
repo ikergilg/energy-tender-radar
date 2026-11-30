@@ -7,7 +7,7 @@ import time
 from loguru import logger
 from groq import Groq, RateLimitError
 
-from config.settings import GROQ_API_KEY, GROQ_MODEL, GROQ_MAX_TOKENS, GROQ_MAX_RETRIES
+from radar.settings import GROQ_API_KEY, GROQ_MODEL, GROQ_MAX_TOKENS, GROQ_MAX_RETRIES
 
 
 class DailyQuotaExceeded(Exception):

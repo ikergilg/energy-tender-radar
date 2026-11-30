@@ -12,13 +12,13 @@ def test_logs_directory_exists():
 def test_logger_importable():
     """Verifica que el módulo logger se puede importar sin errores."""
     try:
-        from src.logger import logger
+        from radar.logger import logger
         assert logger is not None
     except Exception as e:
         pytest.fail(f"Error al importar el logger: {e}")
 
 def test_logger_creates_log_file():
     """Verifica que el logger crea el archivo de log."""
-    from src.logger import logger
+    from radar.logger import logger
     log_file = Path("logs/pipeline.log")
     assert log_file.exists(), "El archivo logs/pipeline.log no fue creado"

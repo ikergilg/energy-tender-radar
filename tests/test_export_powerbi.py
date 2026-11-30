@@ -4,8 +4,8 @@ Tests de la exportacion a CSV para Power BI. Usan una base de datos temporal.
 import csv
 import pytest
 
-import export_powerbi as ep
-import src.processing.database as db
+import radar.export_powerbi as ep
+import radar.processing.database as db
 
 
 @pytest.fixture(autouse=True)

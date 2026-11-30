@@ -7,7 +7,7 @@ from pathlib import Path
 from loguru import logger
 
 # Importar configuración
-from config.settings import LOG_LEVEL, LOG_FILE, PIPELINE_NAME
+from radar.settings import LOG_LEVEL, LOG_FILE, PIPELINE_NAME
 
 def setup_logger():
     """

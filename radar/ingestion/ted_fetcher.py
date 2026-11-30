@@ -8,7 +8,7 @@ import json
 import requests
 from datetime import datetime, timezone, timedelta
 from loguru import logger
-from src.ingestion.base_fetcher import BaseFetcher
+from radar.ingestion.base_fetcher import BaseFetcher
 
 
 class TedFetcher(BaseFetcher):

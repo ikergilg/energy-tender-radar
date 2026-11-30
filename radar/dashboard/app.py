@@ -1,7 +1,7 @@
 """
 Dashboard web profesional para Energy Tenders Intelligence.
 Servidor: FastAPI + uvicorn
-Ejecutar: venv/Scripts/python src/dashboard/app.py
+Ejecutar: radar serve
 """
 import json
 import sqlite3
@@ -12,12 +12,11 @@ from fastapi import FastAPI, Query
 from fastapi.responses import HTMLResponse, JSONResponse
 import uvicorn
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
-from config.settings import DB_PATH
-from src.processing.database import (
+from radar.settings import DB_PATH
+from radar.processing.database import (
     init_database, query_tenders, count_tenders, filter_options,
 )
-from src.pipeline_lock import is_pipeline_running
+from radar.pipeline_lock import is_pipeline_running
 
 app = FastAPI(title="Energy Tenders Intelligence")
 
@@ -97,7 +96,3 @@ def run_pipeline_endpoint():
     except Exception as e:
         return JSONResponse(content={"status": "error", "detail": str(e)}, status_code=500)
 
-
-if __name__ == "__main__":
-    init_database()
-    uvicorn.run(app, host="127.0.0.1", port=8501, reload=False)

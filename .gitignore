@@ -5,3 +5,9 @@ venv/
 *.db
 logs/
 pipeline.lock
+data/raw/
+data/processed/
+data/export/
+*.egg-info/
+.pytest_cache/
+.superpowers/

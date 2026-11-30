@@ -2,7 +2,7 @@
 Tests para el modulo de limpieza de datos.
 """
 import pytest
-from src.processing.cleaner import (
+from radar.processing.cleaner import (
     normalize_date,
     normalize_country,
     decode_cpv,

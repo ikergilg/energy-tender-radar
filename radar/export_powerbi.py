@@ -1,15 +1,15 @@
 """
 Exporta las licitaciones de SQLite a un CSV listo para cargar en Power BI.
-Ejecutar con: venv\\Scripts\\python export_powerbi.py
+Ejecutar con: radar export
 Resultado: data/export/licitaciones_powerbi.csv
 """
 import csv
 from pathlib import Path
 from loguru import logger
 
-from src.logger import setup_logger
-from config.settings import DATA_DIR
-from src.processing.database import get_connection, init_database
+from radar.logger import setup_logger
+from radar.settings import DATA_DIR
+from radar.processing.database import get_connection, init_database
 
 EXPORT_PATH = DATA_DIR / "export" / "licitaciones_powerbi.csv"
 
@@ -64,6 +64,3 @@ def export_powerbi(output_path: Path = EXPORT_PATH) -> int:
     logger.info(f"Exportadas {len(rows)} licitaciones a {output_path}")
     return len(rows)
 
-
-if __name__ == "__main__":
-    export_powerbi()

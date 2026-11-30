@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from src.pipeline_lock import PipelineAlreadyRunning, is_pipeline_running, pipeline_lock
+from radar.pipeline_lock import PipelineAlreadyRunning, is_pipeline_running, pipeline_lock
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -48,7 +48,7 @@ def test_lock_blocks_another_process(tmp_path):
     lock_file = tmp_path / "pipeline.lock"
     script = (
         "import sys\n"
-        "from src.pipeline_lock import is_pipeline_running\n"
+        "from radar.pipeline_lock import is_pipeline_running\n"
         "sys.exit(3 if is_pipeline_running(sys.argv[1]) else 0)\n"
     )
     with pipeline_lock(lock_file):
@@ -61,7 +61,7 @@ def test_lock_is_freed_if_the_process_dies(tmp_path):
     lock_file = tmp_path / "pipeline.lock"
     script = (
         "import os, sys\n"
-        "from src.pipeline_lock import pipeline_lock\n"
+        "from radar.pipeline_lock import pipeline_lock\n"
         "pipeline_lock(sys.argv[1]).__enter__()\n"
         "os._exit(0)\n"
     )

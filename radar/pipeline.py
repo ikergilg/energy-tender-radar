@@ -1,21 +1,21 @@
 """
 Pipeline principal: ingesta + limpieza + analisis IA + base de datos.
-Ejecutar con: venv/Scripts/python run_pipeline.py
+Ejecutar con: radar run
 """
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 from loguru import logger
 
-from src.logger import setup_logger
-from src.ingestion.ted_fetcher import TedFetcher
-from src.processing.cleaner import process_raw_file
-from src.processing.database import (
+from radar.logger import setup_logger
+from radar.ingestion.ted_fetcher import TedFetcher
+from radar.processing.cleaner import process_raw_file
+from radar.processing.database import (
     init_database, insert_tenders, log_pipeline_run, get_analyzed_ids,
 )
-from src.ai_layer.analyzer import analyze_batch
-from src.pipeline_lock import pipeline_lock, PipelineAlreadyRunning
-from config.settings import RAW_DIR, PROCESSED_DIR
+from radar.ai_layer.analyzer import analyze_batch
+from radar.pipeline_lock import pipeline_lock, PipelineAlreadyRunning
+from radar.settings import RAW_DIR, PROCESSED_DIR
 
 
 def run_pipeline(max_pages: int = 2, max_ai_items: int = 5) -> dict:
@@ -173,6 +173,3 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
 
     return stats
 
-
-if __name__ == "__main__":
-    run_pipeline(max_pages=4, max_ai_items=100)

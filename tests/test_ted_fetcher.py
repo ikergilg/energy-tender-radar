@@ -2,7 +2,7 @@
 Tests para el conector TED API.
 """
 import pytest
-from src.ingestion.ted_fetcher import TedFetcher
+from radar.ingestion.ted_fetcher import TedFetcher
 
 
 def test_ted_fetcher_instantiation():

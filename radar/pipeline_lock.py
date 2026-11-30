@@ -10,7 +10,7 @@ import os
 from contextlib import contextmanager
 from pathlib import Path
 
-from config.settings import LOCK_FILE
+from radar.settings import LOCK_FILE
 
 if os.name == "nt":
     import msvcrt
