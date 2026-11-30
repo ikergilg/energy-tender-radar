@@ -108,3 +108,39 @@ def test_open_opportunities_exclude_expired_and_low_scores(conn):
 def test_best_tender_per_country_uses_only_analyzed(conn):
     rows = _run(conn, "ROW_NUMBER()")
     assert [(r["pais"], r["score"]) for r in rows] == [("Spain", 5)]
+
+# --- Consultas sobre los hechos extraidos por IA ---
+
+def _extraction(tender_id, technology, scope="build"):
+    return {"tender_id": tender_id, "prompt_version": "v1", "model": "m",
+            "technology": technology, "scope": scope, "capacity_kw": None,
+            "title_es": "t", "title_en": "", "title_ca": "",
+            "summary_es": "s", "summary_en": "", "summary_ca": "", "extracted_at": "x"}
+
+
+@pytest.fixture
+def open_tenders(conn):
+    """E y F abiertas, G vencida, H adjudicada. Todas con extraccion menos F."""
+    db.insert_tenders([
+        _tender("E", form_type="competition", deadline="2099-01-01"),
+        _tender("F", form_type="competition", deadline="2099-01-01"),
+        _tender("G", form_type="competition", deadline="2020-01-01"),
+        _tender("H", form_type="result"),
+    ])
+    db.save_extractions([
+        _extraction("E", "solar_pv"), _extraction("G", "wind"), _extraction("H", "wind"),
+    ])
+    return conn
+
+
+def test_open_tenders_by_technology_and_scope(open_tenders):
+    rows = _run(open_tenders, "licitaciones_abiertas")
+    assert [(r["tecnologia"], r["alcance"], r["licitaciones_abiertas"]) for r in rows] == [
+        ("solar_pv", "build", 1),
+    ]
+
+
+def test_extraction_coverage_counts_only_open_tenders(open_tenders):
+    assert _run(open_tenders, "pct_cobertura") == [
+        {"abiertas": 2, "con_extraccion": 1, "pct_cobertura": 50.0},
+    ]

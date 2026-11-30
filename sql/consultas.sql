@@ -149,3 +149,29 @@ SELECT
     ROUND(elapsed_secs / 60.0, 1)    AS minutos
 FROM pipeline_runs
 ORDER BY started_at;
+
+-- 13. Licitaciones abiertas por tecnologia y alcance (hechos extraidos por IA)
+SELECT
+    e.technology  AS tecnologia,
+    e.scope       AS alcance,
+    COUNT(*)      AS licitaciones_abiertas
+FROM tenders t
+JOIN extractions e
+  ON e.tender_id = t.id
+ AND e.prompt_version = (SELECT MAX(prompt_version) FROM extractions)
+WHERE t.form_type = 'competition'
+  AND (t.deadline IS NULL OR t.deadline = '' OR t.deadline >= date('now'))
+GROUP BY e.technology, e.scope
+ORDER BY licitaciones_abiertas DESC, tecnologia, alcance;
+
+-- 14. Cobertura de la extraccion: de las licitaciones abiertas, cuantas tienen hechos
+SELECT
+    COUNT(*)                                                      AS abiertas,
+    COUNT(e.tender_id)                                            AS con_extraccion,
+    ROUND(100.0 * COUNT(e.tender_id) / MAX(COUNT(*), 1), 1)       AS pct_cobertura
+FROM tenders t
+LEFT JOIN extractions e
+  ON e.tender_id = t.id
+ AND e.prompt_version = (SELECT MAX(prompt_version) FROM extractions)
+WHERE t.form_type = 'competition'
+  AND (t.deadline IS NULL OR t.deadline = '' OR t.deadline >= date('now'));

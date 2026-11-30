@@ -1,8 +1,9 @@
 # Energy Tender Radar
 
 Pipeline de datos sobre licitaciones públicas de energía de la Unión Europea.
-Descarga los avisos de TED, los limpia, los analiza con un modelo de IA y los
-muestra en un dashboard.
+Descarga de TED las licitaciones con el plazo abierto, las limpia, calcula su
+importe en euros y extrae con IA hechos de listas cerradas: qué tecnología es y
+qué se compra.
 
 > El proyecto está en rediseño. El diseño y las fases están en
 > `docs/superpowers/specs/`. Las decisiones técnicas, con su motivo, están en
@@ -13,7 +14,7 @@ muestra en un dashboard.
 Con Python 3.11 o posterior:
 
     pip install -e .
-    radar run        # descarga, limpia, analiza y guarda
+    radar run        # descarga, limpia, guarda y extrae hechos con IA
     radar serve      # dashboard en http://localhost:8501
     radar export     # CSV para Power BI
 
@@ -26,22 +27,24 @@ Cada orden acepta `--help`.
 ## Configuración
 
 - **Clave de IA.** Crea un archivo `.env` con `GROQ_API_KEY=...`. Sin clave, el
-  pipeline descarga y guarda las licitaciones, pero no las analiza.
+  pipeline descarga y guarda las licitaciones, pero no extrae hechos.
 - **Modelo.** `GROQ_MODEL` en `.env`. Por defecto, `openai/gpt-oss-120b`.
 - **Carpeta de datos.** La base de datos, los datos y los logs se guardan en la
   carpeta desde la que ejecutas la orden. Para elegir otra, define `RADAR_HOME`.
 
 ## Cómo funciona
 
-1. `radar run` descarga de TED, limpia, analiza con IA y guarda en `pipeline.db`.
+1. `radar run` descarga de TED las licitaciones abiertas, las limpia y las guarda
+   en `pipeline.db`. Después envía a la IA las que aún no tienen hechos
+   extraídos, por orden de prioridad.
 2. `radar serve` sirve el dashboard, que lee `pipeline.db`.
 3. `radar export` escribe `data/export/licitaciones_powerbi.csv`.
 
 | Carpeta | Contenido |
 | --- | --- |
 | `radar/ingestion/` | Descarga de TED, con reintentos |
-| `radar/processing/` | Limpieza, control de calidad y base de datos SQLite |
-| `radar/ai_layer/` | Análisis con IA y validación de la respuesta |
+| `radar/processing/` | Limpieza, control de calidad, euros y base de datos SQLite |
+| `radar/ai_layer/` | Orden de prioridad, extracción con IA y validación |
 | `radar/dashboard/` | API con FastAPI y página web |
 | `radar/cli.py` | La orden `radar` |
 | `sql/consultas.sql` | Consultas de análisis sobre la base de datos |
