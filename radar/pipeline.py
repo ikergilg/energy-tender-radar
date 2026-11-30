@@ -28,7 +28,8 @@ from radar.processing.database import (
     save_extractions, tenders_without_extraction,
 )
 from radar.processing.fx import load_rates
-from radar.settings import PRIORITY_COUNTRIES, PROCESSED_DIR, RAW_DIR
+from radar.scoring.profiles import load_profiles, priority_countries
+from radar.settings import PROCESSED_DIR, RAW_DIR
 
 
 def run_pipeline(max_pages: int = 20, max_ai_items: int = 100) -> dict:
@@ -121,8 +122,10 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
     logger.info(f"[FASE 4/4] Extraccion con IA (maximo {max_ai_items})...")
     try:
         today = datetime.now(timezone.utc).date().isoformat()
+        # Primero los paises que interesan a algun perfil de empresa
         pending = prioritize(
-            tenders_without_extraction(PROMPT_VERSION), today, PRIORITY_COUNTRIES
+            tenders_without_extraction(PROMPT_VERSION), today,
+            priority_countries(load_profiles().values()),
         )
         rows, extraction_errors = extract_batch(pending, max_items=max_ai_items)
         save_extractions(rows)

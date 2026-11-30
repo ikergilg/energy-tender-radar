@@ -206,3 +206,15 @@ def test_run_is_skipped_while_another_run_holds_the_lock(monkeypatch):
 
     assert stats["status"] == "skipped"
     assert fetch_calls == []
+
+
+def test_priority_countries_come_from_the_profiles(monkeypatch):
+    rows = [
+        {"id": "PL", "title": "x", "form_type": "competition", "country": "POL", "publication_date": "2026-11-30"},
+        {"id": "ES", "title": "x", "form_type": "competition", "country": "ESP", "publication_date": "2026-11-01"},
+    ]
+    monkeypatch.setattr(rp, "TedFetcher", fetcher_returning(rows))
+    seen = []
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction(seen=seen))
+    rp.run_pipeline()
+    assert seen == ["ES", "PL"]

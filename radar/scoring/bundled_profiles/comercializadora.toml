@@ -1,0 +1,15 @@
+# Perfil de empresa de ejemplo. Los valores validos de technologies y scopes
+# estan en radar/ai_layer/extractor.py. Los paises van en ingles.
+name = "Comercializadora de electricidad y gas"
+technologies = ["electricity_supply", "gas_supply"]
+scopes = ["commodity"]
+exclude_scopes = ["build", "consulting"]
+min_days_to_deadline = 7
+
+[countries]
+home = ["Spain"]
+secondary = ["Portugal"]
+
+[contract_value_eur]
+min = 200000
+max = 50000000
