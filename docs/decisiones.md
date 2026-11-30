@@ -249,3 +249,33 @@ actualiza al cerrar cada fase.
 - **Motivo.** El score opinado por la IA ya no se usa. Dejar sus 13 columnas vacías en la tabla confunde a quien lea el esquema. La migración las borra y conserva las licitaciones.
 - **Alternativa descartada.** Dejarlas sin usar.
 - **Cuándo cambiaría.** No previsto.
+
+## 42. La muestra de evaluación es estratificada y lleva pesos
+
+- **Motivo.** Las licitaciones que encajan con un perfil son pocas: de las primeras 100 extraídas, 2 eran fotovoltaicas. En 60 al azar saldría una o ninguna, y la precisión y la cobertura de "encaja" no dirían nada. Entran todas las candidatas y una parte del resto al azar. Cada licitación lleva un peso (a cuántas de la población representa) y los porcentajes lo usan.
+- **Alternativa descartada.** 60 licitaciones al azar, como decía el diseño. Es más simple, pero no mide lo que importa.
+- **Cuándo cambiaría.** Si la población tuviera muchos casos positivos, una muestra al azar bastaría.
+
+## 43. La hoja de etiquetas no enseña las respuestas del sistema
+
+- **Motivo.** Quien ve la respuesta de la IA antes de etiquetar tiende a darle la razón. La hoja lleva solo datos de TED: ni tecnología, ni alcance, ni score, ni los títulos traducidos por la IA. Las definiciones que lee la persona son las del prompt.
+- **Alternativa descartada.** Enseñar el resumen en castellano de la IA para etiquetar más rápido.
+- **Cuándo cambiaría.** Nunca.
+
+## 44. La muestra se congela en un archivo
+
+- **Motivo.** `evaluation/muestra.json` guarda las licitaciones de la muestra y lo que dijo la IA ese día. La evaluación se puede repetir aunque la base cambie, y cualquiera que clone el repositorio obtiene la misma tabla.
+- **Alternativa descartada.** Leer la muestra de la base de datos al evaluar.
+- **Cuándo cambiaría.** No previsto.
+
+## 45. La referencia es una regla con el código CPV, y el score es el mismo
+
+- **Motivo.** Sin una referencia no se sabe si la IA aporta algo. La regla deduce tecnología y alcance del CPV, sin leer el texto. Después, el mismo score puntúa con los hechos de la IA, con los del CPV y con los de la persona. Así la diferencia entre resultados viene solo de los hechos.
+- **Alternativa descartada.** Comparar la IA solo contra las etiquetas humanas.
+- **Cuándo cambiaría.** Si la regla CPV acierta tanto como la IA, se dice y se quita la IA.
+
+## 46. "Encaja" se mide de dos maneras
+
+- **Motivo.** El juicio directo de la persona pone a prueba todo: hechos, pesos y umbrales. Pero tiene pocos casos positivos. La segunda medida compara la etiqueta con los hechos del sistema contra la etiqueta con los hechos de la persona, para los tres perfiles. Tiene más casos y dice si un fallo de hechos cambia la decisión.
+- **Alternativa descartada.** Solo el juicio directo para un perfil.
+- **Cuándo cambiaría.** No previsto.

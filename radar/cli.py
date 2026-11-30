@@ -6,6 +6,11 @@ Punto de entrada unico del proyecto.
     radar serve      arranca el dashboard
     radar export     escribe el CSV para Power BI
     radar snapshot   guarda la base actual como datos de demostracion
+
+Evaluacion del sistema contra etiquetas puestas a mano:
+
+    radar label-sheet   elige la muestra y escribe la hoja para etiquetar
+    radar evaluate      compara la hoja rellenada con el sistema
 """
 import argparse
 import json
@@ -15,11 +20,19 @@ from pathlib import Path
 import uvicorn
 
 from radar.dashboard.app import app
+from radar.ai_layer.extractor import PROMPT_VERSION
 from radar.demo import DEMO_PATH, build_snapshot, load_demo
+from radar.evaluation.evaluate import LabelError, evaluate, read_labels, render_markdown
+from radar.evaluation.sample import SAMPLE_FILE, SHEET_FILE, build_sample, write_sample
 from radar.export_powerbi import EXPORT_PATH, export_powerbi
 from radar.pipeline import run_pipeline
-from radar.processing.database import init_database
-from radar.scoring.profiles import load_profiles
+from radar.processing.database import init_database, open_tenders_with_extraction
+from radar.scoring.profiles import load_profiles, priority_countries
+from radar.scoring.radar import current_day
+from radar.settings import BASE_DIR
+
+EVALUATION_DIR = BASE_DIR / "evaluation"
+REPORT_FILE = "resultados.md"
 
 
 def _add_server_options(command: argparse.ArgumentParser) -> None:
@@ -57,7 +70,68 @@ def build_parser() -> argparse.ArgumentParser:
     )
     snapshot.add_argument("--out", type=Path, default=DEMO_PATH)
 
+    sheet = commands.add_parser(
+        "label-sheet", help="elige la muestra de evaluacion y escribe la hoja para etiquetar a mano"
+    )
+    sheet.add_argument("--profile", default="epc_fotovoltaico",
+                       help="perfil para la pregunta de si encaja")
+    sheet.add_argument("--n", type=int, default=60, help="tamano de la muestra")
+    sheet.add_argument("--seed", type=int, default=2026,
+                       help="semilla del azar: la misma semilla da la misma muestra")
+    sheet.add_argument("--dir", type=Path, default=EVALUATION_DIR)
+    sheet.add_argument("--force", action="store_true",
+                       help="sobrescribe una hoja que ya existe (se pierden sus etiquetas)")
+
+    evaluation = commands.add_parser(
+        "evaluate", help="compara la hoja rellenada con el sistema y escribe los resultados"
+    )
+    evaluation.add_argument("--dir", type=Path, default=EVALUATION_DIR)
+
     return parser
+
+
+def _label_sheet(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    profiles = load_profiles()
+    if args.profile not in profiles:
+        parser.error(f"perfil desconocido: {args.profile}. Disponibles: {', '.join(profiles)}")
+    init_database()
+    today = current_day()
+    countries = priority_countries(profiles.values())
+
+    sample = build_sample(profiles[args.profile], countries, n=args.n, seed=args.seed, today=today)
+    try:
+        _, sheet_path = write_sample(sample, args.dir, force=args.force)
+    except FileExistsError:
+        parser.error(f"{args.dir / SHEET_FILE} ya existe y puede tener etiquetas. "
+                     "Para sobrescribirla, anade --force")
+
+    candidates = sum(1 for tender in sample["tenders"] if tender["stratum"] == "candidate")
+    pending = sum(1 for row in open_tenders_with_extraction(PROMPT_VERSION, today)
+                  if not row.get("technology") and row.get("country") in countries)
+    print(f"Muestra de {len(sample['tenders'])} licitaciones: {candidates} candidatas y "
+          f"{len(sample['tenders']) - candidates} al azar, de una poblacion de {sample['population']}")
+    print(f"Quedan fuera {pending} sin extraccion en los paises de los perfiles")
+    print(f"Hoja para rellenar: {sheet_path}")
+    return 0
+
+
+def _evaluate(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    sample_path, sheet_path = args.dir / SAMPLE_FILE, args.dir / SHEET_FILE
+    if not sample_path.exists() or not sheet_path.exists():
+        parser.error(f"no hay muestra en {args.dir}. Creala antes con: radar label-sheet")
+    sample = json.loads(sample_path.read_text(encoding="utf-8"))
+    try:
+        labels = read_labels(sheet_path)
+        if not labels:
+            parser.error(f"la hoja {sheet_path} esta sin rellenar")
+        results = evaluate(sample, labels, load_profiles())
+    except LabelError as error:
+        parser.error(f"la hoja {sheet_path} tiene datos que no valen:\n{error}")
+
+    report = render_markdown(results)
+    (args.dir / REPORT_FILE).write_text(report, encoding="utf-8", newline="\n")
+    print(report)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -93,6 +167,12 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"{len(data['tenders'])} licitaciones guardadas en {args.out}")
         return 0
+
+    if args.command == "label-sheet":
+        return _label_sheet(args, parser)
+
+    if args.command == "evaluate":
+        return _evaluate(args, parser)
 
     profiles = load_profiles()
     slug = args.profile or next(iter(profiles))

@@ -56,6 +56,7 @@ Cada orden acepta `--help`.
 | `radar/ai_layer/` | Orden de prioridad, extracción con IA y validación |
 | `radar/scoring/` | Perfiles de empresa, score y lectura del radar |
 | `radar/dashboard/` | API con FastAPI y página web, sin librerías |
+| `radar/evaluation/` | Muestra, regla CPV de referencia y métricas |
 | `radar/demo.py` | Datos de demostración |
 | `radar/cli.py` | La orden `radar` |
 | `sql/consultas.sql` | Consultas de análisis sobre la base de datos |
@@ -78,6 +79,16 @@ perfil. La API lo ofrece en dos direcciones:
 
 El dashboard usa estas dos direcciones. Al cambiar de perfil, la lista se
 reordena sin volver a llamar a la IA.
+
+## Evaluación
+
+El sistema se mide contra etiquetas puestas a mano, y contra una regla sin IA
+que solo mira el código CPV:
+
+    radar label-sheet   # elige la muestra y escribe evaluation/etiquetas.csv
+    radar evaluate      # compara la hoja rellenada y escribe evaluation/resultados.md
+
+Cómo se etiqueta y cómo se eligió la muestra: [evaluation/LEEME.md](evaluation/LEEME.md).
 
 ## Tests
 
