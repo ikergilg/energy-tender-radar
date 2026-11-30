@@ -126,3 +126,14 @@ def test_status_partial_when_a_ted_page_fails(monkeypatch):
     stats = rp.run_pipeline()
     assert stats["status"] == "partial"
     assert "Pagina 2: sin respuesta de TED" in stats["errors"]
+
+
+def test_status_failed_and_nothing_saved_when_download_is_garbage(monkeypatch):
+    class GarbageFetcher(FakeFetcher):
+        def fetch(self):
+            return [{"id": f"T{i}", "title": "", "cpv_codes": []} for i in range(4)]
+    monkeypatch.setattr(rp, "TedFetcher", GarbageFetcher)
+    monkeypatch.setattr(rp, "analyze_batch", fake_analysis())
+    stats = rp.run_pipeline()
+    assert stats["status"] == "failed"
+    assert db.count_tenders() == 0

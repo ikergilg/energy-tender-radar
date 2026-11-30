@@ -116,3 +116,33 @@ def test_clean_tender_without_budget():
     result = clean_tender({"id": "1-2026"})
     assert result["budget"] is None
     assert result["currency"] == ""
+
+
+# --- Control de calidad de la descarga ---
+
+from radar.processing.cleaner import check_quality, DataQualityError
+
+
+def tenders(good, without_title=0, without_id=0):
+    rows = [{"id": f"T{i}", "title": "Solar plant"} for i in range(good)]
+    rows += [{"id": f"N{i}", "title": "Sin titulo"} for i in range(without_title)]
+    rows += [{"id": "", "title": "Solar plant"} for _ in range(without_id)]
+    return rows
+
+
+def test_quality_fails_when_most_titles_are_missing():
+    with pytest.raises(DataQualityError, match="title"):
+        check_quality(tenders(good=4, without_title=6))
+
+
+def test_quality_fails_when_most_ids_are_missing():
+    with pytest.raises(DataQualityError, match="id"):
+        check_quality(tenders(good=4, without_id=6))
+
+
+def test_quality_accepts_exactly_half_missing():
+    check_quality(tenders(good=5, without_title=5))
+
+
+def test_quality_accepts_an_empty_list():
+    check_quality([])

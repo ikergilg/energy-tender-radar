@@ -183,6 +183,33 @@ def deduplicate(tenders: list[dict]) -> list[dict]:
     return unique
 
 
+class DataQualityError(Exception):
+    """La descarga ha llegado con datos que no sirven: no se debe guardar."""
+
+
+def check_quality(tenders: list[dict]) -> None:
+    """
+    Comprueba que la descarga tiene sentido antes de guardarla.
+    Lanza DataQualityError si mas de la mitad de las licitaciones llegan
+    sin id o sin titulo. Si TED cambia su formato, _extract_notice no falla:
+    devuelve campos vacios. Sin este control, esos vacios acabarian en la base.
+    """
+    if not tenders:
+        return
+
+    total = len(tenders)
+    missing = {
+        "id": sum(1 for t in tenders if not (t.get("id") or "").strip()),
+        "title": sum(1 for t in tenders
+                     if (t.get("title") or "").strip() in ("", "Sin titulo")),
+    }
+    for field, count in missing.items():
+        if count * 2 > total:
+            raise DataQualityError(
+                f"{count} de {total} licitaciones ({count / total:.0%}) llegan sin {field}"
+            )
+
+
 def process_raw_file(input_path: Path, output_dir: Path) -> Path:
     """
     Pipeline completo: lee un JSON crudo, limpia y guarda el resultado.
@@ -197,6 +224,9 @@ def process_raw_file(input_path: Path, output_dir: Path) -> Path:
 
     # Limpiar cada licitacion
     cleaned = [clean_tender(t) for t in raw_tenders]
+
+    # Antes de quitar duplicados: deduplicate descarta las que no tienen id
+    check_quality(cleaned)
 
     # Eliminar duplicados
     cleaned = deduplicate(cleaned)
