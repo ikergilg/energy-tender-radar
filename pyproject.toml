@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "energy-tender-radar"
+version = "0.2.0"
+description = "Radar de licitaciones publicas de energia de la UE"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31",
+    "groq>=0.11",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "loguru>=0.7",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+radar = "radar.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["radar*"]
+
+[tool.setuptools.package-data]
+radar = ["dashboard/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -2,7 +2,7 @@
 Tests para el modulo de limpieza de datos.
 """
 import pytest
-from src.processing.cleaner import (
+from radar.processing.cleaner import (
     normalize_date,
     normalize_country,
     decode_cpv,
@@ -10,6 +10,7 @@ from src.processing.cleaner import (
     is_energy_relevant,
     clean_tender,
     deduplicate,
+    normalize_budget,
 )
 
 
@@ -86,3 +87,62 @@ def test_deduplicate_removes_duplicates():
     result = deduplicate(tenders)
     assert len(result) == 2
     assert result[0]["title"] == "A"
+
+
+def test_normalize_budget_number_with_currency():
+    assert normalize_budget(12900000.0, "czk") == (12900000.0, "CZK")
+
+def test_normalize_budget_missing_is_none():
+    assert normalize_budget(None, "EUR") == (None, "")
+    assert normalize_budget("", "") == (None, "")
+
+def test_normalize_budget_zero_means_not_informed():
+    assert normalize_budget(0.0, "CZK") == (None, "")
+
+def test_normalize_budget_accepts_old_text_format():
+    """Los JSON y las filas antiguas guardaban "importe moneda" en un solo texto."""
+    assert normalize_budget("134056.00 EUR") == (134056.0, "EUR")
+    assert normalize_budget("700000") == (700000.0, "")
+
+def test_normalize_budget_garbage_is_none():
+    assert normalize_budget("a consultar", "EUR") == (None, "")
+
+def test_clean_tender_budget_is_numeric_with_currency():
+    result = clean_tender({"id": "1-2026", "budget": 518905.97, "currency": "EUR"})
+    assert result["budget"] == 518905.97
+    assert result["currency"] == "EUR"
+
+def test_clean_tender_without_budget():
+    result = clean_tender({"id": "1-2026"})
+    assert result["budget"] is None
+    assert result["currency"] == ""
+
+
+# --- Control de calidad de la descarga ---
+
+from radar.processing.cleaner import check_quality, DataQualityError
+
+
+def tenders(good, without_title=0, without_id=0):
+    rows = [{"id": f"T{i}", "title": "Solar plant"} for i in range(good)]
+    rows += [{"id": f"N{i}", "title": "Sin titulo"} for i in range(without_title)]
+    rows += [{"id": "", "title": "Solar plant"} for _ in range(without_id)]
+    return rows
+
+
+def test_quality_fails_when_most_titles_are_missing():
+    with pytest.raises(DataQualityError, match="title"):
+        check_quality(tenders(good=4, without_title=6))
+
+
+def test_quality_fails_when_most_ids_are_missing():
+    with pytest.raises(DataQualityError, match="id"):
+        check_quality(tenders(good=4, without_id=6))
+
+
+def test_quality_accepts_exactly_half_missing():
+    check_quality(tenders(good=5, without_title=5))
+
+
+def test_quality_accepts_an_empty_list():
+    check_quality([])

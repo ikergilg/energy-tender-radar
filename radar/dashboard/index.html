@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energy Tenders Intelligence</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body{background:#f5f5f3;color:#1a1a1a;font-size:14px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid #e8e8e5;background:#fff;position:sticky;top:0;z-index:10}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.logo{width:28px;height:28px;background:#1D9E75;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.app-title{font-size:15px;font-weight:500}
+.topbar-right{display:flex;align-items:center;gap:10px}
+select,button{font-family:inherit;font-size:13px;border-radius:8px;border:1px solid #ddd;padding:6px 12px;cursor:pointer;background:#fff;color:#1a1a1a}
+.btn-update{background:#1D9E75;color:#fff;border-color:#1D9E75;display:flex;align-items:center;gap:6px}
+.btn-update:disabled{opacity:0.6;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 57px)}
+.sidebar{border-right:1px solid #e8e8e5;padding:20px 16px;background:#fafaf8}
+.sidebar-title{font-size:11px;font-weight:500;color:#999;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:16px}
+.filter-group{margin-bottom:20px}
+.filter-label{font-size:12px;color:#666;margin-bottom:6px;display:block}
+.filter-select{width:100%;padding:7px 10px}
+.score-pills{display:flex;gap:4px;flex-wrap:wrap}
+.pill{font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid #ddd;cursor:pointer;color:#666;background:#fff;transition:all 0.15s}
+.pill.active{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.side-note{margin-top:28px;padding-top:16px;border-top:1px solid #e8e8e5;font-size:11px;color:#999;line-height:1.8}
+.side-note strong{color:#555}
+.main{padding:20px 24px;background:#f5f5f3}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.metric{background:#fff;border-radius:8px;padding:14px 16px;border:1px solid #e8e8e5}
+.metric-label{font-size:11px;color:#999;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em}
+.metric-value{font-size:22px;font-weight:500}
+.metric-sub{font-size:11px;color:#999;margin-top:2px}
+.card{background:#fff;border-radius:10px;padding:20px;border:1px solid #e8e8e5}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:14px;font-weight:500}
+.btn-export{font-size:12px;padding:5px 12px;color:#666}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 12px;font-size:11px;font-weight:500;color:#999;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e8e8e5}
+td{padding:11px 12px;border-bottom:1px solid #f0f0ee;vertical-align:middle}
+tr{cursor:pointer;transition:background 0.1s}
+tr:hover td{background:#f9f9f7}
+tr.selected td{background:#E1F5EE}
+.tech-tag{font-size:11px;padding:3px 8px;border-radius:20px;background:#E1F5EE;color:#0F6E56;font-weight:500;white-space:nowrap;display:inline-block}
+.score-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;white-space:nowrap}
+.score-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.s5 .score-dot{background:#1D9E75}
+.s4 .score-dot{background:#639922}
+.s3 .score-dot{background:#BA7517}
+.s2 .score-dot{background:#E24B4A}
+.s1 .score-dot{background:#ccc}
+.detail-panel{margin-top:16px;border:1px solid #1D9E75;border-radius:10px;padding:18px 20px;background:#fff;display:none}
+.detail-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.detail-title{font-size:15px;font-weight:500;line-height:1.4;flex:1}
+.score-big{font-size:28px;font-weight:500;color:#1D9E75;text-align:center}
+.score-max{font-size:12px;color:#999;text-align:center}
+.btn-close{font-size:20px;color:#999;cursor:pointer;background:none;border:none;padding:0;line-height:1;flex-shrink:0}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.field-label{font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px}
+.field-value{font-size:13px;color:#1a1a1a}
+.insight{border-radius:8px;padding:10px 14px;margin-bottom:8px;font-size:13px;line-height:1.6}
+.ins-green{background:#E1F5EE;color:#085041}
+.ins-blue{background:#E6F1FB;color:#0C447C}
+.ins-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;opacity:0.7}
+.empty-state{text-align:center;padding:40px;color:#999}
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;display:none;z-index:100}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L14 5v6L8 14 2 11V5L8 2z" stroke="white" stroke-width="1.5"/><circle cx="8" cy="8" r="2" fill="white"/></svg>
+    </div>
+    <span class="app-title">Energy Tenders Intelligence</span>
+  </div>
+  <div class="topbar-right">
+    <select id="langSel" onchange="changeLang(this.value)">
+      <option value="ca">Català</option>
+      <option value="es" selected>Español</option>
+      <option value="en">English</option>
+    </select>
+    <button class="btn-update" id="btnUpdate" onclick="runPipeline()">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M11 6.5A4.5 4.5 0 112 6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><path d="M9 4.5l2 2 2-2" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="updateLabel">Actualizar datos</span>
+    </button>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-title" id="filterTitle">Filtros</div>
+    <div class="filter-group">
+      <label class="filter-label" id="lCountry">País</label>
+      <select class="filter-select" id="fCountry" onchange="applyFilters()">
+        <option value="all" id="lAllCountry">Todos los países</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" id="lTech">Tecnología</label>
+      <select class="filter-select" id="fTech" onchange="applyFilters()">
+        <option value="all" id="lAllTech">Todas</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" id="lScore">Score mínimo IA</label>
+      <div class="score-pills" id="scorePills">
+        <div class="pill active" onclick="setScore(this,1)">1+</div>
+        <div class="pill" onclick="setScore(this,2)">2+</div>
+        <div class="pill" onclick="setScore(this,3)">3+</div>
+        <div class="pill" onclick="setScore(this,4)">4+</div>
+        <div class="pill" onclick="setScore(this,5)">5</div>
+      </div>
+    </div>
+    <div class="side-note">
+      <span id="lUpdated">Datos actualizados</span><br>
+      <strong id="lastRunDate">—</strong><br><br>
+      <span id="lSource">Fuente: TED Europa</span><br>
+      <span id="lDays">Últimos 90 días</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label" id="lTotal">Licitaciones</div><div class="metric-value" id="mTotal">—</div><div class="metric-sub" id="lDays2">últimos 90 días</div></div>
+      <div class="metric"><div class="metric-label" id="lAnalyzed">Analizadas IA</div><div class="metric-value" id="mAnalyzed">—</div><div class="metric-sub" id="lWithScore">con score estratégico</div></div>
+      <div class="metric"><div class="metric-label" id="lAvg">Score medio</div><div class="metric-value" id="mAvg">—</div><div class="metric-sub">/5</div></div>
+      <div class="metric"><div class="metric-label" id="lTopCountry">País líder</div><div class="metric-value" id="mTopCountry" style="font-size:16px;margin-top:4px;">—</div><div class="metric-sub" id="mTopCount"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title" id="tableTitle">Licitaciones</span>
+        <button class="btn-export" onclick="exportExcel()" id="lExport">Exportar Excel</button>
+      </div>
+      <div id="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th id="lTh1">Título</th>
+              <th id="lTh2">País</th>
+              <th id="lTh3">Tecnología</th>
+              <th id="lTh4">Score IA</th>
+              <th id="lTh5">Fecha</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState" style="display:none">
+          <span id="lEmpty">No hay licitaciones con estos filtros</span>
+        </div>
+      </div>
+
+      <div class="detail-panel" id="detailPanel">
+        <div class="detail-header">
+          <div class="detail-title" id="dTitle"></div>
+          <div><div class="score-big" id="dScore"></div><div class="score-max">/5</div></div>
+          <button class="btn-close" onclick="closeDetail()">×</button>
+        </div>
+        <div class="detail-grid">
+          <div><div class="field-label" id="lDf1">País</div><div class="field-value" id="dCountry"></div></div>
+          <div><div class="field-label" id="lDf2">Tecnología</div><div class="field-value" id="dTech"></div></div>
+          <div><div class="field-label" id="lDf3">Autoridad</div><div class="field-value" id="dAuthority"></div></div>
+          <div><div class="field-label" id="lDf4">Publicada</div><div class="field-value" id="dDate"></div></div>
+          <div>
+            <div class="field-label" id="lDf5">Fecha límite</div>
+            <div class="field-value" id="dDeadline"></div>
+          </div>
+          <div>
+            <div class="field-label" id="lDf6">Presupuesto</div>
+            <div class="field-value" id="dBudget"></div>
+          </div>
+        </div>
+        <div id="dDescBlock" style="margin-bottom:14px;display:none">
+          <div class="field-label" id="lDesc">Descripción</div>
+          <div class="field-value" id="dDesc"
+               style="font-size:13px;line-height:1.6;color:#444;
+                      margin-top:4px;"></div>
+        </div>
+        <div class="insight ins-green">
+          <div class="ins-label" id="lIns1">Análisis estratégico</div>
+          <div id="dStrategic"></div>
+        </div>
+        <div class="insight ins-blue">
+          <div class="ins-label" id="lIns2">Señal de mercado</div>
+          <div id="dMarket"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;">
+          <a id="btnTED" href="#" target="_blank"
+             style="flex:1;text-align:center;padding:9px 0;border-radius:8px;
+                    background:#1D9E75;color:#fff;font-size:13px;font-weight:500;
+                    text-decoration:none;">
+            Ver en TED Europa
+          </a>
+          <a id="btnPortal" href="#" target="_blank"
+             style="flex:1;text-align:center;padding:9px 0;border-radius:8px;
+                    background:#fff;color:#1D9E75;font-size:13px;font-weight:500;
+                    text-decoration:none;border:1px solid #1D9E75;">
+            Portal del país
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const FLAGS = {Germany:"🇩🇪",France:"🇫🇷",Spain:"🇪🇸",Sweden:"🇸🇪","Czech Republic":"🇨🇿",Finland:"🇫🇮",Poland:"🇵🇱",Italy:"🇮🇹",Netherlands:"🇳🇱",Belgium:"🇧🇪",Austria:"🇦🇹",Denmark:"🇩🇰",Portugal:"🇵🇹",Romania:"🇷🇴",Hungary:"🇭🇺",Bulgaria:"🇧🇬",Croatia:"🇭🇷",Slovakia:"🇸🇰",Slovenia:"🇸🇮",Estonia:"🇪🇪",Latvia:"🇱🇻",Lithuania:"🇱🇹",Luxembourg:"🇱🇺",Ireland:"🇮🇪",Greece:"🇬🇷",Cyprus:"🇨🇾",Malta:"🇲🇹"};
+
+const i18n = {
+  es:{filterTitle:"Filtros",lCountry:"País",lTech:"Tecnología",lScore:"Score mínimo IA",lAllCountry:"Todos los países",lAllTech:"Todas",tableTitle:"Licitaciones encontradas",lExport:"Exportar Excel",updateLabel:"Actualizar datos",lUpdated:"Datos actualizados",lSource:"Fuente: TED Europa",lDays:"Últimos 90 días",lDays2:"últimos 90 días",lTotal:"Licitaciones",lAnalyzed:"Analizadas IA",lWithScore:"con score estratégico",lAvg:"Score medio",lTopCountry:"País líder",lTh1:"Título",lTh2:"País",lTh3:"Tecnología",lTh4:"Score IA",lTh5:"Fecha",lDf1:"País",lDf2:"Tecnología",lDf3:"Autoridad",lDf4:"Publicada",lIns1:"Análisis estratégico",lIns2:"Señal de mercado",lEmpty:"No hay licitaciones con estos filtros",updating:"Actualizando datos...",updateOk:"Pipeline iniciado. Los datos se actualizarán en ~30 segundos.",updateErr:"Error al iniciar el pipeline.",updateRunning:"Ya hay una actualización en curso. Espera a que termine.",lBtnTED:"Ver en TED Europa",lBtnPortal:"Portal del país",lDf5:"Fecha límite",lDf6:"Presupuesto",lDesc:"Descripción"},
+  en:{filterTitle:"Filters",lCountry:"Country",lTech:"Technology",lScore:"Min AI score",lAllCountry:"All countries",lAllTech:"All",tableTitle:"Tenders found",lExport:"Export Excel",updateLabel:"Update data",lUpdated:"Data updated",lSource:"Source: TED Europa",lDays:"Last 90 days",lDays2:"last 90 days",lTotal:"Tenders",lAnalyzed:"AI analyzed",lWithScore:"with strategic score",lAvg:"Avg score",lTopCountry:"Top country",lTh1:"Title",lTh2:"Country",lTh3:"Technology",lTh4:"AI Score",lTh5:"Date",lDf1:"Country",lDf2:"Technology",lDf3:"Authority",lDf4:"Published",lIns1:"Strategic analysis",lIns2:"Market signal",lEmpty:"No tenders match these filters",updating:"Updating data...",updateOk:"Pipeline started. Data will refresh in ~30 seconds.",updateErr:"Error starting pipeline.",updateRunning:"An update is already running. Wait for it to finish.",lBtnTED:"View on TED Europa",lBtnPortal:"Country portal",lDf5:"Deadline",lDf6:"Budget",lDesc:"Description"},
+  ca:{filterTitle:"Filtres",lCountry:"País",lTech:"Tecnologia",lScore:"Score mínim IA",lAllCountry:"Tots els països",lAllTech:"Totes",tableTitle:"Licitacions trobades",lExport:"Exportar Excel",updateLabel:"Actualitzar dades",lUpdated:"Dades actualitzades",lSource:"Font: TED Europa",lDays:"Últims 90 dies",lDays2:"últims 90 dies",lTotal:"Licitacions",lAnalyzed:"Analitzades IA",lWithScore:"amb score estratègic",lAvg:"Score mitjà",lTopCountry:"País líder",lTh1:"Títol",lTh2:"País",lTh3:"Tecnologia",lTh4:"Score IA",lTh5:"Data",lDf1:"País",lDf2:"Tecnologia",lDf3:"Autoritat",lDf4:"Publicada",lIns1:"Anàlisi estratègica",lIns2:"Senyal de mercat",lEmpty:"No hi ha licitacions amb aquests filtres",updating:"Actualitzant dades...",updateOk:"Pipeline iniciat. Les dades s'actualitzaran en ~30 segons.",updateErr:"Error en iniciar el pipeline.",updateRunning:"Ja hi ha una actualització en curs. Espera que acabi.",lBtnTED:"Veure a TED Europa",lBtnPortal:"Portal del país",lDf5:"Data límit",lDf6:"Pressupost",lDesc:"Descripció"}
+};
+
+let lang="es", allTenders=[], totalTenders=0, minScore=1;
+let filterOptions={countries:[],technologies:[]};
+
+function t(k){ return i18n[lang][k]||k; }
+
+// Los titulos, paises y textos llegan de TED y de la IA: pueden traer HTML.
+// esc() los convierte en texto literal antes de insertarlos con innerHTML.
+function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+// Solo se aceptan enlaces https: un enlace "javascript:..." ejecutaria codigo al pulsarlo.
+function safeUrl(u){ return /^https:\/\//.test(u || "") ? u : "#"; }
+
+function changeLang(l){
+  lang=l;
+  Object.keys(i18n.es).forEach(k=>{
+    const el=document.getElementById(k);
+    if(el && k!=="lastRunDate") el.textContent=t(k);
+  });
+  document.getElementById("updateLabel").textContent=t("updateLabel");
+  document.getElementById("btnTED").textContent=t("lBtnTED");
+  document.getElementById("btnPortal").textContent=t("lBtnPortal");
+  ["lDf5","lDf6","lDesc"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.textContent=t(id);
+  });
+  populateFilters();
+  renderTable(allTenders);
+}
+
+async function loadStats(){
+  try{
+    const r=await fetch("/api/stats");
+    const s=await r.json();
+    document.getElementById("mTotal").textContent=s.total||0;
+    document.getElementById("mAnalyzed").textContent=s.analyzed||0;
+    document.getElementById("mAvg").textContent=s.avg_score||"—";
+    document.getElementById("mTopCountry").textContent=(FLAGS[s.top_country?.country]||"")+" "+(s.top_country?.country||"—");
+    document.getElementById("mTopCount").textContent=s.top_country?.n ? s.top_country.n+" licitaciones":"";
+    document.getElementById("lastRunDate").textContent=s.last_run||"—";
+  }catch(e){}
+}
+
+async function loadTenders(){
+  const country=document.getElementById("fCountry").value;
+  const tech=document.getElementById("fTech").value;
+  const url=`/api/tenders?min_score=${minScore}&country=${encodeURIComponent(country)}&technology=${encodeURIComponent(tech)}&limit=200`;
+  try{
+    const r=await fetch(url);
+    allTenders=await r.json();
+    totalTenders=Number(r.headers.get("X-Total-Count"))||allTenders.length;
+    renderTable(allTenders);
+  }catch(e){}
+}
+
+// Las opciones salen de toda la tabla: si salieran del resultado filtrado,
+// al elegir un pais desaparecerian los demas del desplegable
+async function loadFilters(){
+  try{
+    const r=await fetch("/api/filters");
+    filterOptions=await r.json();
+    populateFilters();
+  }catch(e){}
+}
+
+function populateFilters(){
+  const countries=filterOptions.countries;
+  const techs=filterOptions.technologies;
+  const fc=document.getElementById("fCountry");
+  const ft=document.getElementById("fTech");
+  const cv=fc.value, tv=ft.value;
+  fc.innerHTML=`<option value="all">${t("lAllCountry")}</option>`+countries.map(c=>`<option value="${esc(c)}" ${c===cv?"selected":""}>${(FLAGS[c]||"")} ${esc(c)}</option>`).join("");
+  ft.innerHTML=`<option value="all">${t("lAllTech")}</option>`+techs.map(c=>`<option value="${esc(c)}" ${c===tv?"selected":""}>${esc(c)}</option>`).join("");
+}
+
+function renderTable(data){
+  const tbody=document.getElementById("tbody");
+  const empty=document.getElementById("emptyState");
+  // Si la API ha cortado en limit, mostrar "200 / 1234"
+  const shown = totalTenders>data.length ? `${data.length} / ${totalTenders}` : data.length;
+  document.getElementById("tableTitle").textContent=`${t("tableTitle")} — ${shown}`;
+  if(!data.length){tbody.innerHTML="";empty.style.display="block";return;}
+  empty.style.display="none";
+  tbody.innerHTML=data.map((d,i)=>`
+    <tr onclick="selectRow(${i})">
+      <td style="max-width:200px;line-height:1.4">${esc(
+        lang==="en" ? (d.ai_title_en||d.title||"—") :
+        lang==="ca" ? (d.ai_title_ca||d.title||"—") :
+        (d.ai_title_es||d.title||"—")
+      )}</td>
+      <td style="white-space:nowrap">${esc(FLAGS[d.country]||"")} ${esc(d.country||"—")}</td>
+      <td><span class="tech-tag">${esc(d.ai_technology||d.category||"—")}</span></td>
+      <td><span class="score-badge s${Number(d.ai_strategic_score)||1}"><span class="score-dot"></span>${esc(d.ai_strategic_score||"—")}/5</span></td>
+      <td style="color:#999;white-space:nowrap">${esc(d.publication_date||"—")}</td>
+    </tr>`).join("");
+}
+
+function selectRow(idx){
+  document.querySelectorAll("tbody tr").forEach((r,i)=>r.classList.toggle("selected",i===idx));
+  const d=allTenders[idx];
+  document.getElementById("detailPanel").style.display="block";
+  document.getElementById("dTitle").textContent=d.title||"—";
+  document.getElementById("dScore").textContent=d.ai_strategic_score||"—";
+  document.getElementById("dCountry").textContent=(FLAGS[d.country]||"")+" "+(d.country||"—");
+  document.getElementById("dTech").textContent=d.ai_technology||d.category||"—";
+  document.getElementById("dAuthority").textContent=d.authority||"—";
+  document.getElementById("dDate").textContent=d.publication_date||"—";
+  document.getElementById("dStrategic").textContent =
+    lang==="en" ? (d.ai_strategic_reason_en||d.ai_strategic_reason||"—") :
+    lang==="ca" ? (d.ai_strategic_reason_ca||d.ai_strategic_reason||"—") :
+    (d.ai_strategic_reason||"—");
+  document.getElementById("dMarket").textContent =
+    lang==="en" ? (d.ai_market_signal_en||d.ai_market_signal||"—") :
+    lang==="ca" ? (d.ai_market_signal_ca||d.ai_market_signal||"—") :
+    (d.ai_market_signal||"—");
+  const tedUrl = safeUrl(d.tender_link ||
+    "https://ted.europa.eu/en/notice/-/detail/" + encodeURIComponent(d.id));
+  document.getElementById("btnTED").href = tedUrl;
+  const portalUrls = {
+    Germany: "https://www.bund.de/DE/Themen/OeffentlicheAuftraege",
+    France: "https://www.marches-publics.gouv.fr",
+    Spain: "https://contrataciondelestado.es",
+    Sweden: "https://www.upphandlingsmyndigheten.se",
+    Italy: "https://www.acquistinretepa.it",
+    Netherlands: "https://www.tenderned.nl",
+    Poland: "https://ezamowienia.gov.pl",
+    Belgium: "https://enot.publicprocurement.be",
+    "Czech Republic": "https://www.vestnikverejnychzakazek.cz",
+    Finland: "https://www.hankintailmoitukset.fi",
+    Portugal: "https://www.base.gov.pt",
+    Austria: "https://www.auftrag.at",
+    Denmark: "https://www.udbud.dk",
+    Romania: "https://www.e-licitatie.ro",
+    Hungary: "https://ekr.gov.hu",
+    Greece: "https://www.promitheus.gov.gr",
+    Ireland: "https://www.etenders.gov.ie",
+    Bulgaria: "https://app.eop.bg",
+    Croatia: "https://eojn.nn.hr",
+    Slovakia: "https://www.uvo.gov.sk",
+    Slovenia: "https://www.enarocanje.si",
+    Estonia: "https://riigihanked.riik.ee",
+    Latvia: "https://www.eis.gov.lv",
+    Lithuania: "https://cvpp.eviesiejipirkimai.lt",
+    Luxembourg: "https://www.marches-publics.lu",
+    Cyprus: "https://www.eprocurement.gov.cy",
+    Malta: "https://www.etenders.gov.mt",
+  };
+  const portalUrl = portalUrls[d.country] || "https://ted.europa.eu";
+  document.getElementById("btnPortal").href = portalUrl;
+  document.getElementById("dDeadline").textContent =
+    d.deadline || "—";
+  // budget es un numero (o null) y la moneda llega aparte en currency
+  document.getElementById("dBudget").textContent =
+    d.budget != null
+      ? (Number(d.budget).toLocaleString() + " " + (d.currency || "")).trim()
+      : "—";
+  const desc = d.description || "";
+  const descBlock = document.getElementById("dDescBlock");
+  document.getElementById("dDesc").textContent =
+    desc || "—";
+  descBlock.style.display = desc ? "block" : "none";
+  document.getElementById("detailPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function closeDetail(){
+  document.getElementById("detailPanel").style.display="none";
+  document.querySelectorAll("tbody tr").forEach(r=>r.classList.remove("selected"));
+}
+
+function setScore(el,s){
+  document.querySelectorAll(".pill").forEach(p=>p.classList.remove("active"));
+  el.classList.add("active");
+  minScore=s;
+  loadTenders();
+}
+
+function applyFilters(){ loadTenders(); }
+
+async function runPipeline(){
+  const btn=document.getElementById("btnUpdate");
+  btn.disabled=true;
+  document.getElementById("updateLabel").textContent=t("updating");
+  showToast(t("updating"));
+  try{
+    const r=await fetch("/api/run-pipeline",{method:"POST"});
+    const data=await r.json();
+    if(data.status==="started"){
+      showToast(t("updateOk"),4000);
+      setTimeout(()=>{ loadStats(); loadFilters(); loadTenders(); },35000);
+    } else if(data.status==="running"){ showToast(t("updateRunning"),4000); }
+    else { showToast(t("updateErr"),3000); }
+  }catch(e){ showToast(t("updateErr"),3000); }
+  setTimeout(()=>{ btn.disabled=false; document.getElementById("updateLabel").textContent=t("updateLabel"); },35000);
+}
+
+function exportExcel(){
+  const headers=["ID","Título","País","Tecnología","Score","Autoridad","Fecha","Análisis estratégico","Señal de mercado"];
+  const rows=allTenders.map(d=>[d.id,d.title,d.country,d.ai_technology||d.category,d.ai_strategic_score,d.authority,d.publication_date,d.ai_strategic_reason,d.ai_market_signal]);
+  const csv=[headers,...rows].map(r=>r.map(c=>`"${(c||"").toString().replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="energy_tenders.csv";
+  a.click();
+}
+
+function showToast(msg,ms=2500){
+  const el=document.getElementById("toast");
+  el.textContent=msg;
+  el.style.display="block";
+  setTimeout(()=>el.style.display="none",ms);
+}
+
+loadStats();
+loadFilters();
+loadTenders();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+venv
+data
+logs
+*.db
+.env
+.git
+tests
+.superpowers
+.claude

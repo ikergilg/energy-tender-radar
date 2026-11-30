@@ -1,0 +1,15 @@
+services:
+  radar:
+    build: .
+    # Solo accesible desde este ordenador
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - radar-data:/data
+    # GROQ_API_KEY y GROQ_MODEL, si existe el archivo .env
+    env_file:
+      - path: .env
+        required: false
+
+volumes:
+  radar-data:
