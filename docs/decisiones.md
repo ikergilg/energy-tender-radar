@@ -153,3 +153,99 @@ actualiza al cerrar cada fase.
 - **Motivo.** TED sigue enviando un token de paginación después de la última página y vuelve a empezar desde el principio. Con el token como única señal, 1.046 licitaciones llegaban como 1.846 avisos. Lo detectó la ejecución real, no los tests.
 - **Alternativa descartada.** Parar solo cuando no hay token.
 - **Cuándo cambiaría.** Si TED corrige ese comportamiento, la regla sigue siendo válida.
+
+## 26. Perfiles de empresa en archivos TOML
+
+- **Motivo.** Un perfil es configuración, no código: se edita sin tocar el programa. TOML se lee con la librería estándar de Python desde la versión 3.11, sin instalar nada.
+- **Alternativa descartada.** YAML, que pide instalar una librería, o perfiles escritos en Python.
+- **Cuándo cambiaría.** Si los perfiles los edita un usuario desde la web: irían a la base de datos.
+
+## 27. Un error en el perfil detiene la carga
+
+- **Motivo.** Una errata como `solar_pb` haría que el perfil no encajara con ninguna licitación, sin avisar. El error nombra el archivo y el valor.
+- **Alternativa descartada.** Ignorar los valores desconocidos.
+- **Cuándo cambiaría.** Nunca.
+
+## 28. El score se calcula al leer
+
+- **Motivo.** Con mil filas tarda milisegundos y nunca queda desfasado. Cambiar de perfil no gasta cuota de IA.
+- **Alternativa descartada.** Guardar el score en la base de datos.
+- **Cuándo cambiaría.** Con cientos de miles de filas.
+
+## 29. Score por suma de puntos con pesos fijos
+
+- **Motivo.** Cada punto tiene un motivo que se puede enseñar y probar con un test. Los pesos (tecnología 35, alcance 25, país 20, importe 15, plazo 5) son una propuesta inicial, no un valor medido: están en un solo sitio para poder cambiarlos.
+- **Alternativa descartada.** Un modelo que aprende los pesos, o un score opinado por la IA.
+- **Cuándo cambiaría.** Cuando haya datos de qué licitaciones se ganaron: se podrían ajustar los pesos con ellos.
+
+## 30. Descartes antes de puntuar
+
+- **Motivo.** País fuera del perfil, plazo vencido o tipo de trabajo excluido hacen inútil la licitación. Un 0 con su motivo es más claro que un 35.
+- **Alternativa descartada.** Puntuar todo.
+- **Cuándo cambiaría.** No previsto.
+
+## 31. Importe desconocido da puntos parciales
+
+- **Motivo.** La mayoría de las licitaciones no informa el importe. Descartarlas escondería oportunidades reales. Reciben 7 puntos de 15.
+- **Alternativa descartada.** 0 puntos, o descarte.
+- **Cuándo cambiaría.** Si el importe se extrae de los pliegos.
+
+## 32. Sin extracción no hay score
+
+- **Motivo.** Un score sin hechos sería un número inventado. La licitación se muestra como pendiente. Sí se descarta si los datos de TED bastan: plazo vencido o país fuera.
+- **Alternativa descartada.** Puntuar solo con el código CPV.
+- **Cuándo cambiaría.** La fase 3 mide cuánto aporta la IA frente al código CPV.
+
+## 33. Los motivos viajan como códigos
+
+- **Motivo.** La API devuelve `technology_match` y sus puntos, no una frase. Así la API no depende del idioma y la página traduce cada código.
+- **Alternativa descartada.** Frases ya traducidas dentro de la API.
+- **Cuándo cambiaría.** No previsto.
+
+## 34. Página sin librerías y sin cargar nada de internet
+
+- **Motivo.** Es una sola página HTML con CSS y JavaScript propios. No hay paso de compilación ni dependencias que mantener, funciona sin conexión y cualquiera puede leer el código entero.
+- **Alternativa descartada.** React u otra librería, con su compilación.
+- **Cuándo cambiaría.** Si la interfaz crece a varias pantallas con estado compartido.
+
+## 35. La página nunca construye HTML con texto
+
+- **Motivo.** Los títulos vienen de TED y los resúmenes de la IA: podrían traer HTML. La página crea cada elemento con `createElement` y escribe el texto con `textContent`. Un test comprueba que la palabra `innerHTML` no aparece.
+- **Alternativa descartada.** Escapar el texto antes de insertarlo con `innerHTML`: funciona, pero basta olvidarlo una vez.
+- **Cuándo cambiaría.** Nunca.
+
+## 36. Los textos de la interfaz están en un bloque JSON
+
+- **Motivo.** Los tests leen ese bloque y comprueban que cada código de motivo, tecnología y etiqueta tiene texto en los tres idiomas. Si se añade un motivo al score y falta su traducción, un test falla.
+- **Alternativa descartada.** Textos repartidos por el código de la página.
+- **Cuándo cambiaría.** No previsto.
+
+## 37. Los filtros se aplican en el navegador
+
+- **Motivo.** El radar tiene unas mil filas. Filtrar en el navegador es instantáneo y la API queda con una sola pregunta: el radar de un perfil.
+- **Alternativa descartada.** Una llamada al servidor por cada cambio de filtro.
+- **Cuándo cambiaría.** Con decenas de miles de filas.
+
+## 38. Las descartadas y las pendientes no salen por defecto
+
+- **Motivo.** De mil licitaciones abiertas, la mayoría se descarta para cada perfil. Enseñarlas primero taparía las que importan. Siguen a un clic, con su motivo.
+- **Alternativa descartada.** Enseñar todo.
+- **Cuándo cambiaría.** No previsto.
+
+## 39. Datos de demostración con fecha fija
+
+- **Motivo.** El paquete lleva licitaciones reales ya extraídas, para arrancar sin clave ni descarga. Sus plazos vencen con el tiempo, así que el radar usa la fecha del archivo como "hoy" mientras los datos sean de demostración, y lo dice en pantalla.
+- **Alternativa descartada.** Una demo que se vacía sola cuando vencen los plazos, o plazos inventados.
+- **Cuándo cambiaría.** La primera ejecución real borra esa fecha.
+
+## 40. Cada extracción se guarda al producirse
+
+- **Motivo.** Un lote de extracciones tarda minutos. Antes se guardaba todo al final: si el proceso se cortaba, se perdía el trabajo y la cuota gastada.
+- **Alternativa descartada.** Guardar al terminar el lote.
+- **Cuándo cambiaría.** No previsto.
+
+## 41. Borrar las columnas del análisis antiguo
+
+- **Motivo.** El score opinado por la IA ya no se usa. Dejar sus 13 columnas vacías en la tabla confunde a quien lea el esquema. La migración las borra y conserva las licitaciones.
+- **Alternativa descartada.** Dejarlas sin usar.
+- **Cuándo cambiaría.** No previsto.

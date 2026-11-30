@@ -1,56 +1,62 @@
 """
-Exporta las licitaciones de SQLite a un CSV listo para cargar en Power BI.
-Ejecutar con: radar export
-Resultado: data/export/licitaciones_powerbi.csv
+Exporta el radar de un perfil a un CSV listo para cargar en Power BI.
+Ejecutar con: radar export [--profile SLUG] [--out RUTA]
+Resultado por defecto: data/export/licitaciones_powerbi.csv
 """
 import csv
 from pathlib import Path
+
 from loguru import logger
 
-from radar.logger import setup_logger
+from radar.processing.database import init_database
+from radar.scoring.profiles import Profile
+from radar.scoring.radar import build_radar
 from radar.settings import DATA_DIR
-from radar.processing.database import get_connection, init_database
 
 EXPORT_PATH = DATA_DIR / "export" / "licitaciones_powerbi.csv"
 
-# Una fila por licitacion, con nombres de columna pensados para quien monta el informe.
-# El presupuesto va redondeado a unidades: sin separador decimal, el CSV se lee igual
+# Nombre de cada columna del CSV y de que campo del radar sale.
+# Nombres pensados para quien monta el informe, en castellano.
+COLUMNS = (
+    ("id", "id"),
+    ("titulo", None),               # titulo en espanol si la IA lo tradujo; si no, el original
+    ("pais", "country"),
+    ("organismo", "authority"),
+    ("tecnologia", "technology"),
+    ("alcance", "scope"),
+    ("potencia_kw", "capacity_kw"),
+    ("fecha_publicacion", "publication_date"),
+    ("fecha_limite", "deadline"),
+    ("presupuesto", "budget"),
+    ("moneda", "currency"),
+    ("presupuesto_eur", "budget_eur"),
+    ("score", "score"),
+    ("etiqueta", "label"),
+    ("enlace", "link"),
+)
+# Importes: se redondean a unidades. Sin separador decimal, el CSV se lee igual
 # con Power BI en espanol (coma decimal) que en ingles (punto decimal).
-EXPORT_QUERY = """
-    SELECT
-        id,
-        COALESCE(NULLIF(ai_title_es, ''), title) AS titulo,
-        title                                    AS titulo_original,
-        country                                  AS pais,
-        country_code                             AS codigo_pais,
-        authority                                AS organismo,
-        category                                 AS categoria_cpv,
-        ai_technology                            AS tecnologia,
-        ai_strategic_score                       AS score_estrategico,
-        ai_target_company                        AS empresa_objetivo,
-        ai_market_signal                         AS senal_mercado,
-        publication_date                         AS fecha_publicacion,
-        NULLIF(deadline, '')                     AS fecha_limite,
-        CAST(ROUND(budget) AS INTEGER)           AS presupuesto,
-        currency                                 AS moneda,
-        ai_analyzed                              AS analizada_ia,
-        tender_link                              AS enlace
-    FROM tenders
-    ORDER BY publication_date DESC, id DESC
-"""
+ROUNDED = ("presupuesto", "presupuesto_eur", "potencia_kw")
 
 
-def export_powerbi(output_path: Path = EXPORT_PATH) -> int:
+def _cell(row: dict, name: str, field: str | None):
+    if name == "titulo":
+        return row.get("title_es") or row.get("title")
+    value = row.get(field)
+    if name in ROUNDED and value is not None:
+        return round(value)
+    if name in ("fecha_publicacion", "fecha_limite"):
+        return (value or "")[:10] or None
+    return value
+
+
+def export_powerbi(output_path: Path, profile: Profile, today: str | None = None) -> int:
     """
-    Ejecuta EXPORT_QUERY y escribe el resultado en output_path.
-    Devuelve el numero de licitaciones exportadas.
+    Escribe una fila por licitacion abierta, con sus hechos y su score para
+    ese perfil. Devuelve el numero de licitaciones exportadas.
     """
     init_database()
-    conn = get_connection()
-    cursor = conn.execute(EXPORT_QUERY)
-    headers = [column[0] for column in cursor.description]
-    rows = cursor.fetchall()
-    conn.close()
+    rows = build_radar(profile, today)
 
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -58,9 +64,9 @@ def export_powerbi(output_path: Path = EXPORT_PATH) -> int:
     # reconocen la codificacion y muestran bien acentos y enes
     with open(output_path, "w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(headers)
-        writer.writerows(rows)
+        writer.writerow([name for name, _ in COLUMNS])
+        for row in rows:
+            writer.writerow([_cell(row, name, field) for name, field in COLUMNS])
 
-    logger.info(f"Exportadas {len(rows)} licitaciones a {output_path}")
+    logger.info(f"Exportadas {len(rows)} licitaciones ({profile.slug}) a {output_path}")
     return len(rows)
-

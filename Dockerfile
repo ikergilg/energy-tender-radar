@@ -16,4 +16,5 @@ WORKDIR /data
 
 EXPOSE 8501
 # 0.0.0.0: dentro del contenedor hay que escuchar en todas las interfaces
-CMD ["radar", "serve", "--host", "0.0.0.0"]
+# demo: si la base esta vacia, carga los datos de demostracion antes de arrancar
+CMD ["radar", "demo", "--host", "0.0.0.0"]

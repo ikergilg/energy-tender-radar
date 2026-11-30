@@ -24,11 +24,12 @@ from radar.ingestion.ted_fetcher import TedFetcher
 from radar.pipeline_lock import PipelineAlreadyRunning, pipeline_lock
 from radar.processing.cleaner import process_raw_file
 from radar.processing.database import (
-    backfill_budget_eur, init_database, insert_tenders, log_pipeline_run,
+    backfill_budget_eur, delete_meta, init_database, insert_tenders, log_pipeline_run,
     save_extractions, tenders_without_extraction,
 )
 from radar.processing.fx import load_rates
-from radar.settings import PRIORITY_COUNTRIES, PROCESSED_DIR, RAW_DIR
+from radar.scoring.profiles import load_profiles, priority_countries
+from radar.settings import PROCESSED_DIR, RAW_DIR
 
 
 def run_pipeline(max_pages: int = 20, max_ai_items: int = 100) -> dict:
@@ -108,6 +109,8 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
     logger.info("[FASE 3/4] Guardando licitaciones en SQLite...")
     try:
         new, updated = insert_tenders(clean_data)
+        # Con datos reales en la base, el radar deja de usar la fecha de la demostracion
+        delete_meta("demo_date")
         backfilled = backfill_budget_eur(rates)
         logger.info(
             f"[FASE 3/4] Completada — {new} nuevas, {updated} actualizadas, "
@@ -121,17 +124,24 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
     logger.info(f"[FASE 4/4] Extraccion con IA (maximo {max_ai_items})...")
     try:
         today = datetime.now(timezone.utc).date().isoformat()
+        # Primero los paises que interesan a algun perfil de empresa
         pending = prioritize(
-            tenders_without_extraction(PROMPT_VERSION), today, PRIORITY_COUNTRIES
+            tenders_without_extraction(PROMPT_VERSION), today,
+            priority_countries(load_profiles().values()),
         )
-        rows, extraction_errors = extract_batch(pending, max_items=max_ai_items)
-        save_extractions(rows)
+        # Cada extraccion se guarda en cuanto llega, no al final del lote:
+        # si el proceso se corta a mitad, lo ya extraido esta en la base
+        def save_one(row: dict) -> None:
+            save_extractions([row])
+            stats["ai_analyzed_count"] += 1
 
-        stats["ai_analyzed_count"] = len(rows)
+        _, extraction_errors = extract_batch(
+            pending, max_items=max_ai_items, on_extraction=save_one
+        )
         stats["errors"].extend(extraction_errors)
         logger.info(
-            f"[FASE 4/4] Completada — {len(rows)} extraidas, "
-            f"{len(pending) - len(rows)} siguen pendientes"
+            f"[FASE 4/4] Completada — {stats['ai_analyzed_count']} extraidas, "
+            f"{len(pending) - stats['ai_analyzed_count']} siguen pendientes"
         )
     except Exception as e:
         # Las licitaciones ya estan guardadas: la extraccion se reintenta en la proxima ejecucion

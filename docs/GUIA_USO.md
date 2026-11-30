@@ -14,6 +14,20 @@ Necesitas Python 3.11 o posterior. En la carpeta del proyecto:
 
 La instalación crea la orden `radar`.
 
+## Probarlo sin clave ni descarga
+
+    radar demo
+
+Arranca el dashboard con licitaciones reales ya extraídas. La pantalla avisa de
+que son datos de demostración y de su fecha.
+
+## El dashboard
+
+1. Elige un perfil de empresa arriba. La lista cambia: cada licitación tiene un
+   score distinto para cada perfil.
+2. Pulsa una fila. A la derecha ves por qué tiene ese score, punto por punto.
+3. "Mostrar" permite ver también las descartadas y las pendientes de análisis.
+
 ## Uso diario
 
 1. Ejecuta `radar serve` y abre http://localhost:8501.
@@ -33,7 +47,9 @@ Si ya hay una ejecución en marcha, no se lanza otra.
 | `radar run` | Ejecuta el pipeline completo. |
 | `radar run --pages 2 --max-ai 20` | Menos páginas de TED (100 licitaciones cada una; por defecto 20) y menos extracciones. |
 | `radar serve` | Arranca el dashboard. `--port` cambia el puerto. |
-| `radar export` | Escribe `data/export/licitaciones_powerbi.csv`. `--out` cambia la ruta. |
+| `radar demo` | Arranca el dashboard. Si la base está vacía, carga los datos de demostración. |
+| `radar export` | Escribe `data/export/licitaciones_powerbi.csv` con el score de un perfil. `--profile` elige el perfil y `--out` la ruta. |
+| `radar snapshot` | Guarda la base actual como datos de demostración. |
 
 `radar run` termina con código 1 si la ejecución falla. Sirve para que una
 tarea programada sepa que algo fue mal.
@@ -42,7 +58,8 @@ tarea programada sepa que algo fue mal.
 
     docker compose up
 
-Arranca el dashboard en http://localhost:8501. Los datos se guardan en un
+Arranca el dashboard en http://localhost:8501, con los datos de demostración
+si la base está vacía. Los datos se guardan en un
 volumen de Docker y no se pierden al parar el contenedor. Para ejecutar el
 pipeline dentro del contenedor:
 

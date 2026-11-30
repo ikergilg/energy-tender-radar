@@ -42,10 +42,6 @@ PIPELINE_NAME = "AI Energy Tenders Pipeline"
 PIPELINE_VERSION = "0.2.0"
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 
-# Paises cuyas licitaciones se envian primero a la IA (la cuota diaria es limitada).
-# En la fase 2 esta lista saldra de los perfiles de empresa.
-PRIORITY_COUNTRIES = ("Spain", "Portugal", "France", "Italy")
-
 # --- LOGGING ---
 LOG_LEVEL = "DEBUG"
 LOG_FILE = LOGS_DIR / "pipeline.log"
