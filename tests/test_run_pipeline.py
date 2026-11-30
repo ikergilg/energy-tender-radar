@@ -15,6 +15,8 @@ RAW_TENDERS = [
 
 
 class FakeFetcher:
+    errors = []
+
     def __init__(self, **kwargs):
         pass
 
@@ -114,3 +116,13 @@ def test_run_is_skipped_while_another_run_holds_the_lock(monkeypatch):
 
     assert stats["status"] == "skipped"
     assert fetch_calls == []
+
+
+def test_status_partial_when_a_ted_page_fails(monkeypatch):
+    class FlakyFetcher(FakeFetcher):
+        errors = ["Pagina 2: sin respuesta de TED"]
+    monkeypatch.setattr(rp, "TedFetcher", FlakyFetcher)
+    monkeypatch.setattr(rp, "analyze_batch", fake_analysis())
+    stats = rp.run_pipeline()
+    assert stats["status"] == "partial"
+    assert "Pagina 2: sin respuesta de TED" in stats["errors"]

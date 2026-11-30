@@ -2,6 +2,7 @@
 Tests para el conector TED API.
 """
 import pytest
+import requests
 from radar.ingestion.ted_fetcher import TedFetcher
 
 
@@ -152,3 +153,75 @@ def test_extract_notice_without_new_fields_leaves_them_empty():
     assert result["budget"] is None
     assert result["currency"] == ""
     assert result["description"] == ""
+
+
+# --- Reintentos de la peticion a TED ---
+
+class FakeResponse:
+    def __init__(self, status=200, payload=None, bad_json=False):
+        self.status_code, self._payload, self._bad_json = status, payload, bad_json
+        self.text = "<html>mantenimiento</html>" if bad_json else ""
+
+    def json(self):
+        if self._bad_json:
+            raise ValueError("no es JSON")
+        return self._payload
+
+
+class FakeSession:
+    """Devuelve o lanza, en orden, cada elemento de outcomes."""
+    def __init__(self, outcomes):
+        self.outcomes, self.calls, self.headers = list(outcomes), 0, {}
+
+    def post(self, url, **kwargs):
+        self.calls += 1
+        outcome = self.outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+
+def fetcher_with(outcomes):
+    sleeps = []
+    fetcher = TedFetcher(max_pages=1, sleep=sleeps.append)
+    fetcher.session = FakeSession(outcomes)
+    return fetcher, sleeps
+
+
+def test_post_retries_then_succeeds():
+    fetcher, sleeps = fetcher_with(
+        [requests.Timeout(), FakeResponse(503), FakeResponse(200, {"notices": []})])
+    assert fetcher.post_json(fetcher.API_URL, {}) == {"notices": []}
+    assert sleeps == [1, 2]
+
+
+def test_post_retries_rate_limit():
+    fetcher, sleeps = fetcher_with([FakeResponse(429), FakeResponse(200, {"notices": []})])
+    assert fetcher.post_json(fetcher.API_URL, {}) == {"notices": []}
+    assert sleeps == [1]
+
+
+def test_post_does_not_retry_a_client_error():
+    fetcher, sleeps = fetcher_with([FakeResponse(400)])
+    assert fetcher.post_json(fetcher.API_URL, {}) is None
+    assert fetcher.session.calls == 1 and sleeps == []
+
+
+def test_post_gives_up_after_max_retries():
+    fetcher, sleeps = fetcher_with([requests.ConnectionError()] * 3)
+    assert fetcher.post_json(fetcher.API_URL, {}) is None
+    assert fetcher.session.calls == 3 and sleeps == [1, 2]
+
+
+def test_post_html_body_is_a_controlled_failure():
+    fetcher, _ = fetcher_with([FakeResponse(200, bad_json=True)] * 3)
+    assert fetcher.post_json(fetcher.API_URL, {}) is None
+
+
+def test_failed_page_is_reported_and_earlier_pages_are_kept(monkeypatch):
+    fetcher = TedFetcher(max_pages=3)
+    pages = [{"notices": [{"ND": "1-2026", "TI": {"eng": "A"}}], "iterationNextToken": "t"}, None]
+    monkeypatch.setattr(fetcher, "_post_request", lambda body: pages.pop(0))
+    tenders = fetcher.fetch()
+    assert [t["id"] for t in tenders] == ["1-2026"]
+    assert len(fetcher.errors) == 1 and "2" in fetcher.errors[0]

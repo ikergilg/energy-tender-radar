@@ -4,8 +4,8 @@ TED es el diario oficial de licitaciones de la Union Europea.
 Documentacion: https://api.ted.europa.eu/swagger-ui/index.html
 Migracion: TED abandono RSS/ATOM en 2024 y usa ahora API REST JSON via POST.
 """
-import json
-import requests
+import time
+from collections.abc import Callable
 from datetime import datetime, timezone, timedelta
 from loguru import logger
 from radar.ingestion.base_fetcher import BaseFetcher
@@ -47,8 +47,9 @@ class TedFetcher(BaseFetcher):
             "onlyLatestVersions": True
         }
 
-    def __init__(self, max_pages: int = 3, days_back: int = 90, page_size: int = 100):
-        super().__init__(source_name="TED-Europa-API")
+    def __init__(self, max_pages: int = 3, days_back: int = 90, page_size: int = 100,
+                 sleep: Callable[[float], None] = time.sleep):
+        super().__init__(source_name="TED-Europa-API", sleep=sleep)
         self.max_pages = max_pages
         self.days_back = days_back
         self.page_size = page_size
@@ -73,6 +74,8 @@ class TedFetcher(BaseFetcher):
             result = self._post_request(body)
 
             if result is None:
+                # Se conserva lo ya descargado, pero la ejecucion debe saber que falta algo
+                self.errors.append(f"Pagina {page}: sin respuesta de TED")
                 logger.error(f"Error en pagina {page}. Deteniendo paginacion.")
                 break
 
@@ -98,31 +101,9 @@ class TedFetcher(BaseFetcher):
 
     def _post_request(self, body: dict) -> dict | None:
         """
-        Realiza una peticion POST a la API de TED y devuelve el JSON.
+        Realiza la peticion a la API de TED, con reintentos, y devuelve el JSON.
         """
-        try:
-            logger.debug(f"POST {self.API_URL}")
-            response = self.session.post(
-                self.API_URL,
-                json=body,
-                timeout=self.timeout,
-                headers={"Content-Type": "application/json"}
-            )
-            response.raise_for_status()
-            return response.json()
-
-        except requests.exceptions.Timeout:
-            logger.error("Timeout en la peticion a TED API")
-        except requests.exceptions.HTTPError as e:
-            logger.error(f"Error HTTP en TED API: {e}")
-            try:
-                logger.debug(f"Respuesta del servidor: {response.text[:300]}")
-            except Exception:
-                pass
-        except Exception as e:
-            logger.error(f"Error inesperado: {e}")
-
-        return None
+        return self.post_json(self.API_URL, body)
 
     def _extract_notice(self, notice: dict) -> dict | None:
         """

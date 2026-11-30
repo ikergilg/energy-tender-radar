@@ -1,62 +1,98 @@
 """
 Clase base para todos los conectores de datos del pipeline.
-Define el comportamiento común: reintentos, timeouts y logging.
+Define el comportamiento comun: sesion HTTP, reintentos y registro de errores.
 """
 import time
-import requests
 from abc import ABC, abstractmethod
+from collections.abc import Callable
+
+import requests
 from loguru import logger
 
 
 class BaseFetcher(ABC):
     """
-    Clase base abstracta para todos los conectores.
-    ABC = Abstract Base Class: una plantilla que no se usa directamente,
-    sino que otros conectores la heredan y completan.
+    Plantilla de un conector. No se usa directamente: cada fuente
+    (TED hoy, otras despues) la hereda e implementa fetch().
     """
 
-    def __init__(self, source_name: str, timeout: int = 30, max_retries: int = 3):
+    def __init__(
+        self,
+        source_name: str,
+        timeout: int = 30,
+        max_retries: int = 3,
+        sleep: Callable[[float], None] = time.sleep,
+    ):
         self.source_name = source_name
         self.timeout = timeout
         self.max_retries = max_retries
+        # sleep se recibe como parametro para que los tests no esperen de verdad
+        self._sleep = sleep
+        # Fallos que no impiden terminar pero dejan la descarga incompleta
+        self.errors: list[str] = []
         self.session = requests.Session()
-        self.session.headers.update({
-            "User-Agent": "AIEnergyPipeline/0.1 (educational project)"
-        })
+        self.session.headers.update({"User-Agent": "energy-tender-radar/0.2"})
         logger.debug(f"Fetcher iniciado para fuente: {self.source_name}")
 
-    def fetch_with_retry(self, url: str) -> requests.Response | None:
+    def post_json(self, url: str, body: dict) -> dict | None:
         """
-        Descarga una URL con reintentos automáticos si falla.
-        Espera 2 segundos entre cada intento para no saturar el servidor.
+        Envia body como JSON y devuelve la respuesta ya convertida.
+        Devuelve None si no hay respuesta util. Nunca lanza excepcion.
+
+        Reintenta lo que puede arreglarse solo: timeout, corte de red, 429,
+        errores 5xx y un cuerpo que no es JSON (pagina de mantenimiento).
+        No reintenta el resto de errores 4xx: la peticion esta mal y
+        repetirla daria el mismo error.
+        Espera 1, 2, 4... segundos entre intentos para no insistir sobre
+        un servidor que ya esta saturado.
         """
         for attempt in range(1, self.max_retries + 1):
-            try:
-                logger.info(f"[{self.source_name}] Intento {attempt}/{self.max_retries} -> {url}")
-                response = self.session.get(url, timeout=self.timeout)
-                response.raise_for_status()
-                logger.info(f"[{self.source_name}] Descarga exitosa — {len(response.content)} bytes")
-                return response
+            reason = self._try_post(url, body)
+            if isinstance(reason, dict):
+                return reason
+            if reason is None:
+                return None
 
-            except requests.exceptions.Timeout:
-                logger.warning(f"[{self.source_name}] Timeout en intento {attempt}")
-            except requests.exceptions.HTTPError as e:
-                logger.error(f"[{self.source_name}] Error HTTP: {e}")
-                break
-            except requests.exceptions.ConnectionError:
-                logger.warning(f"[{self.source_name}] Sin conexión en intento {attempt}")
-
+            logger.warning(
+                f"[{self.source_name}] Intento {attempt}/{self.max_retries} fallido: {reason}"
+            )
             if attempt < self.max_retries:
-                logger.debug(f"Esperando 2 segundos antes del siguiente intento...")
-                time.sleep(2)
+                self._sleep(2 ** (attempt - 1))
 
-        logger.error(f"[{self.source_name}] Fallaron todos los intentos para: {url}")
+        logger.error(f"[{self.source_name}] Sin respuesta tras {self.max_retries} intentos: {url}")
         return None
+
+    def _try_post(self, url: str, body: dict) -> dict | str | None:
+        """
+        Un intento. Devuelve el JSON si va bien, un texto con el motivo si
+        merece reintento, o None si el error es definitivo.
+        """
+        try:
+            response = self.session.post(
+                url, json=body, timeout=self.timeout,
+                headers={"Content-Type": "application/json"},
+            )
+        except requests.exceptions.Timeout:
+            return "timeout"
+        except requests.exceptions.ConnectionError:
+            return "sin conexion"
+
+        status = response.status_code
+        if status == 429 or status >= 500:
+            return f"HTTP {status}"
+        if status >= 400:
+            logger.error(f"[{self.source_name}] HTTP {status}, no se reintenta: {response.text[:300]}")
+            return None
+
+        try:
+            data = response.json()
+        except ValueError:
+            return "la respuesta no es JSON"
+        return data if isinstance(data, dict) else "la respuesta no es un objeto JSON"
 
     @abstractmethod
     def fetch(self) -> list[dict]:
         """
-        Método que cada conector específico DEBE implementar.
-        Debe devolver una lista de licitaciones en formato diccionario.
+        Metodo que cada conector DEBE implementar.
+        Devuelve una lista de licitaciones en formato diccionario.
         """
-        pass

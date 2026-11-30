@@ -56,6 +56,9 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
         if not tenders_raw:
             raise ValueError("El fetcher no devolvio licitaciones")
 
+        # Paginas que fallaron: la ejecucion sigue, pero terminara como partial
+        stats["errors"].extend(fetcher.errors)
+
         stats["raw_count"] = len(tenders_raw)
         RAW_DIR.mkdir(parents=True, exist_ok=True)
         timestamp = start_time.strftime("%Y%m%d_%H%M%S")
