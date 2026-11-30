@@ -23,7 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     run = commands.add_parser("run", help="descarga, limpia, analiza y guarda")
-    run.add_argument("--pages", type=int, default=4,
+    run.add_argument("--pages", type=int, default=20,
                      help="paginas de TED a descargar, 100 licitaciones cada una")
     run.add_argument("--max-ai", type=int, default=100,
                      help="maximo de licitaciones a analizar con IA")

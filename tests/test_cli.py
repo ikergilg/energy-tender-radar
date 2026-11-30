@@ -25,7 +25,7 @@ def test_run_defaults(monkeypatch):
     calls = {}
     monkeypatch.setattr(cli, "run_pipeline", fake_run(calls, "partial"))
     assert cli.main(["run"]) == 0
-    assert calls == {"pages": 4, "ai": 100}
+    assert calls == {"pages": 20, "ai": 100}
 
 
 def test_failed_run_returns_1(monkeypatch):

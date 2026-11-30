@@ -50,7 +50,7 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
     # --- FASE 1: INGESTA ---
     logger.info("[FASE 1/4] Iniciando ingesta de datos TED...")
     try:
-        fetcher = TedFetcher(max_pages=max_pages, days_back=90)
+        fetcher = TedFetcher(max_pages=max_pages)
         tenders_raw = fetcher.fetch()
 
         if not tenders_raw:

@@ -146,3 +146,10 @@ def test_quality_accepts_exactly_half_missing():
 
 def test_quality_accepts_an_empty_list():
     check_quality([])
+
+
+def test_clean_tender_keeps_notice_type():
+    clean = clean_tender({"id": "T1", "title": "x", "form_type": "competition",
+                          "notice_type": "cn-standard", "contract_nature": "works"})
+    assert (clean["form_type"], clean["notice_type"], clean["contract_nature"]) == \
+        ("competition", "cn-standard", "works")

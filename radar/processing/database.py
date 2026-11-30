@@ -12,6 +12,15 @@ from radar.settings import DB_PATH
 from radar.processing.cleaner import normalize_budget
 
 
+# Columnas que no estaban en la primera version de la tabla tenders.
+# CREATE TABLE IF NOT EXISTS no las anade a una base que ya existe: lo hace _migrate_tenders.
+NEW_COLUMNS = {
+    "form_type": "TEXT",
+    "notice_type": "TEXT",
+    "contract_nature": "TEXT",
+}
+
+
 def get_connection() -> sqlite3.Connection:
     """
     Abre y devuelve una conexion a la base de datos.
@@ -63,7 +72,10 @@ def init_database() -> None:
             deadline               TEXT,
             budget                 REAL,
             description            TEXT,
-            currency               TEXT
+            currency               TEXT,
+            form_type              TEXT,
+            notice_type            TEXT,
+            contract_nature        TEXT
         )
     """)
     _migrate_tenders(conn)
@@ -97,6 +109,12 @@ def _migrate_tenders(conn: sqlite3.Connection) -> None:
     if "currency" not in columns:
         conn.execute("ALTER TABLE tenders ADD COLUMN currency TEXT")
         logger.info("Migracion: columna currency anadida")
+
+    # Columnas anadidas en la fase 1: tipo de aviso de TED
+    for name, sql_type in NEW_COLUMNS.items():
+        if name not in columns:
+            conn.execute(f"ALTER TABLE tenders ADD COLUMN {name} {sql_type}")
+            logger.info(f"Migracion: columna {name} anadida")
 
     if "budget" not in columns:
         conn.execute("ALTER TABLE tenders ADD COLUMN budget REAL")
@@ -167,7 +185,10 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                     deadline    = COALESCE(NULLIF(?, ''), deadline),
                     budget      = COALESCE(?, budget),
                     currency    = CASE WHEN ? IS NULL THEN currency ELSE ? END,
-                    description = COALESCE(NULLIF(?, ''), description)
+                    description = COALESCE(NULLIF(?, ''), description),
+                    form_type       = COALESCE(NULLIF(?, ''), form_type),
+                    notice_type     = COALESCE(NULLIF(?, ''), notice_type),
+                    contract_nature = COALESCE(NULLIF(?, ''), contract_nature)
                 WHERE id = ?
             """, (
                 t.get("link", ""),
@@ -175,6 +196,9 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 budget,
                 budget, currency,
                 t.get("description", ""),
+                t.get("form_type"),
+                t.get("notice_type"),
+                t.get("contract_nature"),
                 t.get("id"),
             ))
             updated_count += 1
@@ -250,6 +274,9 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 "budget": budget,
                 "currency": currency,
                 "description": t.get("description", ""),
+                "form_type": t.get("form_type") or None,
+                "notice_type": t.get("notice_type") or None,
+                "contract_nature": t.get("contract_nature") or None,
             }
             conn.execute(
                 f"INSERT INTO tenders ({', '.join(row)}) "

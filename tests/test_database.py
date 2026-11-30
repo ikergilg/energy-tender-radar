@@ -370,3 +370,27 @@ def test_api_filters_ignores_current_selection():
     insert_tenders([_tender("G1", country="Spain"), _tender("G2", country="Germany")])
     response = TestClient(app).get("/api/filters", params={"country": "Spain"})
     assert response.json()["countries"] == ["Germany", "Spain"]
+
+
+# --- Tipo de aviso ---
+
+def test_notice_type_is_stored():
+    import radar.processing.database as db
+    db.insert_tenders([{"id": "T1", "title": "x", "form_type": "competition",
+                        "notice_type": "cn-standard", "contract_nature": "works"}])
+    row = db.query_tenders()[0]
+    assert (row["form_type"], row["notice_type"], row["contract_nature"]) == \
+        ("competition", "cn-standard", "works")
+
+
+def test_reinsert_backfills_notice_type():
+    import radar.processing.database as db
+    db.insert_tenders([{"id": "T1", "title": "x"}])
+    db.insert_tenders([{"id": "T1", "title": "x", "form_type": "competition"}])
+    assert db.query_tenders()[0]["form_type"] == "competition"
+
+
+def test_old_database_gets_notice_type_columns(old_database):
+    import radar.processing.database as db
+    db.init_database()
+    assert db.query_tenders()[0]["form_type"] is None
