@@ -13,7 +13,7 @@ un perfil de empresa, con un motivo por cada punto.
 **Demo en línea:** https://ikergilg.github.io/energy-tender-radar/ (se actualiza cada día)
 · [English version](README.md)
 
-![El radar para el perfil de una ingeniería](docs/img/dashboard.jpg)
+![El radar para un EPC fotovoltaico: cada punto es una licitación, y cuanto más cerca del centro, mejor encaja](docs/img/dashboard.jpg)
 
 ## La idea: la IA extrae, el código decide
 
@@ -177,7 +177,7 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 | `radar/processing/` | Limpieza, control de calidad, euros y base de datos SQLite |
 | `radar/ai_layer/` | Orden de prioridad, extracción con IA y validación |
 | `radar/scoring/` | Perfiles de empresa, score y lectura del radar |
-| `radar/dashboard/` | API con FastAPI y una página web sin librerías |
+| `radar/dashboard/` | API con FastAPI y una página web sin librerías: radar, lista, ficha, mercado y método |
 | `radar/evaluation/` | Muestra, regla CPV de referencia y métricas |
 | `radar/site.py` | Exportación a web estática |
 | `radar/cli.py` | La orden `radar` |

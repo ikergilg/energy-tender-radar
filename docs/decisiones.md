@@ -321,3 +321,33 @@ actualiza al cerrar cada fase.
 - **Motivo.** El inglés es lo que espera quien llega a un repositorio público. La versión en español sirve al público del sector en España. Un test comprueba que los dos llevan los números de la evaluación que salen de los archivos.
 - **Alternativa descartada.** Un solo README en español.
 - **Cuándo cambiaría.** No previsto.
+
+## 54. La portada es un radar de verdad
+
+- **Motivo.** El proyecto se llama radar y la portada lo dibuja: cada licitación con score es un punto. La distancia al centro es el score, el sector es la tecnología y el tamaño es el importe. Las descartadas son el polvo de fuera. De un vistazo se ve cuántas encajan y en qué. Cada punto es un enlace, así que también se abre con el teclado.
+- **Alternativa descartada.** Solo una tabla. Es correcta, pero no enseña nada de un vistazo ni deja huella en quien la abre.
+- **Cuándo cambiaría.** Si un perfil tuviera cientos de licitaciones con score, los puntos se taparían: habría que agrupar.
+
+## 55. Varias páginas dentro de un solo archivo
+
+- **Motivo.** Radar, Licitaciones, la ficha de cada licitación, Mercado y Método. La dirección después de `#` decide qué se pinta (`#/licitaciones`, `#/licitacion/ID`). Sigue siendo un archivo sin librerías: funciona igual en local y en la web estática, y cada licitación tiene un enlace que se puede compartir.
+- **Alternativa descartada.** Un archivo HTML por página, o una librería de rutas.
+- **Cuándo cambiaría.** Si la página crece tanto que un solo archivo deja de leerse bien.
+
+## 56. La página Método explica el proyecto y enseña sus límites
+
+- **Motivo.** Quien abre la demo no lee el README. La página cuenta la idea (la IA extrae, el código decide), los pesos del score, cuánto acierta la IA frente a la regla sin IA, y los fallos conocidos. Esos números viven en un bloque JSON de la página, y los tests comprueban que coinciden con el código del score y con los archivos de la evaluación.
+- **Alternativa descartada.** Dejar la explicación solo en el README.
+- **Cuándo cambiaría.** No previsto.
+
+## 57. Un solo botón para el tema, y otro para el idioma
+
+- **Motivo.** Petición de Iker: un botón por ajuste ocupa menos que una fila de opciones. El del tema cambia el sol por la luna; el del idioma pasa al siguiente. El primer tema sale del sistema de quien visita, y la elección se recuerda.
+- **Alternativa descartada.** Un botón por cada opción.
+- **Cuándo cambiaría.** Con más de tres idiomas, el del idioma pasaría a ser un menú.
+
+## 58. El movimiento tiene un motivo y se puede apagar
+
+- **Motivo.** Los números cuentan, las barras crecen y los puntos del radar aparecen por orden de score: el movimiento dirige la mirada a lo que importa. Todas las animaciones están dentro de `prefers-reduced-motion: no-preference`, y un test lo comprueba: quien pide menos movimiento en su sistema no ve ninguna.
+- **Alternativa descartada.** Animaciones siempre activas.
+- **Cuándo cambiaría.** Nunca.

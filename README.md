@@ -13,7 +13,7 @@ per point.
 **Live demo:** https://ikergilg.github.io/energy-tender-radar/ (updated daily)
 · [Versión en español](README.es.md)
 
-![The radar for an engineering consultancy profile](docs/img/dashboard.jpg)
+![The radar for a solar EPC profile: each dot is a tender, and the closer to the centre, the better the fit](docs/img/dashboard.jpg)
 
 ## The idea: the LLM extracts, the code decides
 
@@ -175,7 +175,7 @@ change. Some of them:
 | `radar/processing/` | Cleaning, quality check, EUR conversion, SQLite |
 | `radar/ai_layer/` | Priority order, LLM extraction and validation |
 | `radar/scoring/` | Company profiles, score, radar |
-| `radar/dashboard/` | FastAPI API and a single web page with no libraries |
+| `radar/dashboard/` | FastAPI API and a single web page with no libraries: radar, tender list, tender sheet, market and method views |
 | `radar/evaluation/` | Sample, CPV baseline rule and metrics |
 | `radar/site.py` | Static site export |
 | `radar/cli.py` | The `radar` command |
