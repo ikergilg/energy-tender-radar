@@ -9,7 +9,7 @@ from importlib import resources
 from pathlib import Path
 
 from radar.ai_layer.extractor import SCOPES, TECHNOLOGIES
-from radar.dashboard.app import LABELS
+from radar.dashboard.payloads import LABELS
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = (ROOT / "radar" / "dashboard" / "index.html").read_text(encoding="utf-8")
@@ -79,11 +79,20 @@ def test_page_loads_nothing_from_the_internet():
 
 # --- Datos ---
 
-def test_page_uses_the_radar_endpoints():
-    for path in ("/api/radar", "/api/profiles", "/api/status", "/api/run-pipeline"):
-        assert path in HTML
-    for old in ("/api/tenders", "/api/filters", "/api/stats"):
+def test_page_uses_relative_json_paths():
+    # La demo vive en una subruta (usuario.github.io/repo/): una ruta que empiece por "/" fallaria alli
+    for path in ('"api/profiles.json"', '"api/status.json"', '"api/radar/"', '"api/run-pipeline"'):
+        assert path in HTML, path
+    assert '"/api/' not in HTML
+    for old in ("api/tenders", "api/filters", "api/stats"):
         assert old not in HTML
+
+
+def test_static_site_has_no_update_button():
+    # En la web estatica no hay servidor que pueda lanzar el pipeline ni estado que sondear
+    assert "status.static" in HTML
+    assert re.search(r"button\.hidden\s*=\s*Boolean\(demo \|\| isStatic\)", HTML)
+    assert re.search(r"if \(running && !isStatic\) watchRun\(\)", HTML)
 
 
 # --- Empaquetado: la pagina viaja dentro del paquete instalado ---

@@ -542,8 +542,8 @@ const state = {
   lang: pickLanguage(),
   profiles: [],
   profile: null,          // slug del perfil elegido
-  radar: null,            // respuesta de /api/radar
-  status: null,           // respuesta de /api/status
+  radar: null,            // respuesta de api/radar/<perfil>.json
+  status: null,           // respuesta de api/status.json
   filters: { label: "relevant", country: "", technology: "", q: "" },
   selected: null,         // id de la licitacion abierta en el detalle
   loading: true,
@@ -622,7 +622,7 @@ async function getJson(path) {
 async function loadEverything() {
   state.loading = true; state.error = false; render();
   try {
-    const [profiles, status] = await Promise.all([getJson("/api/profiles"), getJson("/api/status")]);
+    const [profiles, status] = await Promise.all([getJson("api/profiles.json"), getJson("api/status.json")]);
     state.profiles = profiles;
     state.status = status;
     if (!profiles.some((p) => p.slug === state.profile)) {
@@ -639,7 +639,7 @@ async function loadEverything() {
 async function loadRadar() {
   state.loading = true; render();
   try {
-    state.radar = await getJson("/api/radar?profile=" + encodeURIComponent(state.profile));
+    state.radar = await getJson("api/radar/" + encodeURIComponent(state.profile) + ".json");
     state.loading = false; state.error = false;
     if (!state.radar.tenders.some((x) => x.id === state.selected)) state.selected = null;
   } catch (e) {
@@ -652,7 +652,7 @@ async function runUpdate() {
   const button = $("update");
   button.disabled = true;
   try {
-    const response = await fetch("/api/run-pipeline", { method: "POST" });
+    const response = await fetch("api/run-pipeline", { method: "POST" });
     if (response.status === 409) { alert(t("alreadyRunning")); }
     else if (!response.ok) { alert(t("runFailed")); }
     state.status = Object.assign({}, state.status, { running: true });
@@ -670,7 +670,7 @@ function watchRun() {
   if (watcher) return;
   watcher = setInterval(async () => {
     try {
-      const status = await getJson("/api/status");
+      const status = await getJson("api/status.json");
       if (!status.running) {
         clearInterval(watcher); watcher = null;
         await loadEverything();
@@ -723,13 +723,15 @@ function renderHeader() {
 
   const demo = state.status && state.status.demo_date;
   const running = state.status && state.status.running;
+  // Web estatica (la demo en linea): no hay servidor que lance el pipeline
+  const isStatic = Boolean(state.status && state.status.static);
   $("dataDate").textContent = state.radar ? t("dataDate", { date: state.radar.today }) : "";
 
   const button = $("update");
-  button.hidden = Boolean(demo);
+  button.hidden = Boolean(demo || isStatic);
   button.disabled = Boolean(running);
   button.textContent = running ? t("updating") : t("update");
-  if (running) watchRun();
+  if (running && !isStatic) watchRun();
 
   const banner = $("banner");
   banner.hidden = !demo;
