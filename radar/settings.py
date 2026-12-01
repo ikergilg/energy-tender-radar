@@ -38,7 +38,7 @@ GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "2000"))
 GROQ_MAX_RETRIES = int(os.getenv("GROQ_MAX_RETRIES", "6"))
 
 # --- CONFIGURACION DEL PIPELINE ---
-PIPELINE_NAME = "AI Energy Tenders Pipeline"
+PIPELINE_NAME = "Energy Tender Radar"
 PIPELINE_VERSION = "0.2.0"
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 
