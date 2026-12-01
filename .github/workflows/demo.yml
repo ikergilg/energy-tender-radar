@@ -1,0 +1,73 @@
+name: demo
+
+# Cada dia: ejecuta el pipeline y publica el radar como web estatica en la
+# rama gh-pages, que sirve GitHub Pages.
+#
+# El estado entre ejecuciones (las extracciones de la IA, que son lo caro)
+# viaja en esa misma rama, en state/snapshot.json. La rama se sustituye entera
+# en cada publicacion, con un solo commit: no acumula historial ni toca main.
+#
+# No se dispara con pull requests ni con push: asi nadie de fuera puede
+# ejecutar codigo que vea la clave de Groq.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # todos los dias a las 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # GitHub Pages gratuito exige repositorio publico: en privado no hay nada que publicar
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -e .
+
+      - name: Recuperar el estado de la ultima publicacion
+        run: |
+          if git fetch --depth=1 origin gh-pages && git show FETCH_HEAD:state/snapshot.json > estado.json; then
+            echo "Estado recuperado de la rama gh-pages"
+          else
+            cp radar/demo_data.json estado.json
+            echo "Primera publicacion: se parte de los datos de demostracion del paquete"
+          fi
+          radar restore --from estado.json
+
+      # Sin clave o con la cuota agotada, la ejecucion acaba como "partial" y
+      # la web se publica con lo que hay. Si la descarga falla, el paso falla
+      # y no se publica nada: la web anterior sigue en pie.
+      - name: Ejecutar el pipeline
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: radar run
+
+      - name: Exportar la web y guardar el estado
+        run: |
+          radar site --out site
+          radar snapshot --out site/state/snapshot.json
+
+      - name: Publicar en la rama gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Demo del $(date -u +%F)"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
