@@ -7,7 +7,12 @@ Punto de entrada unico del proyecto.
     radar export     escribe el CSV para Power BI
     radar snapshot   guarda la base actual como datos de demostracion
 
-Evaluacion del sistema contra etiquetas puestas a mano:
+Demo en linea, sin servidor:
+
+    radar site       exporta el dashboard a una web estatica
+    radar restore    carga un archivo de `radar snapshot` en una base vacia
+
+Evaluacion del sistema contra unas etiquetas de referencia:
 
     radar label-sheet   elige la muestra y escribe la hoja para etiquetar
     radar evaluate      compara la hoja rellenada con el sistema
@@ -30,6 +35,7 @@ from radar.processing.database import init_database, open_tenders_with_extractio
 from radar.scoring.profiles import load_profiles, priority_countries
 from radar.scoring.radar import current_day
 from radar.settings import BASE_DIR
+from radar.site import export_site
 
 EVALUATION_DIR = BASE_DIR / "evaluation"
 REPORT_FILE = "resultados.md"
@@ -69,6 +75,14 @@ def build_parser() -> argparse.ArgumentParser:
         "snapshot", help="guarda la base actual como datos de demostracion"
     )
     snapshot.add_argument("--out", type=Path, default=DEMO_PATH)
+
+    site = commands.add_parser("site", help="exporta el dashboard a una web estatica")
+    site.add_argument("--out", type=Path, default=BASE_DIR / "site")
+
+    restore = commands.add_parser(
+        "restore", help="carga un archivo de radar snapshot si la base esta vacia"
+    )
+    restore.add_argument("--from", dest="source", type=Path, required=True)
 
     sheet = commands.add_parser(
         "label-sheet", help="elige la muestra de evaluacion y escribe la hoja para etiquetar a mano"
@@ -166,6 +180,19 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
         )
         print(f"{len(data['tenders'])} licitaciones guardadas en {args.out}")
+        return 0
+
+    if args.command == "site":
+        init_database()
+        count = export_site(args.out)
+        print(f"Web estatica de {count} perfiles escrita en {args.out}")
+        return 0
+
+    if args.command == "restore":
+        if load_demo(args.source):
+            print(f"Estado cargado desde {args.source}")
+        else:
+            print("La base ya tiene datos: no se ha cargado nada")
         return 0
 
     if args.command == "label-sheet":

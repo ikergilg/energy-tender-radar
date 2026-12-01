@@ -198,3 +198,27 @@ def test_evaluate_without_a_sample(tmp_path, capsys):
         cli.main(["evaluate", "--dir", str(tmp_path / "nada")])
     assert error.value.code == 2
     assert "label-sheet" in capsys.readouterr().err
+
+
+# --- Web estatica: site y restore ---
+
+def test_site_command(monkeypatch, tmp_path, capsys):
+    seen = []
+    monkeypatch.setattr(cli, "export_site", lambda out: seen.append(out) or 3)
+    assert cli.main(["site", "--out", str(tmp_path / "web")]) == 0
+    assert seen == [tmp_path / "web"]
+    assert "3 perfiles" in capsys.readouterr().out
+
+
+def test_restore_loads_a_snapshot(monkeypatch, tmp_path, capsys):
+    seen = []
+    monkeypatch.setattr(cli, "load_demo", lambda path: seen.append(path) or True)
+    assert cli.main(["restore", "--from", str(tmp_path / "estado.json")]) == 0
+    assert seen == [tmp_path / "estado.json"]
+    assert "cargado" in capsys.readouterr().out
+
+
+def test_restore_does_not_touch_a_database_with_data(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(cli, "load_demo", lambda path: False)
+    assert cli.main(["restore", "--from", str(tmp_path / "estado.json")]) == 0
+    assert "no se ha cargado" in capsys.readouterr().out
