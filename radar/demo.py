@@ -14,7 +14,7 @@ from pathlib import Path
 
 from radar.ai_layer.extractor import PROMPT_VERSION
 from radar.processing.database import (
-    count_tenders, extractions_for, init_database, insert_tenders,
+    best_extractions, count_tenders, init_database, insert_tenders,
     open_tenders_with_extraction, save_extractions, set_meta,
 )
 
@@ -32,7 +32,8 @@ TENDER_FIELDS = (
 def build_snapshot(today: str) -> dict:
     """
     Foto de la base actual: licitaciones abiertas que ya tienen extraccion,
-    con sus extracciones. today (AAAA-MM-DD) queda guardado como demo_date.
+    con una extraccion cada una (la del prompt actual o, si falta, la mas
+    reciente de otro). today (AAAA-MM-DD) queda guardado como demo_date.
     """
     rows = [
         row for row in open_tenders_with_extraction(PROMPT_VERSION, today)
@@ -49,7 +50,7 @@ def build_snapshot(today: str) -> dict:
         tender["link"] = row.get("tender_link")
         tenders.append(tender)
 
-    extractions = [e for e in extractions_for(PROMPT_VERSION) if e["tender_id"] in ids]
+    extractions = [e for e in best_extractions(PROMPT_VERSION) if e["tender_id"] in ids]
     extractions.sort(key=lambda e: e["tender_id"])
     return {"demo_date": today, "tenders": tenders, "extractions": extractions}
 

@@ -147,6 +147,11 @@ def evaluate(sample: dict, labels: dict[str, dict], profiles: dict[str, Profile]
     if unknown:
         raise LabelError(f"La hoja tiene licitaciones que no estan en la muestra: {', '.join(unknown)}")
 
+    unanswered = sum(1 for tender in sample["tenders"] if not tender["ai"])
+    if unanswered:
+        raise LabelError(f"El examen tiene {unanswered} licitaciones sin respuesta de la IA. "
+                         "Termina antes con: radar retake")
+
     today = sample["sample_date"]
     judged_profile = profiles[sample["profile"]]
 

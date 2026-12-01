@@ -104,7 +104,7 @@ def two_tenders(tmp_path, monkeypatch):
         {**base, "id": "D", "title": "gasoleo", "contract_nature": "supplies", "cpv_codes": ["09134200"]},
         {**base, "id": "P", "title": "pendiente", "contract_nature": "supplies", "cpv_codes": ["09134200"]},
     ])
-    extraction = {"prompt_version": "v1", "model": "m", "capacity_kw": None, "title_es": "t",
+    extraction = {"prompt_version": cli.PROMPT_VERSION, "model": "m", "capacity_kw": None, "title_es": "t",
                   "title_en": "", "title_ca": "", "summary_es": "s", "summary_en": "", "summary_ca": "",
                   "extracted_at": "x"}
     db.save_extractions([

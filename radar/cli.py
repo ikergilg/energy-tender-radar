@@ -16,25 +16,29 @@ Evaluacion del sistema contra unas etiquetas de referencia:
 
     radar label-sheet   elige la muestra y escribe la hoja para etiquetar
     radar evaluate      compara la hoja rellenada con el sistema
+    radar retake        repite un examen con el prompt actual
 """
 import argparse
 import json
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
 import uvicorn
 
 from radar.dashboard.app import app
-from radar.ai_layer.extractor import PROMPT_VERSION
+from radar.ai_layer.extractor import PROMPT_VERSION, DailyQuotaExceeded, make_extractor
 from radar.demo import DEMO_PATH, build_snapshot, load_demo
 from radar.evaluation.evaluate import LabelError, evaluate, read_labels, render_markdown
-from radar.evaluation.sample import SAMPLE_FILE, SHEET_FILE, build_sample, write_sample
+from radar.evaluation.sample import (
+    SAMPLE_FILE, SHEET_FILE, build_sample, new_exam, retake, write_sample,
+)
 from radar.export_powerbi import EXPORT_PATH, export_powerbi
 from radar.pipeline import run_pipeline
 from radar.processing.database import init_database, open_tenders_with_extraction
 from radar.scoring.profiles import load_profiles, priority_countries
 from radar.scoring.radar import current_day
-from radar.settings import BASE_DIR
+from radar.settings import BASE_DIR, GROQ_MODEL
 from radar.site import export_site
 
 EVALUATION_DIR = BASE_DIR / "evaluation"
@@ -101,6 +105,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     evaluation.add_argument("--dir", type=Path, default=EVALUATION_DIR)
 
+    again = commands.add_parser(
+        "retake", help="repite un examen con el prompt actual: mismas licitaciones, respuestas nuevas"
+    )
+    again.add_argument("--from", dest="source", type=Path, required=True,
+                       help="carpeta del examen anterior")
+    again.add_argument("--dir", type=Path, default=EVALUATION_DIR, help="carpeta del examen nuevo")
+
     return parser
 
 
@@ -120,7 +131,7 @@ def _label_sheet(args: argparse.Namespace, parser: argparse.ArgumentParser) -> i
                      "Para sobrescribirla, anade --force")
 
     candidates = sum(1 for tender in sample["tenders"] if tender["stratum"] == "candidate")
-    pending = sum(1 for row in open_tenders_with_extraction(PROMPT_VERSION, today)
+    pending = sum(1 for row in open_tenders_with_extraction(PROMPT_VERSION, today, fallback=False)
                   if not row.get("technology") and row.get("country") in countries)
     print(f"Muestra de {len(sample['tenders'])} licitaciones: {candidates} candidatas y "
           f"{len(sample['tenders']) - candidates} al azar, de una poblacion de {sample['population']}")
@@ -146,6 +157,55 @@ def _evaluate(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     (args.dir / REPORT_FILE).write_text(report, encoding="utf-8", newline="\n")
     print(report)
     return 0
+
+
+def _retake(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    source_path, target_path = args.source / SAMPLE_FILE, args.dir / SAMPLE_FILE
+    if not source_path.exists():
+        parser.error(f"no hay examen en {args.source}")
+    if args.source.resolve() == args.dir.resolve():
+        parser.error("el examen nuevo va en otra carpeta: el anterior no se sobrescribe")
+
+    # Si ya hay un examen a medias de este prompt y este modelo, se sigue donde quedo
+    exam = None
+    if target_path.exists():
+        saved = json.loads(target_path.read_text(encoding="utf-8"))
+        if (saved.get("prompt_version"), saved.get("model")) == (PROMPT_VERSION, GROQ_MODEL):
+            exam = saved
+    if exam is None:
+        exam = new_exam(json.loads(source_path.read_text(encoding="utf-8")), PROMPT_VERSION, GROQ_MODEL)
+
+    args.dir.mkdir(parents=True, exist_ok=True)
+    source_sheet, sheet = args.source / SHEET_FILE, args.dir / SHEET_FILE
+    if source_sheet.exists() and not sheet.exists():
+        shutil.copyfile(source_sheet, sheet)
+
+    def save() -> None:
+        target_path.write_text(
+            json.dumps(exam, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
+        )
+
+    try:
+        extract = make_extractor()
+    except RuntimeError as error:
+        parser.error(str(error))
+
+    out_of_quota = False
+    try:
+        retake(exam, extract, on_answer=save)
+    except DailyQuotaExceeded:
+        out_of_quota = True
+    save()
+
+    total = len(exam["tenders"])
+    missing = sum(1 for tender in exam["tenders"] if not tender["ai"])
+    print(f"Examen con el prompt {PROMPT_VERSION}: {total - missing} de {total} licitaciones "
+          f"con respuesta, en {target_path}")
+    if out_of_quota:
+        print("La cuota diaria de la IA se ha agotado. Repite la orden manana: sigue donde quedo.")
+    elif missing:
+        print(f"{missing} extracciones han fallado. Repite la orden para pedirlas otra vez.")
+    return 1 if missing else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -200,6 +260,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "evaluate":
         return _evaluate(args, parser)
+
+    if args.command == "retake":
+        return _retake(args, parser)
 
     profiles = load_profiles()
     slug = args.profile or next(iter(profiles))

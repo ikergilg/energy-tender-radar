@@ -21,7 +21,7 @@ Preguntar a un modelo de lenguaje "¿es buena esta licitación, del 1 al 5?" da
 un número que nadie puede comprobar. Este proyecto parte el trabajo en dos:
 
 1. **La IA extrae hechos de listas cerradas.** Qué tecnología es (11 valores)
-   y qué se compra (5 valores). Un hecho es correcto o no lo es, así que se
+   y qué se compra (6 valores). Un hecho es correcto o no lo es, así que se
    puede medir.
 2. **El código calcula el score.** Una función pura suma puntos fijos por
    criterio. Cada punto tiene un motivo visible y un test.
@@ -96,15 +96,25 @@ sitio (`radar/scoring/score.py`) para poder cambiarlos y probarlos.
 referencia. Al lado va una regla sin IA, que solo mira el código CPV: si
 acertara lo mismo, la IA sobraría.
 
-| Medida | IA | Regla CPV |
-| --- | --- | --- |
-| Tecnología correcta | 92 % (55 de 60) | 74 % (42 de 60) |
-| Alcance correcto | 93 % (54 de 60) | 82 % (46 de 60) |
-| "Encaja" con el EPC: precisión | 60 % (3 de 5) | 25 % (1 de 4) |
-| "Encaja" con el EPC: cobertura | 75 % (3 de 4) | 25 % (1 de 4) |
+El examen se hizo dos veces con las mismas 60 licitaciones: primero con el
+prompt v1 y después con el prompt v2, que se escribió para corregir los fallos
+de v1.
+
+| Medida | IA, prompt v2 | IA, prompt v1 | Regla CPV |
+| --- | --- | --- | --- |
+| Tecnología correcta | 96 % (58 de 60) | 92 % (55 de 60) | 74 % (42 de 60) |
+| Alcance correcto | 96 % (58 de 60) | 93 % (54 de 60) | 82 % (46 de 60) |
+| "Encaja" con el EPC: precisión | 100 % (4 de 4) | 60 % (3 de 5) | 25 % (1 de 4) |
+| "Encaja" con el EPC: cobertura | 100 % (4 de 4) | 75 % (3 de 4) | 25 % (1 de 4) |
 
 Precisión: de lo que el radar marca, cuánto es bueno. Cobertura: de lo bueno,
 cuánto marca el radar.
+
+**La columna de v2 es optimista.** El prompt v2 se escribió después de ver los
+fallos de v1 en esta misma muestra, y se ajustó tres veces contra ella. La
+columna dice que los fallos conocidos están corregidos. No dice cuánto acierta
+v2 con licitaciones nuevas. Para eso hace falta una muestra nueva con su
+propia referencia: es el siguiente paso.
 
 Lo que dice la tabla:
 
@@ -113,25 +123,43 @@ Lo que dice la tabla:
   marca casi lo mismo que la IA: comprar electricidad o gas tiene un código
   CPV claro. Para el EPC y la ingeniería no: de lo que marca la regla CPV,
   3 de cada 4 o más son falsas alarmas.
-- El radar todavía da falsas alarmas: 2 de las 5 licitaciones que marca como
-  "encaja" para el EPC no lo son.
+- Medir encontró problemas reales. Con el prompt v1, 2 de las 5 licitaciones
+  marcadas como "encaja" para el EPC eran falsas alarmas.
 
-Fallos encontrados, pendientes para la siguiente versión del prompt:
+Lo que cambió el prompt v2, después del examen de v1:
 
-1. "Suministro e instalación" sale como suministro de equipos. Es una obra.
-2. Aceites y lubricantes salen como combustible.
-3. Las subastas de ayudas a productores solares salen como obra fotovoltaica.
-   Los hechos son correctos, pero un EPC no puede ofertar ahí. El score no
-   distingue quién es el cliente.
+1. "Suministro e instalación" salía como suministro de equipos. La definición
+   de `build` dice ahora que un suministro con instalación es una obra.
+2. Aceites y lubricantes salían como combustible. Ahora van a `other`.
+3. Las subastas de ayudas a productores solares salían como obra fotovoltaica.
+   Un EPC no puede ofertar ahí. Hay un valor nuevo de alcance, `support`, y
+   los tres perfiles de ejemplo lo descartan.
+
+Fallos que v2 todavía comete (3 de 60 licitaciones). Los dos últimos son
+nuevos: v1 los acertaba.
+
+1. Un lote que mezcla neumáticos, mangueras, aceites y productos petrolíferos
+   sale como combustible.
+2. Las tarjetas de combustible salen como suministro de equipos. Son una
+   compra de combustible.
+3. Un contrato de alumbrado público que mezcla suministro eléctrico, obra y
+   mantenimiento sale como compra de electricidad y obra. La referencia dice
+   mantenimiento de red.
+
+Ninguno de los tres cambia una etiqueta "encaja" en ninguno de los tres
+perfiles.
 
 **Límites.** La referencia la puso un segundo modelo, más capaz, que no veía
 las respuestas del radar. No la puso una persona, y nadie con experiencia en
 licitaciones la ha revisado. La tabla mide el acuerdo con ese modelo, no la
 verdad. Son 60 casos, y solo 4 encajan con el EPC: un caso cambia mucho esos
-porcentajes.
+porcentajes. El valor `support` se mide con 2 casos, los dos del mismo
+organismo. Además, v2 pide las respuestas con temperatura 0 y v1 no: parte de
+la diferencia entre los dos puede venir de ahí.
 
 El método completo, la muestra y cada etiqueta: [evaluation/LEEME.md](evaluation/LEEME.md).
-La tabla completa: [evaluation/resultados.md](evaluation/resultados.md).
+La tabla completa: [evaluation/resultados.md](evaluation/resultados.md). El examen
+de v1, tal como se publicó: [evaluation/v1/](evaluation/v1/).
 Un test falla si estos números dejan de salir de los archivos.
 
 ## Demo en línea
@@ -148,7 +176,7 @@ rutas relativas `.json` en los dos sitios.
 
 ## Decisiones de diseño
 
-[docs/decisiones.md](docs/decisiones.md) recoge más de 50 decisiones. Cada una tiene
+[docs/decisiones.md](docs/decisiones.md) recoge más de 60 decisiones. Cada una tiene
 su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 
 - Hechos de listas cerradas en vez de un score opinado por la IA.
@@ -182,7 +210,7 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 | `radar/site.py` | Exportación a web estática |
 | `radar/cli.py` | La orden `radar` |
 | `sql/consultas.sql` | Consultas de análisis sobre la base de datos |
-| `tests/` | Más de 360 tests automáticos. No llaman a TED ni a la IA |
+| `tests/` | Unos 400 tests automáticos. No llaman a TED ni a la IA |
 
 ## Tests
 

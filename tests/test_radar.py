@@ -52,10 +52,18 @@ def test_tender_without_extraction_is_pending():
     row = build_radar(EPC, TODAY)[0]
     assert (row["score"], row["label"], row["technology"], row["title_es"]) == (None, "pending", None, None)
 
-def test_extraction_of_another_prompt_version_does_not_count():
+def test_an_older_extraction_counts_while_the_current_one_is_missing():
+    # Cambiar el prompt no vacia el radar: la extraccion antigua vale hasta que llega la nueva
     db.insert_tenders([tender("A")])
     db.save_extractions([extraction("A", version="v0")])
-    assert build_radar(EPC, TODAY)[0]["label"] == "pending"
+    assert build_radar(EPC, TODAY)[0]["label"] == "fit"
+
+def test_the_current_extraction_replaces_the_older_one():
+    from radar.ai_layer.extractor import PROMPT_VERSION
+    db.insert_tenders([tender("A")])
+    db.save_extractions([extraction("A", version="v0"),
+                         extraction("A", technology="wind", version=PROMPT_VERSION)])
+    assert build_radar(EPC, TODAY)[0]["technology"] == "wind"
 
 def test_order_is_score_then_deadline_then_pending_last():
     db.insert_tenders([tender("PENDING"), tender("LOW"), tender("HIGH-LATE", deadline="2027-01-31"),

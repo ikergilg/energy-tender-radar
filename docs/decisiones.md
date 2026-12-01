@@ -351,3 +351,39 @@ actualiza al cerrar cada fase.
 - **Motivo.** Los números cuentan, las barras crecen y los puntos del radar aparecen por orden de score: el movimiento dirige la mirada a lo que importa. Todas las animaciones están dentro de `prefers-reduced-motion: no-preference`, y un test lo comprueba: quien pide menos movimiento en su sistema no ve ninguna.
 - **Alternativa descartada.** Animaciones siempre activas.
 - **Cuándo cambiaría.** Nunca.
+
+## 59. Un valor nuevo de alcance, `support`, para las subastas de ayudas
+
+- **Motivo.** En una subasta de ayudas a productores, el organismo no compra nada: concede una prima o un contrato de remuneración. Con la lista de v1, la IA decía "obra fotovoltaica", y era lo correcto con esas definiciones. El score no podía descartarla. Un valor nuevo mantiene la regla del proyecto: la IA extrae el hecho y el código decide. Los tres perfiles de ejemplo lo excluyen.
+- **Alternativa descartada.** Un tercer hecho ("quién es el cliente"), que pide más esquema e interfaz para el mismo efecto. O dejarlo como límite escrito.
+- **Cuándo cambiaría.** Si aparecen más tipos de aviso que no son una compra.
+
+## 60. Dos prompts se comparan con las mismas licitaciones
+
+- **Motivo.** `radar retake` vuelve a pedir a la IA los hechos de las 60 licitaciones del examen anterior. Así la diferencia entre v1 y v2 viene solo del prompt, no de la muestra. El examen de v1 queda archivado en `evaluation/v1/` tal como se publicó, y un test comprueba que los dos exámenes hacen las mismas preguntas. Cada respuesta se guarda al llegar: si la cuota se acaba, la orden sigue donde quedó.
+- **Alternativa descartada.** Una muestra nueva para v2. No se sabría si la mejora viene del prompt o de que la muestra es más fácil.
+- **Cuándo cambiaría.** No previsto.
+
+## 61. El resultado de v2 se publica como optimista
+
+- **Motivo.** El prompt v2 se escribió viendo los fallos de la muestra, y se ajustó tres veces contra ella. Acertar un examen cuyas respuestas ya se han visto no demuestra nada sobre licitaciones nuevas. La cifra se publica con ese aviso al lado, en el README, en la página y en `evaluation/LEEME.md`.
+- **Alternativa descartada.** Publicar la cifra sin avisar. O no publicar nada hasta tener una muestra nueva.
+- **Cuándo cambiaría.** Cuando haya un examen con licitaciones nuevas y su propia referencia: esa cifra sustituye a esta.
+
+## 62. Temperatura 0 en la extracción
+
+- **Motivo.** Con el valor por defecto, la respuesta tiene azar: dos licitaciones con el mismo texto dieron hechos distintos. Con temperatura 0 el modelo da la respuesta más probable. La misma licitación da la misma respuesta, y un examen se puede repetir.
+- **Alternativa descartada.** Dejar el valor por defecto, o pedir varias respuestas y votar (gasta más cuota).
+- **Cuándo cambiaría.** No previsto.
+
+## 63. Al cambiar el prompt, la extracción antigua vale hasta que llega la nueva
+
+- **Motivo.** El radar solo enseñaba extracciones de la versión actual del prompt. Con unas 100 extracciones al día, cambiar a v2 habría dejado el radar y la demo pública vacíos durante días. Ahora cada licitación usa su extracción de la versión actual y, si aún no existe, la más reciente de otra versión. El pipeline las va sustituyendo, con la prioridad de siempre. La foto del estado de la demo guarda una extracción por licitación. La muestra de un examen no mezcla: usa solo la versión actual.
+- **Alternativa descartada.** Enseñar solo la versión actual, como antes. O rehacer todas las extracciones de golpe, que la cuota gratuita no permite.
+- **Cuándo cambiaría.** Si un prompt nuevo cambia tanto las listas que mezclar versiones confunde: entonces se rehace todo antes de activarlo.
+
+## 64. El prompt v2 se activa, con tres fallos conocidos y sin más ajustes
+
+- **Motivo.** La regla era activar v2 solo si no salía peor que v1. Con las mismas 60 licitaciones, v2 acierta la tecnología en 58 (v1: 55) y el alcance en 58 (v1: 54). Para el EPC marca las 4 licitaciones buenas y ninguna falsa alarma (v1: 3 buenas, 2 falsas alarmas, 1 perdida). v2 comete tres fallos, y dos son nuevos: las tarjetas de combustible salen como suministro de equipos, y un contrato mixto de alumbrado sale como compra de electricidad. Ninguno cambia una etiqueta "encaja". El prompt no se ajusta otra vez para ellos: cada ajuste contra la misma muestra hace la cifra menos creíble (decisión 61).
+- **Alternativa descartada.** Una cuarta ronda de ajustes hasta acertar los 60 casos. Daría un 100 % que no dice nada.
+- **Cuándo cambiaría.** Con un examen nuevo, de licitaciones que el prompt no ha visto. Si v2 sale ahí peor que v1, se vuelve a v1.

@@ -610,10 +610,11 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "limit1": "La referencia la puso un segundo modelo, más capaz, que no veía las respuestas del radar. No la puso una persona.",
    "limit2": "Son {n} casos. Dan una idea, no una garantía.",
    "limit3": "Los pesos del score son una propuesta inicial, no una verdad medida.",
+   "limit4": "Las instrucciones de la IA se corrigieron después de ver sus fallos en estos mismos casos. La cifra es optimista: con licitaciones nuevas puede acertar menos.",
    "flawsTitle": "Fallos conocidos",
-   "flaw1": "Un suministro con instalación sale a veces como suministro de equipos. Es una obra.",
-   "flaw2": "Los aceites y lubricantes salen como combustible.",
-   "flaw3": "Las subastas de ayudas a productores salen como obra. Un constructor no puede ofertar ahí.",
+   "flaw1": "Un lote que mezcla neumáticos, aceites y productos petrolíferos sale como combustible.",
+   "flaw2": "Las tarjetas de combustible salen como suministro de equipos. Son una compra de combustible.",
+   "flaw3": "Un contrato de alumbrado que mezcla electricidad, obra y mantenimiento sale como compra de electricidad. Es mantenimiento de red.",
    "codeCta": "Ver el código y las decisiones en GitHub"
   },
   "labels": {
@@ -658,7 +659,8 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "equipment": "Equipos",
    "commodity": "Compra de energía",
    "maintenance": "Mantenimiento",
-   "consulting": "Consultoría"
+   "consulting": "Consultoría",
+   "support": "Ayudas a productores"
   }
  },
  "en": {
@@ -798,10 +800,11 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "limit1": "The reference came from a second, more capable model that did not see the radar's answers. Not from a person.",
    "limit2": "There are {n} cases. They give an idea, not a guarantee.",
    "limit3": "The score weights are a first proposal, not a measured truth.",
+   "limit4": "The instructions for the AI were corrected after seeing its mistakes on these same cases. The number is optimistic: on new tenders it may be right less often.",
    "flawsTitle": "Known mistakes",
-   "flaw1": "Supply with installation sometimes comes out as equipment supply. It is a build.",
-   "flaw2": "Oils and lubricants come out as fuel.",
-   "flaw3": "Support auctions for producers come out as a build. A contractor cannot bid there.",
+   "flaw1": "A mixed lot of tyres, oils and petroleum products comes out as fuel.",
+   "flaw2": "Fuel cards come out as equipment supply. They are a fuel purchase.",
+   "flaw3": "A street lighting contract that mixes electricity, works and maintenance comes out as an electricity purchase. It is grid maintenance.",
    "codeCta": "See the code and the decisions on GitHub"
   },
   "labels": {
@@ -846,7 +849,8 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "equipment": "Equipment",
    "commodity": "Energy purchase",
    "maintenance": "Maintenance",
-   "consulting": "Consulting"
+   "consulting": "Consulting",
+   "support": "Support for producers"
   }
  },
  "ca": {
@@ -986,10 +990,11 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "limit1": "La referència la va posar un segon model, més capaç, que no veia les respostes del radar. No la va posar una persona.",
    "limit2": "Són {n} casos. Donen una idea, no una garantia.",
    "limit3": "Els pesos del score són una proposta inicial, no una veritat mesurada.",
+   "limit4": "Les instruccions de la IA es van corregir després de veure els seus errors en aquests mateixos casos. La xifra és optimista: amb licitacions noves pot encertar menys.",
    "flawsTitle": "Errors coneguts",
-   "flaw1": "Un subministrament amb instal·lació surt de vegades com a subministrament d'equips. És una obra.",
-   "flaw2": "Els olis i lubricants surten com a combustible.",
-   "flaw3": "Les subhastes d'ajuts a productors surten com a obra. Un constructor no hi pot ofertar.",
+   "flaw1": "Un lot que barreja pneumàtics, olis i productes petrolífers surt com a combustible.",
+   "flaw2": "Les targetes de combustible surten com a subministrament d'equips. Són una compra de combustible.",
+   "flaw3": "Un contracte d'enllumenat que barreja electricitat, obra i manteniment surt com a compra d'electricitat. És manteniment de xarxa.",
    "codeCta": "Veure el codi i les decisions a GitHub"
   },
   "labels": {
@@ -1034,7 +1039,8 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "equipment": "Equips",
    "commodity": "Compra d'energia",
    "maintenance": "Manteniment",
-   "consulting": "Consultoria"
+   "consulting": "Consultoria",
+   "support": "Ajuts a productors"
   }
  }
 }
@@ -1059,11 +1065,11 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
  "evaluation": {
   "sample": 60,
   "technology": {
-   "ai": 92,
+   "ai": 96,
    "cpv": 74
   },
   "scope": {
-   "ai": 93,
+   "ai": 96,
    "cpv": 82
   }
  }
@@ -1778,7 +1784,7 @@ function viewMethod() {
     ]),
 
     el("div", { class: "duo" }, [
-      el("section", { class: "card" }, [el("h2", { text: t("limitsTitle") }), bullets(["limit1", "limit2", "limit3"])]),
+      el("section", { class: "card" }, [el("h2", { text: t("limitsTitle") }), bullets(["limit1", "limit2", "limit3", "limit4"])]),
       el("section", { class: "card" }, [el("h2", { text: t("flawsTitle") }), bullets(["flaw1", "flaw2", "flaw3"])]),
     ]),
 
