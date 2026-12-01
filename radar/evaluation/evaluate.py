@@ -1,15 +1,19 @@
 """
-Evaluacion: compara el sistema con las etiquetas que pone una persona.
+Evaluacion: compara el sistema con unas etiquetas de referencia.
+
+La referencia la pone alguien que no ve las respuestas del sistema: una
+persona o un segundo modelo. Quien la puso en cada caso esta escrito en
+evaluation/LEEME.md.
 
 Mide tres cosas distintas:
 
 1. Hechos. Cuantas veces la IA acierta la tecnologia y el alcance. Al lado,
    lo mismo para la regla que solo mira el CPV: asi se ve cuanto aporta la IA.
-2. Decision, juicio directo. La persona dice si la licitacion encaja con un
+2. Decision, juicio directo. La referencia dice si la licitacion encaja con un
    perfil. Se compara con la etiqueta del sistema. Esto pone a prueba tambien
    los pesos del score, no solo los hechos.
 3. Decision, efecto de los hechos. Para cada perfil se calcula la etiqueta con
-   los hechos de la persona y con los del sistema, con el mismo score. Dice si
+   los hechos de la referencia y con los del sistema, con el mismo score. Dice si
    un fallo en los hechos cambia la decision.
 
 El score es siempre la misma funcion. Solo cambia de donde vienen los hechos.
@@ -165,7 +169,7 @@ def evaluate(sample: dict, labels: dict[str, dict], profiles: dict[str, Profile]
                 mistakes.append({"id": tender_id, "field": field,
                                  "human": human[field], "ai": facts["ai"][field]})
 
-        # 2. Decision: juicio directo de la persona para el perfil de la muestra
+        # 2. Decision: juicio directo de la referencia para el perfil de la muestra
         if human["fit"] is not None:
             for source in SOURCES:
                 label = _label(tender, facts[source], judged_profile, today)
@@ -173,7 +177,7 @@ def evaluate(sample: dict, labels: dict[str, dict], profiles: dict[str, Profile]
                 human_rows[source]["fit_or_review"].append(
                     (label in ("fit", "review"), human["fit"], weight))
 
-        # 3. Decision: misma funcion de score, hechos de la persona como referencia
+        # 3. Decision: misma funcion de score, con los hechos de la referencia
         if human["technology"] and human["scope"]:
             human_facts = {"technology": human["technology"], "scope": human["scope"]}
             for slug, profile in profiles.items():
@@ -221,7 +225,7 @@ def render_markdown(results: dict) -> str:
     lines = [
         "# Evaluación del radar",
         "",
-        f"Muestra del {info['date']}: {info['size']} licitaciones, {info['labelled']} etiquetadas a mano, "
+        f"Muestra del {info['date']}: {info['size']} licitaciones, {info['labelled']} con etiqueta de referencia, "
         f"de una población de {info['population']}. Perfil juzgado: `{info['profile']}`.",
         "",
         "## Acierto por campo",
@@ -235,7 +239,7 @@ def render_markdown(results: dict) -> str:
 
     lines += [
         "",
-        f"## ¿Encaja con el perfil `{info['profile']}`? Juicio directo de la persona",
+        f"## ¿Encaja con el perfil `{info['profile']}`? Juicio directo de la referencia",
         "",
         "| Hechos | El sistema dice sí con | Precisión | Cobertura | Aciertos | Falsas alarmas | Perdidas |",
         "| --- | --- | --- | --- | --- | --- | --- |",
@@ -249,7 +253,7 @@ def render_markdown(results: dict) -> str:
         "",
         "## Efecto de los fallos de hechos en la etiqueta \"encaja\", por perfil",
         "",
-        "Referencia: la etiqueta que da el mismo score con los hechos de la persona.",
+        "Se compara con la etiqueta que da el mismo score con los hechos de la referencia.",
         "",
         "| Perfil | Hechos | Precisión | Cobertura | Aciertos | Falsas alarmas | Perdidas |",
         "| --- | --- | --- | --- | --- | --- | --- |",
@@ -260,7 +264,7 @@ def render_markdown(results: dict) -> str:
 
     lines += ["", "## Fallos de la IA", ""]
     if results["mistakes"]:
-        lines += ["| Licitación | Campo | Persona | IA |", "| --- | --- | --- | --- |"]
+        lines += ["| Licitación | Campo | Referencia | IA |", "| --- | --- | --- | --- |"]
         lines += [
             f"| {m['id']} | {FIELD_NAMES[m['field']].lower()} | {m['human']} | {m['ai']} |"
             for m in results["mistakes"]
@@ -275,7 +279,8 @@ def render_markdown(results: dict) -> str:
         "- Los porcentajes usan pesos: la muestra tiene todas las candidatas y solo una parte del resto.",
         "  Los recuentos son de la muestra, sin peso.",
         "- Precisión: de lo que el sistema marca, cuánto es bueno. Cobertura: de lo bueno, cuánto marca.",
-        "- Es una muestra pequeña, etiquetada por una sola persona. Da una idea, no una garantía.",
+        "- Es una muestra pequeña. Da una idea, no una garantía.",
+        "- Quién puso las etiquetas de referencia y cómo: `evaluation/LEEME.md`.",
         "",
     ]
     return "\n".join(lines)

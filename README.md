@@ -82,13 +82,49 @@ reordena sin volver a llamar a la IA.
 
 ## Evaluación
 
-El sistema se mide contra etiquetas puestas a mano, y contra una regla sin IA
-que solo mira el código CPV:
+¿Cuántas veces acierta la IA? Se mide con 60 licitaciones y unas respuestas de
+referencia. Al lado va una regla sin IA, que solo mira el código CPV: si
+acertara lo mismo, la IA sobraría.
+
+| Medida | IA | Regla CPV |
+| --- | --- | --- |
+| Tecnología correcta | 92 % (55 de 60) | 74 % (42 de 60) |
+| Alcance correcto | 93 % (54 de 60) | 82 % (46 de 60) |
+| "Encaja" con el EPC: precisión | 60 % (3 de 5) | 25 % (1 de 4) |
+| "Encaja" con el EPC: cobertura | 75 % (3 de 4) | 25 % (1 de 4) |
+
+Precisión: de lo que el radar marca, cuánto es bueno. Cobertura: de lo bueno,
+cuánto marca el radar.
+
+Lo que dice la tabla:
+
+- La IA lee mejor que el código CPV. La diferencia es grande en tecnología.
+- **Donde la IA no aporta, se dice.** Para la comercializadora, la regla CPV
+  marca casi lo mismo que la IA: comprar electricidad o gas tiene un código
+  CPV claro. Para el EPC y la ingeniería no: de lo que marca la regla CPV,
+  3 de cada 4 o más son falsas alarmas.
+- El radar todavía da falsas alarmas: 2 de las 5 licitaciones que marca como
+  "encaja" para el EPC no lo son.
+
+Fallos encontrados, pendientes para la siguiente versión del prompt:
+
+1. "Suministro e instalación" sale como suministro de equipos. Es una obra.
+2. Aceites y lubricantes salen como combustible.
+3. Las subastas de ayudas a productores solares salen como obra fotovoltaica.
+   Los hechos son correctos, pero un EPC no puede ofertar ahí. El score no
+   distingue quién es el cliente.
+
+**Límites.** La referencia la puso un segundo modelo, más capaz, que no veía
+las respuestas del radar. No la puso una persona, y nadie con experiencia en
+licitaciones la ha revisado. La tabla mide el acuerdo con ese modelo, no la
+verdad. Son 60 casos, y solo 4 encajan con el EPC: un caso cambia mucho esos
+porcentajes.
+
+El método completo, la muestra y cada etiqueta: [evaluation/LEEME.md](evaluation/LEEME.md).
+La tabla completa: [evaluation/resultados.md](evaluation/resultados.md).
 
     radar label-sheet   # elige la muestra y escribe evaluation/etiquetas.csv
-    radar evaluate      # compara la hoja rellenada y escribe evaluation/resultados.md
-
-Cómo se etiqueta y cómo se eligió la muestra: [evaluation/LEEME.md](evaluation/LEEME.md).
+    radar evaluate      # compara la hoja con el radar y escribe evaluation/resultados.md
 
 ## Tests
 

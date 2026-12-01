@@ -235,3 +235,12 @@ def test_empty_sheet_is_reported(tmp_path):
     path.write_bytes(b"")
     with pytest.raises(LabelError, match="vac"):
         read_labels(path)
+
+
+def test_report_does_not_claim_a_human_labelled():
+    # Quien pone la referencia depende de cada evaluacion: lo explica evaluation/LEEME.md
+    report = render_markdown(evaluate(SAMPLE, LABELS, PROFILES))
+    assert "4 con etiqueta de referencia" in report
+    assert "| Licitación | Campo | Referencia | IA |" in report
+    assert "evaluation/LEEME.md" in report
+    assert "a mano" not in report and "persona" not in report.lower()

@@ -1,32 +1,56 @@
-# Evaluación: cómo etiquetar
+# Evaluación del radar
 
-Esta carpeta guarda la prueba del sistema contra el juicio de una persona.
+Esta carpeta guarda el examen del radar: cuántas veces acierta la IA.
 
 | Archivo | Qué es |
 | --- | --- |
-| `etiquetas.csv` | La hoja que rellena una persona. |
-| `muestra.json` | La muestra congelada, con lo que dijo la IA. No se abre mientras se etiqueta. |
+| `muestra.json` | Las 60 licitaciones del examen, con lo que dijo la IA del radar. |
+| `etiquetas.csv` | Las respuestas de referencia: tecnología, alcance y si encaja. |
 | `resultados.md` | La tabla de resultados. La escribe `radar evaluate`. |
 
-## Cómo rellenar la hoja
+## Para qué sirve
 
-1. Abre `etiquetas.csv` con Excel.
-2. En cada fila, lee el título y la descripción. Si no basta, abre el enlace de TED.
-3. Rellena tres columnas: `tecnologia`, `alcance` y `encaja`. La columna `notas` es libre.
-4. Guarda el archivo con el mismo nombre y como CSV.
-5. Ejecuta `radar evaluate`.
+El radar dice "esta licitación es fotovoltaica y es una obra". Sin un examen, nadie sabe cuántas veces acierta.
 
-Reglas:
+El examen compara dos cosas con una referencia:
 
-- No mires el dashboard mientras etiquetas. Si ves la respuesta del sistema, tu etiqueta deja de ser independiente.
-- Escribe los valores tal como están en las listas de abajo. Las mayúsculas no importan.
-- Si dudas entre dos valores, elige el que describe la mayor parte del contrato. La IA tiene la misma regla.
-- Puedes dejar una fila en blanco. No cuenta ni a favor ni en contra del sistema.
-- Si un valor está mal escrito, `radar evaluate` te dice la fila y los valores válidos.
+- la IA del radar, que lee el texto;
+- una regla sin IA, que solo mira el código CPV.
+
+Si la regla sin IA acierta lo mismo, la IA sobra. Por eso se miden las dos.
+
+Se hace una vez por versión del prompt o del modelo. Lo hace quien construye el radar, nunca quien lo usa.
+
+## Quién puso la referencia
+
+**Un segundo modelo, no una persona.** Decisión del 2026-12-01.
+
+1. Un segundo modelo (Claude Fable 5.2) etiquetó las 60 licitaciones. No vio las respuestas del radar. Leyó las mismas definiciones que lee la IA del radar (`openai/gpt-oss-120b`).
+2. Coincidió con el radar en 50 licitaciones. En 10 hubo desacuerdo.
+3. Los 10 desacuerdos se resolvieron con las definiciones de abajo, viendo las dos respuestas. En 9 quedó la respuesta del segundo modelo y en 1 la del radar. El motivo de cada uno está en la columna `notas` de la hoja, después de "Resuelto:".
+
+La misma IA no puede corregir su propio examen: coincidiría siempre consigo misma.
+
+### Límites de este método
+
+- **Nadie con experiencia en licitaciones ha revisado las etiquetas.** La tabla mide el acuerdo con un modelo más capaz. No mide la verdad.
+- Quien resolvió los desacuerdos fue el mismo asistente que puso la referencia. Puede haber un sesgo a favor del segundo modelo.
+- Son 60 casos, y solo 4 encajan con el perfil EPC. Un caso cambia mucho los porcentajes de "encaja".
+- Es una sola fecha y cuatro países: España, Portugal, Francia e Italia.
+
+Una persona puede corregir cualquier etiqueta: se cambia la celda en `etiquetas.csv` y se ejecuta `radar evaluate`.
+
+## Cómo se eligió la muestra
+
+La muestra no es al azar del todo. Las licitaciones que encajan con un perfil son pocas. En 60 al azar saldría una o ninguna.
+
+Por eso entran todas las candidatas y una parte del resto, elegida al azar con semilla fija. Una candidata es una licitación que la IA o la regla CPV dejan en "encaja", o que según una de las dos tiene una tecnología del perfil.
+
+En esta muestra hay 10 candidatas y 50 del resto. La población son las 234 licitaciones abiertas de los cuatro países el 2026-11-30. Cada una de las 50 representa a 4,5 licitaciones, y los porcentajes usan ese peso.
 
 ## Valores de `tecnologia`
 
-Son las mismas definiciones que lee la IA.
+Son las mismas definiciones que lee la IA del radar.
 
 | Valor | Significado |
 | --- | --- |
@@ -52,33 +76,39 @@ Son las mismas definiciones que lee la IA.
 | `maintenance` | Operar o mantener algo que ya existe. |
 | `consulting` | Estudios, auditorías o ingeniería sin obra. |
 
+Si hay duda entre dos valores, vale el que describe la mayor parte del contrato.
+
 ## Columna `encaja`
 
-Escribe `si` o `no`. La pregunta es:
+Vale `si` o `no`. La pregunta es:
 
 > Trabajas en la empresa del perfil. ¿Merece esta licitación que alguien prepare una oferta?
 
-El perfil por defecto es `epc_fotovoltaico`:
+El perfil juzgado es `epc_fotovoltaico`:
 
 - Diseña y construye instalaciones fotovoltaicas y de almacenamiento.
 - No compra ni vende energía.
 - Trabaja sobre todo en España y Portugal. También mira Francia e Italia.
 - Busca contratos de entre 300.000 y 20 millones de euros.
-- Necesita al menos 10 días para preparar una oferta.
+- Necesita unos 10 días para preparar una oferta.
 
-Juzga con la fecha de la muestra como "hoy". Está en `muestra.json`, en `sample_date`.
+"Hoy" es la fecha de la muestra: 2026-11-30.
 
-## Cómo se eligió la muestra
+## Casos que las definiciones no cubrían
 
-La muestra no es al azar del todo. Las licitaciones que encajan con un perfil son pocas. En 60 al azar saldría una o ninguna.
+Estos casos obligaron a decidir. Son mejoras pendientes para el prompt.
 
-Por eso entran todas las candidatas y una parte del resto, elegida al azar con semilla fija. Una candidata es una licitación que la IA o la regla CPV dejan en "encaja", o que según una de las dos tiene una tecnología del perfil.
-
-Cada licitación lleva un peso que corrige esa diferencia al calcular los porcentajes.
+| Caso | Decisión |
+| --- | --- |
+| Suministro con instalación | `build`. `equipment` es solo "sin instalarlos". |
+| Aceites y lubricantes | `other`. No se queman para dar energía. |
+| Biometano que sustituye al gas natural | `gas_supply`. |
+| Subasta de ayudas a productores solares | Tecnología y alcance correctos, pero no encaja: ningún cliente contrata la obra. |
+| Plazo de 9 días con un mínimo de 10 | Encaja. Un día no cambia la decisión de mirarla. |
 
 ## Órdenes
 
-    radar label-sheet     # elige la muestra y escribe la hoja
-    radar evaluate        # compara la hoja con el sistema
+    radar label-sheet     # elige la muestra y escribe la hoja vacía
+    radar evaluate        # compara la hoja con el radar y escribe resultados.md
 
 `radar label-sheet` no sobrescribe una hoja que ya existe, salvo con `--force`.

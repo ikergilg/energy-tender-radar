@@ -276,6 +276,12 @@ actualiza al cerrar cada fase.
 
 ## 46. "Encaja" se mide de dos maneras
 
-- **Motivo.** El juicio directo de la persona pone a prueba todo: hechos, pesos y umbrales. Pero tiene pocos casos positivos. La segunda medida compara la etiqueta con los hechos del sistema contra la etiqueta con los hechos de la persona, para los tres perfiles. Tiene más casos y dice si un fallo de hechos cambia la decisión.
+- **Motivo.** El juicio directo de la referencia pone a prueba todo: hechos, pesos y umbrales. Pero tiene pocos casos positivos. La segunda medida compara la etiqueta con los hechos del sistema contra la etiqueta con los hechos de la referencia, para los tres perfiles. Tiene más casos y dice si un fallo de hechos cambia la decisión.
 - **Alternativa descartada.** Solo el juicio directo para un perfil.
 - **Cuándo cambiaría.** No previsto.
+
+## 47. La referencia de la evaluación la pone un segundo modelo, no una persona
+
+- **Motivo.** Decisión de Iker del 2026-12-01. Etiquetar 60 licitaciones a mano pide una hora y experiencia en licitaciones. Un segundo modelo, distinto y más capaz, etiqueta sin ver las respuestas del radar. Los desacuerdos (10 de 60) se resuelven con las definiciones y el motivo queda escrito en la hoja. La misma IA no puede corregirse: coincidiría siempre consigo misma.
+- **Alternativa descartada.** 60 etiquetas humanas, como decía el diseño. Son más sólidas.
+- **Cuándo cambiaría.** Antes de dar una cifra como garantía a un cliente. Una persona con experiencia en licitaciones debería revisar al menos los casos que encajan.
