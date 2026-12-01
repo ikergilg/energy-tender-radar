@@ -1,152 +1,206 @@
 # Energy Tender Radar
 
-Pipeline de datos sobre licitaciones públicas de energía de la Unión Europea.
-Descarga de TED las licitaciones con el plazo abierto, las limpia, calcula su
-importe en euros y extrae con IA hechos de listas cerradas: qué tecnología es y
-qué se compra.
+[![tests](https://github.com/ikergilg/energy-tender-radar/actions/workflows/tests.yml/badge.svg)](https://github.com/ikergilg/energy-tender-radar/actions/workflows/tests.yml)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
-> El proyecto está en rediseño. El diseño y las fases están en
-> `docs/superpowers/specs/`. Las decisiones técnicas, con su motivo, están en
-> `docs/decisiones.md`.
+**Which public energy tenders in the EU are worth a bid for my company?**
 
-## Inicio rápido
+The radar downloads every open energy tender from TED, the EU's official
+tender journal. An LLM reads each one and extracts two facts. Plain code then
+gives each tender a score from 0 to 100 for a company profile, with one reason
+per point.
 
-Con Python 3.11 o posterior:
+**Live demo:** https://ikergilg.github.io/energy-tender-radar/ (updated daily)
+· [Versión en español](README.es.md)
+
+![The radar for an engineering consultancy profile](docs/img/dashboard.jpg)
+
+## The idea: the LLM extracts, the code decides
+
+Asking a language model "is this tender good, from 1 to 5?" gives a number
+that nobody can check. This project splits the job in two:
+
+1. **The LLM extracts facts from closed lists.** Which technology is it (11
+   values) and what is being bought (5 values). A fact is right or wrong, so
+   it can be measured.
+2. **Code computes the score.** A pure function adds fixed points per
+   criterion. Every point has a visible reason and a test.
+
+Changing the company profile re-ranks every tender without calling the LLM
+again.
+
+```mermaid
+flowchart LR
+    TED[TED API<br/>open tenders] --> CLEAN[Clean<br/>quality check<br/>amounts in EUR]
+    CLEAN --> DB[(SQLite)]
+    DB --> LLM[LLM extracts<br/>technology + scope]
+    LLM --> DB
+    DB --> SCORE[Score 0-100<br/>per company profile]
+    SCORE --> WEB[Dashboard<br/>local or static site]
+    SCORE --> CSV[CSV for Power BI]
+```
+
+## Quick start
+
+With Python 3.11 or later:
 
     pip install -e .
-    radar demo       # dashboard en http://localhost:8501, con datos de demostración
+    radar demo       # dashboard at http://localhost:8501, with bundled demo data
 
-Sin instalar Python, con Docker:
+With Docker, without installing Python:
 
     docker compose up
 
-`radar demo` no necesita clave ni descarga: el paquete incluye licitaciones
-reales de TED ya extraídas. Para trabajar con datos propios:
+`radar demo` needs no API key and downloads nothing: the package includes real
+TED tenders that are already extracted. To work with your own data:
 
-    radar run        # descarga, limpia, guarda y extrae hechos con IA
-    radar serve      # dashboard con tus datos
-    radar export     # CSV para Power BI, con el score de un perfil
+    radar run        # download, clean, store, and extract facts with the LLM
+    radar serve      # dashboard with your data
+    radar export     # CSV for Power BI, with the score of one profile
 
-![El radar para el perfil de una ingeniería](docs/img/dashboard.jpg)
+Every command accepts `--help`.
 
-Cada orden acepta `--help`.
+### Configuration
 
-## Configuración
+- **LLM key.** Create a `.env` file with `GROQ_API_KEY=...`. Without a key the
+  pipeline still downloads and stores tenders; it only skips the extraction.
+- **Model.** `GROQ_MODEL` in `.env`. Default: `openai/gpt-oss-120b`.
+- **Data folder.** The database, data and logs go to the folder where you run
+  the command. Set `RADAR_HOME` to choose another one.
 
-- **Clave de IA.** Crea un archivo `.env` con `GROQ_API_KEY=...`. Sin clave, el
-  pipeline descarga y guarda las licitaciones, pero no extrae hechos.
-- **Modelo.** `GROQ_MODEL` en `.env`. Por defecto, `openai/gpt-oss-120b`.
-- **Carpeta de datos.** La base de datos, los datos y los logs se guardan en la
-  carpeta desde la que ejecutas la orden. Para elegir otra, define `RADAR_HOME`.
+## Profiles and score
 
-## Cómo funciona
+A profile says what a company looks for: countries, technologies, type of
+work and contract size. Three example profiles live in
+`radar/scoring/bundled_profiles/`. To add your own, put a `.toml` file in the
+`profiles/` folder of your data folder.
 
-1. `radar run` descarga de TED las licitaciones abiertas, las limpia y las guarda
-   en `pipeline.db`. Después envía a la IA las que aún no tienen hechos
-   extraídos, por orden de prioridad.
-2. `radar serve` sirve el dashboard. El score de cada licitación se calcula al
-   leer, para el perfil elegido.
-3. `radar export --profile epc_fotovoltaico` escribe
-   `data/export/licitaciones_powerbi.csv` con el score de ese perfil.
-
-| Carpeta | Contenido |
+| Criterion | Points |
 | --- | --- |
-| `radar/ingestion/` | Descarga de TED, con reintentos |
-| `radar/processing/` | Limpieza, control de calidad, euros y base de datos SQLite |
-| `radar/ai_layer/` | Orden de prioridad, extracción con IA y validación |
-| `radar/scoring/` | Perfiles de empresa, score y lectura del radar |
-| `radar/dashboard/` | API con FastAPI y página web, sin librerías |
-| `radar/evaluation/` | Muestra, regla CPV de referencia y métricas |
-| `radar/demo.py` | Datos de demostración |
-| `radar/site.py` | Exportación a web estática |
-| `radar/cli.py` | La orden `radar` |
-| `sql/consultas.sql` | Consultas de análisis sobre la base de datos |
-| `tests/` | Tests automáticos. No llaman a TED ni a la IA |
+| Technology is one of the profile's | 35 |
+| Type of work is one of the profile's | 25 |
+| Home country (secondary country: 10) | 20 |
+| Amount inside the profile's range (unknown amount: 7) | 15 |
+| Enough days left to prepare a bid | 5 |
 
-## Perfiles y score
+70 or more is a **fit**. From 40 to 69 it needs a **review**. A tender is
+discarded, with its reason, when the deadline has passed, the country is
+outside the profile, or the type of work is one the company does not do.
 
-Un perfil describe qué busca una empresa: países, tecnologías, tipo de trabajo
-y tamaño de contrato. Hay tres perfiles de ejemplo en
-`radar/scoring/bundled_profiles/`. Para añadir uno propio, crea un archivo
-`.toml` en la carpeta `profiles/` de tu carpeta de datos.
+The weights are a first proposal, not a measured truth. They live in one place
+(`radar/scoring/score.py`) so they are easy to change and test.
 
-Cada licitación abierta recibe un score de 0 a 100 para el perfil elegido, con
-un motivo por criterio. La misma licitación tiene un score distinto para cada
-perfil. La API lo ofrece en dos direcciones:
+## Evaluation
 
-- `GET /api/profiles.json`: los perfiles disponibles.
-- `GET /api/radar/epc_fotovoltaico.json`: las licitaciones abiertas con su
-  score, su etiqueta y sus motivos.
+How often is the LLM right? The radar is measured on 60 tenders against
+reference labels. Next to it goes a rule with no LLM, which only looks at the
+CPV code. If that rule were just as good, the LLM would be useless.
 
-El dashboard usa estas dos direcciones. Al cambiar de perfil, la lista se
-reordena sin volver a llamar a la IA.
-
-## Demo en línea
-
-El radar también se publica como web estática, sin servidor:
-
-    radar site       # escribe la página y un JSON por perfil en site/
-
-Una tarea diaria de GitHub Actions (`.github/workflows/demo.yml`) ejecuta el
-pipeline, exporta la web y la publica en la rama `gh-pages`. El estado entre
-ejecuciones viaja en esa misma rama. La tarea solo corre cuando el
-repositorio es público, y necesita el secreto `GROQ_API_KEY`.
-
-## Evaluación
-
-¿Cuántas veces acierta la IA? Se mide con 60 licitaciones y unas respuestas de
-referencia. Al lado va una regla sin IA, que solo mira el código CPV: si
-acertara lo mismo, la IA sobraría.
-
-| Medida | IA | Regla CPV |
+| Measure | LLM | CPV rule |
 | --- | --- | --- |
-| Tecnología correcta | 92 % (55 de 60) | 74 % (42 de 60) |
-| Alcance correcto | 93 % (54 de 60) | 82 % (46 de 60) |
-| "Encaja" con el EPC: precisión | 60 % (3 de 5) | 25 % (1 de 4) |
-| "Encaja" con el EPC: cobertura | 75 % (3 de 4) | 25 % (1 de 4) |
+| Technology correct | 92% (55 of 60) | 74% (42 of 60) |
+| Scope correct | 93% (54 of 60) | 82% (46 of 60) |
+| "Fit" for the solar EPC profile: precision | 60% (3 of 5) | 25% (1 of 4) |
+| "Fit" for the solar EPC profile: recall | 75% (3 of 4) | 25% (1 of 4) |
 
-Precisión: de lo que el radar marca, cuánto es bueno. Cobertura: de lo bueno,
-cuánto marca el radar.
+What the table says:
 
-Lo que dice la tabla:
+- The LLM reads better than the CPV code. The gap is large for technology.
+- **Where the LLM adds nothing, this is stated.** For the energy retailer
+  profile, the CPV rule flags almost the same tenders: buying electricity or
+  gas has a clear CPV code. For the EPC and the consultancy it does not: at
+  least 3 of every 4 tenders the CPV rule flags are false alarms.
+- The radar still raises false alarms: 2 of the 5 tenders it marks as a fit
+  for the EPC are not.
 
-- La IA lee mejor que el código CPV. La diferencia es grande en tecnología.
-- **Donde la IA no aporta, se dice.** Para la comercializadora, la regla CPV
-  marca casi lo mismo que la IA: comprar electricidad o gas tiene un código
-  CPV claro. Para el EPC y la ingeniería no: de lo que marca la regla CPV,
-  3 de cada 4 o más son falsas alarmas.
-- El radar todavía da falsas alarmas: 2 de las 5 licitaciones que marca como
-  "encaja" para el EPC no lo son.
+Mistakes found, to fix in the next prompt version:
 
-Fallos encontrados, pendientes para la siguiente versión del prompt:
+1. "Supply and installation" comes out as equipment supply. It is a build.
+2. Oils and lubricants come out as fuel.
+3. State support auctions for solar producers come out as a solar build. The
+   facts are right, but an EPC cannot bid there. The score does not know who
+   the client is.
 
-1. "Suministro e instalación" sale como suministro de equipos. Es una obra.
-2. Aceites y lubricantes salen como combustible.
-3. Las subastas de ayudas a productores solares salen como obra fotovoltaica.
-   Los hechos son correctos, pero un EPC no puede ofertar ahí. El score no
-   distingue quién es el cliente.
+**Limits.** The reference labels come from a second, more capable model that
+did not see the radar's answers. They do not come from a person, and nobody
+with tender experience has reviewed them. The table measures agreement with
+that model, not the truth. There are 60 cases and only 4 fit the EPC profile:
+one case moves those percentages a lot.
 
-**Límites.** La referencia la puso un segundo modelo, más capaz, que no veía
-las respuestas del radar. No la puso una persona, y nadie con experiencia en
-licitaciones la ha revisado. La tabla mide el acuerdo con ese modelo, no la
-verdad. Son 60 casos, y solo 4 encajan con el EPC: un caso cambia mucho esos
-porcentajes.
+Method, sample and every label (in Spanish): [evaluation/LEEME.md](evaluation/LEEME.md).
+Full table: [evaluation/resultados.md](evaluation/resultados.md).
+A test fails if these numbers stop matching the files.
 
-El método completo, la muestra y cada etiqueta: [evaluation/LEEME.md](evaluation/LEEME.md).
-La tabla completa: [evaluation/resultados.md](evaluation/resultados.md).
+## Online demo
 
-    radar label-sheet   # elige la muestra y escribe evaluation/etiquetas.csv
-    radar evaluate      # compara la hoja con el radar y escribe evaluation/resultados.md
+The radar is also published as a static site, with no server:
+
+    radar site       # writes the page and one JSON file per profile to site/
+
+A daily GitHub Actions job (`.github/workflows/demo.yml`) runs the pipeline,
+exports the site and publishes it to the `gh-pages` branch. The state between
+runs travels in that same branch, which is replaced with a single commit every
+day. The page is the same file locally and online: it asks for the same
+relative `.json` paths in both places.
+
+## Design decisions
+
+[docs/decisiones.md](docs/decisiones.md) lists more than 50 decisions (in Spanish). Each
+one has its reason, the alternative that was rejected, and when it would
+change. Some of them:
+
+- Facts from closed lists instead of a score given by the LLM.
+- The score is computed on read and never stored: it cannot go stale.
+- One page with no libraries and no `innerHTML`: tender text can never run as
+  code.
+- Every extraction is saved as it is produced: a crash loses nothing.
+- Amounts are converted to EUR with ECB reference rates.
+
+## Known limits
+
+- **TED only.** TED carries tenders above the EU thresholds. For a small
+  installer, most local tenders are not there. A national source is the next
+  step.
+- **Example profiles.** The three profiles are illustrative. No real company
+  has validated them.
+- **Free LLM tier.** About 200 extractions per day. New tenders from the
+  profiles' countries go first.
+- **Small evaluation**, with a model as the reference. See above.
+
+## Project layout
+
+| Folder | Contents |
+| --- | --- |
+| `radar/ingestion/` | TED download, with retries |
+| `radar/processing/` | Cleaning, quality check, EUR conversion, SQLite |
+| `radar/ai_layer/` | Priority order, LLM extraction and validation |
+| `radar/scoring/` | Company profiles, score, radar |
+| `radar/dashboard/` | FastAPI API and a single web page with no libraries |
+| `radar/evaluation/` | Sample, CPV baseline rule and metrics |
+| `radar/site.py` | Static site export |
+| `radar/cli.py` | The `radar` command |
+| `sql/consultas.sql` | Analysis queries on the database |
+| `tests/` | More than 360 automated tests. They never call TED or the LLM |
 
 ## Tests
 
     pip install -e ".[dev]"
     pytest
 
-## Datos
+They run on GitHub Actions on Linux and Windows, with Python 3.11 and 3.13.
 
-Fuente: TED (Tenders Electronic Daily), https://ted.europa.eu. Diario oficial
-de licitaciones de la Unión Europea.
+## Data source
 
-En el CSV, el presupuesto va en la moneda de cada licitación (columna
-`moneda`). Filtra o agrupa por moneda antes de sumar.
+TED (Tenders Electronic Daily), https://ted.europa.eu, the official journal of
+EU public procurement.
+
+## How it was built
+
+Built by Iker Gil, energy engineer, with AI assistance (Claude Code) for the
+code and the documents. Every decision is written down with its reason so it
+can be explained and challenged.
+
+## License
+
+[AGPL-3.0](LICENSE). You can use, study and change this code. If you run a
+modified version as a service, you must publish your changes.

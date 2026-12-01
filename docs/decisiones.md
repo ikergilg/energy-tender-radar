@@ -309,3 +309,15 @@ actualiza al cerrar cada fase.
 - **Motivo.** Usa la clave de Groq, guardada como secreto. Si un pull request pudiera lanzarla, alguien de fuera podría ejecutar código que viera la clave. Solo se lanza por horario o a mano, y no corre mientras el repositorio es privado.
 - **Alternativa descartada.** Lanzarla también en cada pull request, para probarla.
 - **Cuándo cambiaría.** Nunca.
+
+## 52. Licencia AGPL-3.0
+
+- **Motivo.** Es una licencia de código abierto reconocida: cualquiera puede usar el código y aprender de él. Quien ofrezca como servicio una versión modificada debe publicar sus cambios, así que no sirve para montar un producto cerrado con este trabajo.
+- **Alternativa descartada.** MIT: más común, pero permite el producto cerrado. Sin licencia: nadie podría usarlo, y se ve poco profesional.
+- **Cuándo cambiaría.** Si el proyecto pasa a ser un producto comercial con otra licencia para clientes.
+
+## 53. README en inglés, con versión en español
+
+- **Motivo.** El inglés es lo que espera quien llega a un repositorio público. La versión en español sirve al público del sector en España. Un test comprueba que los dos llevan los números de la evaluación que salen de los archivos.
+- **Alternativa descartada.** Un solo README en español.
+- **Cuándo cambiaría.** No previsto.

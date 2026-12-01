@@ -6,6 +6,9 @@ build-backend = "setuptools.build_meta"
 name = "energy-tender-radar"
 version = "0.2.0"
 description = "Radar de licitaciones publicas de energia de la UE"
+readme = "README.md"
+license = {text = "AGPL-3.0-or-later"}
+authors = [{name = "Iker Gil"}]
 requires-python = ">=3.11"
 dependencies = [
     "requests>=2.31",

@@ -29,16 +29,36 @@ def test_published_report_matches_the_files(results):
     assert published == render_markdown(results)
 
 
-def test_readme_shows_the_same_numbers(results):
-    readme = (FOLDER.parent / "README.md").read_text(encoding="utf-8")
+# Archivo, formato de la celda y nombre de cada fila, por idioma
+READMES = [
+    ("README.md", "{percent}% ({correct} of {n})", ("Technology correct", "Scope correct")),
+    ("README.es.md", "{percent} % ({correct} de {n})", ("Tecnología correcta", "Alcance correcto")),
+]
+
+
+@pytest.mark.parametrize("name, cell_format, rows", READMES)
+def test_readme_shows_the_same_numbers(results, name, cell_format, rows):
+    readme = (FOLDER.parent / name).read_text(encoding="utf-8")
     fields = results["fields"]
 
     def cell(result):
-        return f"{result['accuracy'] * 100:.0f} % ({result['correct']} de {result['n']})"
+        return cell_format.format(percent=f"{result['accuracy'] * 100:.0f}",
+                                  correct=result["correct"], n=result["n"])
 
-    for field, name in (("technology", "Tecnología correcta"), ("scope", "Alcance correcto")):
-        row = f"| {name} | {cell(fields[field]['ai'])} | {cell(fields[field]['cpv'])} |"
+    for field, row_name in zip(("technology", "scope"), rows):
+        row = f"| {row_name} | {cell(fields[field]['ai'])} | {cell(fields[field]['cpv'])} |"
         assert row in readme, row
+
+
+def test_both_readmes_link_to_each_other():
+    english = (FOLDER.parent / "README.md").read_text(encoding="utf-8")
+    spanish = (FOLDER.parent / "README.es.md").read_text(encoding="utf-8")
+    assert "(README.es.md)" in english and "(README.md)" in spanish
+
+
+def test_readmes_do_not_point_to_private_notes():
+    for name in ("README.md", "README.es.md"):
+        assert "superpowers" not in (FOLDER.parent / name).read_text(encoding="utf-8")
 
 
 def test_every_tender_of_the_sample_has_a_reference(results):

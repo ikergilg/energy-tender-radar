@@ -1,0 +1,211 @@
+# Energy Tender Radar
+
+[![tests](https://github.com/ikergilg/energy-tender-radar/actions/workflows/tests.yml/badge.svg)](https://github.com/ikergilg/energy-tender-radar/actions/workflows/tests.yml)
+[![Licencia: AGPL v3](https://img.shields.io/badge/Licencia-AGPL_v3-blue.svg)](LICENSE)
+
+**¿Qué licitaciones públicas de energía de la UE merecen una oferta de mi empresa?**
+
+El radar descarga todas las licitaciones de energía abiertas en TED, el diario
+oficial de licitaciones de la Unión Europea. Una IA lee cada una y extrae dos
+hechos. Después, código normal da a cada licitación un score de 0 a 100 para
+un perfil de empresa, con un motivo por cada punto.
+
+**Demo en línea:** https://ikergilg.github.io/energy-tender-radar/ (se actualiza cada día)
+· [English version](README.md)
+
+![El radar para el perfil de una ingeniería](docs/img/dashboard.jpg)
+
+## La idea: la IA extrae, el código decide
+
+Preguntar a un modelo de lenguaje "¿es buena esta licitación, del 1 al 5?" da
+un número que nadie puede comprobar. Este proyecto parte el trabajo en dos:
+
+1. **La IA extrae hechos de listas cerradas.** Qué tecnología es (11 valores)
+   y qué se compra (5 valores). Un hecho es correcto o no lo es, así que se
+   puede medir.
+2. **El código calcula el score.** Una función pura suma puntos fijos por
+   criterio. Cada punto tiene un motivo visible y un test.
+
+Cambiar de perfil de empresa reordena todas las licitaciones sin volver a
+llamar a la IA.
+
+```mermaid
+flowchart LR
+    TED[API de TED<br/>licitaciones abiertas] --> CLEAN[Limpieza<br/>control de calidad<br/>importes en EUR]
+    CLEAN --> DB[(SQLite)]
+    DB --> LLM[La IA extrae<br/>tecnología y alcance]
+    LLM --> DB
+    DB --> SCORE[Score 0-100<br/>por perfil de empresa]
+    SCORE --> WEB[Dashboard<br/>local o web estática]
+    SCORE --> CSV[CSV para Power BI]
+```
+
+## Inicio rápido
+
+Con Python 3.11 o posterior:
+
+    pip install -e .
+    radar demo       # dashboard en http://localhost:8501, con datos de demostración
+
+Sin instalar Python, con Docker:
+
+    docker compose up
+
+`radar demo` no necesita clave ni descarga: el paquete incluye licitaciones
+reales de TED ya extraídas. Para trabajar con datos propios:
+
+    radar run        # descarga, limpia, guarda y extrae hechos con IA
+    radar serve      # dashboard con tus datos
+    radar export     # CSV para Power BI, con el score de un perfil
+
+Cada orden acepta `--help`. La guía completa está en [docs/GUIA_USO.md](docs/GUIA_USO.md).
+
+### Configuración
+
+- **Clave de IA.** Crea un archivo `.env` con `GROQ_API_KEY=...`. Sin clave, el
+  pipeline descarga y guarda las licitaciones, pero no extrae hechos.
+- **Modelo.** `GROQ_MODEL` en `.env`. Por defecto, `openai/gpt-oss-120b`.
+- **Carpeta de datos.** La base de datos, los datos y los logs se guardan en la
+  carpeta desde la que ejecutas la orden. Para elegir otra, define `RADAR_HOME`.
+
+## Perfiles y score
+
+Un perfil describe qué busca una empresa: países, tecnologías, tipo de trabajo
+y tamaño de contrato. Hay tres perfiles de ejemplo en
+`radar/scoring/bundled_profiles/`. Para añadir uno propio, crea un archivo
+`.toml` en la carpeta `profiles/` de tu carpeta de datos.
+
+| Criterio | Puntos |
+| --- | --- |
+| La tecnología es una de las del perfil | 35 |
+| El tipo de trabajo es uno de los del perfil | 25 |
+| País principal (país secundario: 10) | 20 |
+| Importe dentro del rango del perfil (importe desconocido: 7) | 15 |
+| Quedan días suficientes para preparar la oferta | 5 |
+
+Con 70 o más, la licitación **encaja**. De 40 a 69 hay que **revisarla**. Una
+licitación se descarta, con su motivo, si el plazo ha vencido, el país está
+fuera del perfil o el tipo de trabajo es uno que la empresa no hace.
+
+Los pesos son una propuesta inicial, no una verdad medida. Están en un solo
+sitio (`radar/scoring/score.py`) para poder cambiarlos y probarlos.
+
+## Evaluación
+
+¿Cuántas veces acierta la IA? Se mide con 60 licitaciones y unas respuestas de
+referencia. Al lado va una regla sin IA, que solo mira el código CPV: si
+acertara lo mismo, la IA sobraría.
+
+| Medida | IA | Regla CPV |
+| --- | --- | --- |
+| Tecnología correcta | 92 % (55 de 60) | 74 % (42 de 60) |
+| Alcance correcto | 93 % (54 de 60) | 82 % (46 de 60) |
+| "Encaja" con el EPC: precisión | 60 % (3 de 5) | 25 % (1 de 4) |
+| "Encaja" con el EPC: cobertura | 75 % (3 de 4) | 25 % (1 de 4) |
+
+Precisión: de lo que el radar marca, cuánto es bueno. Cobertura: de lo bueno,
+cuánto marca el radar.
+
+Lo que dice la tabla:
+
+- La IA lee mejor que el código CPV. La diferencia es grande en tecnología.
+- **Donde la IA no aporta, se dice.** Para la comercializadora, la regla CPV
+  marca casi lo mismo que la IA: comprar electricidad o gas tiene un código
+  CPV claro. Para el EPC y la ingeniería no: de lo que marca la regla CPV,
+  3 de cada 4 o más son falsas alarmas.
+- El radar todavía da falsas alarmas: 2 de las 5 licitaciones que marca como
+  "encaja" para el EPC no lo son.
+
+Fallos encontrados, pendientes para la siguiente versión del prompt:
+
+1. "Suministro e instalación" sale como suministro de equipos. Es una obra.
+2. Aceites y lubricantes salen como combustible.
+3. Las subastas de ayudas a productores solares salen como obra fotovoltaica.
+   Los hechos son correctos, pero un EPC no puede ofertar ahí. El score no
+   distingue quién es el cliente.
+
+**Límites.** La referencia la puso un segundo modelo, más capaz, que no veía
+las respuestas del radar. No la puso una persona, y nadie con experiencia en
+licitaciones la ha revisado. La tabla mide el acuerdo con ese modelo, no la
+verdad. Son 60 casos, y solo 4 encajan con el EPC: un caso cambia mucho esos
+porcentajes.
+
+El método completo, la muestra y cada etiqueta: [evaluation/LEEME.md](evaluation/LEEME.md).
+La tabla completa: [evaluation/resultados.md](evaluation/resultados.md).
+Un test falla si estos números dejan de salir de los archivos.
+
+## Demo en línea
+
+El radar también se publica como web estática, sin servidor:
+
+    radar site       # escribe la página y un JSON por perfil en site/
+
+Una tarea diaria de GitHub Actions (`.github/workflows/demo.yml`) ejecuta el
+pipeline, exporta la web y la publica en la rama `gh-pages`. El estado entre
+ejecuciones viaja en esa misma rama, que se sustituye cada día con un solo
+commit. La página es el mismo archivo en local y en línea: pide las mismas
+rutas relativas `.json` en los dos sitios.
+
+## Decisiones de diseño
+
+[docs/decisiones.md](docs/decisiones.md) recoge más de 50 decisiones. Cada una tiene
+su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
+
+- Hechos de listas cerradas en vez de un score opinado por la IA.
+- El score se calcula al leer y no se guarda: nunca queda desfasado.
+- Una sola página sin librerías y sin `innerHTML`: el texto de una licitación
+  nunca se ejecuta como código.
+- Cada extracción se guarda al producirse: un corte no pierde nada.
+- Los importes se pasan a euros con los tipos de referencia del BCE.
+
+## Límites reconocidos
+
+- **Solo TED.** TED publica las licitaciones que superan los umbrales europeos.
+  Para una instaladora pequeña, la mayoría de las licitaciones locales no
+  están ahí. Una fuente nacional es el siguiente paso.
+- **Perfiles de ejemplo.** Los tres perfiles son ilustrativos. Ninguna empresa
+  real los ha validado.
+- **Cuota gratuita de IA.** Unas 200 extracciones al día. Van primero las
+  licitaciones nuevas de los países de los perfiles.
+- **Evaluación pequeña**, con un modelo como referencia. Ver arriba.
+
+## Estructura
+
+| Carpeta | Contenido |
+| --- | --- |
+| `radar/ingestion/` | Descarga de TED, con reintentos |
+| `radar/processing/` | Limpieza, control de calidad, euros y base de datos SQLite |
+| `radar/ai_layer/` | Orden de prioridad, extracción con IA y validación |
+| `radar/scoring/` | Perfiles de empresa, score y lectura del radar |
+| `radar/dashboard/` | API con FastAPI y una página web sin librerías |
+| `radar/evaluation/` | Muestra, regla CPV de referencia y métricas |
+| `radar/site.py` | Exportación a web estática |
+| `radar/cli.py` | La orden `radar` |
+| `sql/consultas.sql` | Consultas de análisis sobre la base de datos |
+| `tests/` | Más de 360 tests automáticos. No llaman a TED ni a la IA |
+
+## Tests
+
+    pip install -e ".[dev]"
+    pytest
+
+Se ejecutan en GitHub Actions, en Linux y Windows, con Python 3.11 y 3.13.
+
+## Fuente de datos
+
+TED (Tenders Electronic Daily), https://ted.europa.eu, el diario oficial de la
+contratación pública de la Unión Europea.
+
+En el CSV de `radar export`, el presupuesto va en la moneda de cada licitación
+(columna `moneda`). Filtra o agrupa por moneda antes de sumar.
+
+## Cómo se hizo
+
+Lo ha construido Iker Gil, ingeniero de la energía, con ayuda de IA (Claude
+Code) para el código y los documentos. Cada decisión está escrita con su
+motivo, para poder explicarla y discutirla.
+
+## Licencia
+
+[AGPL-3.0](LICENSE). Puedes usar, estudiar y cambiar este código. Si ofreces
+como servicio una versión modificada, debes publicar tus cambios.
