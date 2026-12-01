@@ -58,6 +58,7 @@ Cada orden acepta `--help`.
 | `radar/dashboard/` | API con FastAPI y página web, sin librerías |
 | `radar/evaluation/` | Muestra, regla CPV de referencia y métricas |
 | `radar/demo.py` | Datos de demostración |
+| `radar/site.py` | Exportación a web estática |
 | `radar/cli.py` | La orden `radar` |
 | `sql/consultas.sql` | Consultas de análisis sobre la base de datos |
 | `tests/` | Tests automáticos. No llaman a TED ni a la IA |
@@ -73,12 +74,23 @@ Cada licitación abierta recibe un score de 0 a 100 para el perfil elegido, con
 un motivo por criterio. La misma licitación tiene un score distinto para cada
 perfil. La API lo ofrece en dos direcciones:
 
-- `GET /api/profiles`: los perfiles disponibles.
-- `GET /api/radar?profile=epc_fotovoltaico`: las licitaciones abiertas con su
+- `GET /api/profiles.json`: los perfiles disponibles.
+- `GET /api/radar/epc_fotovoltaico.json`: las licitaciones abiertas con su
   score, su etiqueta y sus motivos.
 
 El dashboard usa estas dos direcciones. Al cambiar de perfil, la lista se
 reordena sin volver a llamar a la IA.
+
+## Demo en línea
+
+El radar también se publica como web estática, sin servidor:
+
+    radar site       # escribe la página y un JSON por perfil en site/
+
+Una tarea diaria de GitHub Actions (`.github/workflows/demo.yml`) ejecuta el
+pipeline, exporta la web y la publica en la rama `gh-pages`. El estado entre
+ejecuciones viaja en esa misma rama. La tarea solo corre cuando el
+repositorio es público, y necesita el secreto `GROQ_API_KEY`.
 
 ## Evaluación
 

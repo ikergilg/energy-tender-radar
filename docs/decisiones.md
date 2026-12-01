@@ -285,3 +285,27 @@ actualiza al cerrar cada fase.
 - **Motivo.** Decisión de Iker del 2026-12-01. Etiquetar 60 licitaciones a mano pide una hora y experiencia en licitaciones. Un segundo modelo, distinto y más capaz, etiqueta sin ver las respuestas del radar. Los desacuerdos (10 de 60) se resuelven con las definiciones y el motivo queda escrito en la hoja. La misma IA no puede corregirse: coincidiría siempre consigo misma.
 - **Alternativa descartada.** 60 etiquetas humanas, como decía el diseño. Son más sólidas.
 - **Cuándo cambiaría.** Antes de dar una cifra como garantía a un cliente. Una persona con experiencia en licitaciones debería revisar al menos los casos que encajan.
+
+## 48. La demo en línea es una web estática
+
+- **Motivo.** GitHub Pages sirve archivos: la página y un JSON por perfil con el score ya calculado. Cuesta cero, no se duerme y no hay servidor que atacar. Los filtros ya se aplicaban en el navegador, así que la página no pierde nada.
+- **Alternativa descartada.** Alojar el servidor en un plan gratuito. Se duerme y tarda medio minuto en despertar: mala primera impresión.
+- **Cuándo cambiaría.** Si la página necesita escribir datos o tener usuarios.
+
+## 49. La página pide las mismas direcciones en local y en la demo
+
+- **Motivo.** Son tres rutas relativas terminadas en `.json`. En local las contesta la API; en la demo son archivos con ese nombre. Las dos salen de las mismas funciones (`payloads.py`), y un test compara cada archivo con la respuesta de la API. Las rutas son relativas porque la demo vive en una subruta (`usuario.github.io/repositorio/`).
+- **Alternativa descartada.** Una página con dos modos y un `if` por cada llamada.
+- **Cuándo cambiaría.** No previsto.
+
+## 50. El estado de la tarea diaria viaja en la rama publicada
+
+- **Motivo.** Lo caro son las extracciones de la IA. La tarea las guarda en `state/snapshot.json`, dentro de la misma rama `gh-pages` que sirve la web, y al día siguiente parte de ahí. La rama se sustituye entera cada día con un solo commit: no acumula historial y `main` no recibe datos.
+- **Alternativa descartada.** La caché de GitHub Actions: se borra a los 7 días sin uso y habría que volver a extraer todo. Guardar la base en `main`: llena el historial de datos.
+- **Cuándo cambiaría.** Si el estado pasa de unos pocos MB.
+
+## 51. La tarea diaria no se dispara con pull requests
+
+- **Motivo.** Usa la clave de Groq, guardada como secreto. Si un pull request pudiera lanzarla, alguien de fuera podría ejecutar código que viera la clave. Solo se lanza por horario o a mano, y no corre mientras el repositorio es privado.
+- **Alternativa descartada.** Lanzarla también en cada pull request, para probarla.
+- **Cuándo cambiaría.** Nunca.

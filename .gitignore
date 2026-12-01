@@ -12,3 +12,4 @@ data/export/
 .pytest_cache/
 .superpowers/
 .claude/
+site/

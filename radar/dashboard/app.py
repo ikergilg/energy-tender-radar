@@ -2,29 +2,27 @@
 Servidor del dashboard: la pagina y la API que la alimenta.
 Ejecutar: radar serve
 
-    GET  /                  la pagina
-    GET  /api/profiles      perfiles de empresa disponibles
-    GET  /api/radar         licitaciones abiertas con su score para un perfil
-    GET  /api/status        estado del sistema
-    POST /api/run-pipeline  lanza una actualizacion de datos
+    GET  /                        la pagina
+    GET  /api/profiles.json       perfiles de empresa disponibles
+    GET  /api/radar/<perfil>.json licitaciones abiertas con su score para un perfil
+    GET  /api/status.json         estado del sistema
+    POST /api/run-pipeline        lanza una actualizacion de datos
+
+Las tres direcciones GET terminan en .json a proposito: la demo en linea no
+tiene servidor, y alli son archivos con ese mismo nombre (ver radar/site.py).
+La pagina es la misma en los dos sitios.
 """
 import subprocess
 import sys
-from dataclasses import asdict
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 
+from radar.dashboard.payloads import profiles_payload, radar_payload, status_payload
 from radar.pipeline_lock import is_pipeline_running
-from radar.processing.database import get_meta, init_database, last_run
-from radar.scoring.profiles import load_profiles
-from radar.scoring.radar import build_radar, current_day
 
 app = FastAPI(title="Energy Tender Radar")
-
-# Etiquetas posibles de una licitacion en el radar, en el orden en que se cuentan
-LABELS = ("fit", "review", "no_fit", "discarded", "pending")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -33,41 +31,22 @@ def dashboard():
     return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
 
 
-@app.get("/api/profiles")
+@app.get("/api/profiles.json")
 def get_profiles():
-    """Perfiles de empresa disponibles, con sus criterios."""
-    return [asdict(profile) for profile in load_profiles().values()]
+    return profiles_payload()
 
 
-@app.get("/api/radar")
-def get_radar(profile: str = Query(None)):
-    """
-    Licitaciones abiertas con su score para un perfil. Sin perfil, usa el primero.
-    El score se calcula en esta llamada: no esta guardado.
-    """
-    init_database()
-    profiles = load_profiles()
-    slug = profile or next(iter(profiles))
-    if slug not in profiles:
+@app.get("/api/radar/{slug}.json")
+def get_radar(slug: str):
+    try:
+        return radar_payload(slug)
+    except KeyError:
         raise HTTPException(status_code=404, detail=f"Perfil desconocido: {slug}")
 
-    today = current_day()
-    tenders = build_radar(profiles[slug], today)
-    counts = {"open": len(tenders), **{label: 0 for label in LABELS}}
-    for tender in tenders:
-        counts[tender["label"]] += 1
-    return {"profile": slug, "today": today, "counts": counts, "tenders": tenders}
 
-
-@app.get("/api/status")
+@app.get("/api/status.json")
 def get_status():
-    """Estado del sistema: si hay una ejecucion en marcha y como fue la ultima."""
-    init_database()
-    return {
-        "running": is_pipeline_running(),
-        "last_run": last_run(),
-        "demo_date": get_meta("demo_date"),
-    }
+    return status_payload()
 
 
 @app.post("/api/run-pipeline")

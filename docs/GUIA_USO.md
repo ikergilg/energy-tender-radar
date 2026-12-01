@@ -50,6 +50,8 @@ Si ya hay una ejecución en marcha, no se lanza otra.
 | `radar demo` | Arranca el dashboard. Si la base está vacía, carga los datos de demostración. |
 | `radar export` | Escribe `data/export/licitaciones_powerbi.csv` con el score de un perfil. `--profile` elige el perfil y `--out` la ruta. |
 | `radar snapshot` | Guarda la base actual como datos de demostración. |
+| `radar site` | Exporta el dashboard a una web estática en `site/`: la página y un JSON por perfil. Es lo que publica la demo en línea. |
+| `radar restore` | Carga un archivo de `radar snapshot` en una base vacía. Lo usa la tarea diaria para recuperar el estado. |
 | `radar label-sheet` | Elige la muestra de evaluación y escribe `evaluation/etiquetas.csv` para rellenar a mano. No sobrescribe una hoja existente sin `--force`. |
 | `radar evaluate` | Compara la hoja rellenada con el sistema y escribe `evaluation/resultados.md`. |
 
