@@ -106,3 +106,71 @@ def test_dashboard_reads_the_page_from_the_package(monkeypatch, tmp_path):
     import radar.dashboard.app as app_module
     monkeypatch.chdir(tmp_path)
     assert "<html" in TestClient(app_module.app).get("/").text.lower()
+
+
+# --- Datos fijos que ensena la pagina: deben coincidir con el codigo ---
+
+def facts() -> dict:
+    block = re.search(r'<script type="application/json" id="facts">(.*?)</script>', HTML, flags=re.S)
+    assert block, "falta el bloque JSON de datos fijos"
+    return json.loads(block.group(1))
+
+
+def test_score_weights_on_the_page_are_the_ones_in_the_code():
+    from radar.scoring.score import FIT_THRESHOLD, REVIEW_THRESHOLD, WEIGHTS
+    assert facts()["weights"] == {
+        "technology": WEIGHTS["technology"], "scope": WEIGHTS["scope"], "country": WEIGHTS["country_home"],
+        "value": WEIGHTS["value_in_range"], "deadline": WEIGHTS["deadline"],
+    }
+    assert sum(facts()["weights"].values()) == 100
+    assert facts()["thresholds"] == {"fit": FIT_THRESHOLD, "review": REVIEW_THRESHOLD}
+
+
+def test_every_reason_code_belongs_to_a_weight():
+    # La ficha pinta una barra por motivo: toma el maximo del criterio por el principio del codigo
+    scored = {code for code in reason_codes() if code not in ("deadline_passed", "country_outside", "scope_excluded")}
+    assert {code.split("_")[0] for code in scored} == set(facts()["weights"])
+
+
+# --- Navegacion y ajustes ---
+
+def test_every_view_has_a_route():
+    for part in ('"licitaciones"', '"licitacion"', '"mercado"', '"metodo"'):
+        assert part in HTML, part
+    for name in ("viewHome", "viewList", "viewTender", "viewMarket", "viewMethod", "viewMissing"):
+        assert f"function {name}(" in HTML, name
+
+
+def test_theme_is_one_button_that_swaps_sun_and_moon():
+    # Peticion de Iker: un solo boton, no uno para claro y otro para oscuro
+    assert len(re.findall(r'<button[^>]*id="theme"', HTML)) == 1
+    assert 'class="rays"' in HTML and 'class="cut"' in HTML          # el sol y el recorte que lo vuelve luna
+    ui = i18n()["es"]["ui"]
+    assert "toLight" in ui and "toDark" in ui
+    assert "themeDark" not in ui and "themeLight" not in ui
+
+
+def test_every_text_key_used_by_the_page_exists():
+    ui = set(i18n()["es"]["ui"])
+    # t("clave") o t("clave", {...}). Las claves que se construyen, como t("step" + n), van aparte
+    used = set(re.findall(r'\bt\("(\w+)"\s*[,)]', HTML)) | set(re.findall(r'data-t="(\w+)"', HTML))
+    assert len(used) > 80
+    assert used <= ui, sorted(used - ui)
+    # Claves que se construyen: los cinco pasos del metodo, los nombres de los pesos y los tramos de importe
+    built = {f"step{n}{suffix}" for n in range(1, 6) for suffix in ("", "t")}
+    built |= {"wTechnology", "wScope", "wCountry", "wValue", "wDeadline", "sizeS", "sizeM", "sizeL", "sizeXL", "sizeNone"}
+    assert built <= ui, sorted(built - ui)
+
+
+def test_animations_stop_for_people_who_ask_for_less_motion():
+    # Toda animacion vive dentro de un bloque "prefers-reduced-motion: no-preference"
+    css = re.search(r"<style>(.*?)</style>", HTML, flags=re.S).group(1)
+    outside = re.sub(r"@media \(prefers-reduced-motion: no-preference\) \{.*?\n\}", "", css, flags=re.S)
+    assert "animation:" not in outside and "@keyframes" not in outside
+    assert 'matchMedia("(prefers-reduced-motion: reduce)")' in HTML
+
+
+def test_radar_plot_links_every_dot_to_its_tender():
+    assert "function radarPlot(" in HTML
+    assert re.search(r'svg\("a",\s*\{\s*class: "blip', HTML)       # cada punto es un enlace: se puede abrir con teclado
+    assert "aria-label" in HTML

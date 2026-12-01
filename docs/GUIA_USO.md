@@ -23,10 +23,21 @@ que son datos de demostración y de su fecha.
 
 ## El dashboard
 
-1. Elige un perfil de empresa arriba. La lista cambia: cada licitación tiene un
-   score distinto para cada perfil.
-2. Pulsa una fila. A la derecha ves por qué tiene ese score, punto por punto.
-3. "Mostrar" permite ver también las descartadas y las pendientes de análisis.
+Tiene cinco páginas. Se cambia de una a otra con el menú de arriba.
+
+- **Radar.** La portada. Cada punto es una licitación: cuanto más cerca del
+  centro, mejor encaja con el perfil. El sector es la tecnología y el tamaño es
+  el importe. Elige el perfil de empresa a la izquierda.
+- **Licitaciones.** La lista completa, con filtros por etiqueta, país,
+  tecnología y texto.
+- **Ficha.** Al pulsar un punto o una fila se abre la licitación, con el motivo
+  de cada punto del score.
+- **Mercado.** Qué se compra, dónde, cuándo cierra y de qué tamaño. Al pulsar
+  una barra se abre la lista con ese filtro.
+- **Método.** Cómo funciona el radar, cuánto acierta la IA y qué fallos tiene.
+
+Arriba a la derecha hay dos botones: el idioma (castellano, inglés, catalán) y
+el tema claro u oscuro.
 
 ## Uso diario
 

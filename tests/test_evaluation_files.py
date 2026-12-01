@@ -63,3 +63,17 @@ def test_readmes_do_not_point_to_private_notes():
 
 def test_every_tender_of_the_sample_has_a_reference(results):
     assert results["sample"]["labelled"] == results["sample"]["size"] == 60
+
+
+def test_page_shows_the_same_numbers(results):
+    import re
+    html = (FOLDER.parent / "radar" / "dashboard" / "index.html").read_text(encoding="utf-8")
+    shown = json.loads(re.search(r'<script type="application/json" id="facts">(.*?)</script>', html, flags=re.S).group(1))
+    fields = results["fields"]
+    assert shown["evaluation"] == {
+        "sample": results["sample"]["size"],
+        "technology": {"ai": round(fields["technology"]["ai"]["accuracy"] * 100),
+                       "cpv": round(fields["technology"]["cpv"]["accuracy"] * 100)},
+        "scope": {"ai": round(fields["scope"]["ai"]["accuracy"] * 100),
+                  "cpv": round(fields["scope"]["cpv"]["accuracy"] * 100)},
+    }
