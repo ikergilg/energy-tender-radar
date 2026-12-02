@@ -54,3 +54,8 @@ def test_the_published_branch_is_replaced_not_grown():
 def test_a_failed_pipeline_stops_the_job():
     # Ningun paso ignora los errores: si radar run falla, no se publica una web vacia
     assert "continue-on-error" not in WORKFLOW and "|| true" not in WORKFLOW
+
+
+def test_the_state_carries_the_pending_placsp_tenders():
+    # PLACSP se descarga por fechas: sin esto, lo que la IA no extrae hoy se pierde manana
+    assert "radar snapshot --out site/state/snapshot.json --with-pending" in WORKFLOW

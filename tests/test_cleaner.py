@@ -172,3 +172,21 @@ def test_clean_tender_adds_budget_in_euros():
 
 def test_clean_tender_without_rates_leaves_euros_empty():
     assert clean_tender({"id": "T1", "title": "x", "budget": 5.0, "currency": "CZK"})["budget_eur"] is None
+
+
+def test_clean_file_name_says_the_source_when_it_is_not_ted(tmp_path):
+    import json
+    from radar.processing.cleaner import process_raw_file
+    rows = [{"id": "X1", "title": "Obra", "cpv_codes": ["09310000"], "country": "ESP"}]
+    for name in ("tenders_ted_20261202_051700.json", "tenders_placsp_20261202_051700.json"):
+        (tmp_path / name).write_text(json.dumps(rows), encoding="utf-8")
+    ted = process_raw_file(tmp_path / "tenders_ted_20261202_051700.json", tmp_path / "out")
+    placsp = process_raw_file(tmp_path / "tenders_placsp_20261202_051700.json", tmp_path / "out")
+    assert ted.name == "tenders_clean_20261202_051700.json"
+    assert placsp.name == "tenders_clean_placsp_20261202_051700.json"
+
+
+def test_clean_tender_keeps_the_ted_procedure_id():
+    from radar.processing.cleaner import clean_tender
+    assert clean_tender({"id": "A", "title": "x", "procedure_id": "uuid-a"})["procedure_id"] == "uuid-a"
+    assert clean_tender({"id": "A", "title": "x"})["procedure_id"] == ""

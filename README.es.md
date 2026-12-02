@@ -5,9 +5,10 @@
 
 **¿Qué licitaciones públicas de energía de la UE merecen una oferta de mi empresa?**
 
-El radar descarga todas las licitaciones de energía abiertas en TED, el diario
-oficial de licitaciones de la Unión Europea. Una IA lee cada una y extrae dos
-hechos. Después, código normal da a cada licitación un score de 0 a 100 para
+El radar descarga todas las licitaciones de energía abiertas de dos fuentes:
+TED, el diario oficial de licitaciones de la Unión Europea, y PLACSP, la
+Plataforma de Contratación del Sector Público, para las licitaciones españolas
+que no llegan a TED por tamaño. Una IA lee cada una y extrae dos hechos. Después, código normal da a cada licitación un score de 0 a 100 para
 un perfil de empresa, con un motivo por cada punto.
 
 **Demo en línea:** https://ikergilg.github.io/energy-tender-radar/ (se actualiza cada día)
@@ -31,7 +32,8 @@ llamar a la IA.
 
 ```mermaid
 flowchart LR
-    TED[API de TED<br/>licitaciones abiertas] --> CLEAN[Limpieza<br/>control de calidad<br/>importes en EUR]
+    TED[API de TED<br/>UE, sobre los umbrales] --> CLEAN[Limpieza<br/>control de calidad<br/>importes en EUR]
+    PLACSP[Datos abiertos de PLACSP<br/>España, bajo los umbrales] --> CLEAN
     CLEAN --> DB[(SQLite)]
     DB --> LLM[La IA extrae<br/>tecnología y alcance]
     LLM --> DB
@@ -52,13 +54,17 @@ Sin instalar Python, con Docker:
     docker compose up
 
 `radar demo` no necesita clave ni descarga: el paquete incluye licitaciones
-reales de TED ya extraídas. Para trabajar con datos propios:
+reales ya extraídas. Para trabajar con datos propios:
 
     radar run        # descarga, limpia, guarda y extrae hechos con IA
     radar serve      # dashboard con tus datos
     radar export     # CSV para Power BI, con el score de un perfil
 
 Cada orden acepta `--help`. La guía completa está en [docs/GUIA_USO.md](docs/GUIA_USO.md).
+
+El primer `radar run` lee los últimos 30 días de PLACSP: unos 170 ficheros y
+unos 2 GB, que tardaron unos 10 minutos en una prueba real. Después solo lee lo nuevo, unos 100 MB por
+día laborable. `radar run --placsp-days 0` no descarga PLACSP.
 
 ### Configuración
 
@@ -200,7 +206,7 @@ rutas relativas `.json` en los dos sitios.
 
 ## Decisiones de diseño
 
-[docs/decisiones.md](docs/decisiones.md) recoge más de 60 decisiones. Cada una tiene
+[docs/decisiones.md](docs/decisiones.md) recoge casi 80 decisiones. Cada una tiene
 su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 
 - Hechos de listas cerradas en vez de un score opinado por la IA.
@@ -210,27 +216,40 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 - Una sola página sin librerías y sin `innerHTML`: el texto de una licitación
   nunca se ejecuta como código.
 - Cada extracción se guarda al producirse: un corte no pierde nada.
+- Una fila de PLACSP se oculta como duplicado solo si TED ha dado de verdad la
+  misma licitación. Fiarse de la marca "enviada a TED" perdía 2 de 5
+  licitaciones reales en una comprobación.
 - Los importes se pasan a euros con los tipos de referencia del BCE.
 
 ## Límites reconocidos
 
-- **Solo TED.** TED publica las licitaciones que superan los umbrales europeos.
-  Para una instaladora pequeña, la mayoría de las licitaciones locales no
-  están ahí. Una fuente nacional es el siguiente paso.
+- **Una sola fuente nacional.** TED publica las licitaciones que superan los
+  umbrales europeos. Por debajo, el radar solo lee España (PLACSP). Las
+  licitaciones pequeñas de otros países siguen sin estar. Los contratos
+  menores españoles tampoco: son otro conjunto de datos.
+- **Las licitaciones españolas traen poco texto.** PLACSP da el título y los
+  nombres de los lotes, sin descripción. El acierto de la IA se midió solo con
+  licitaciones de TED; con licitaciones de PLACSP aún no se ha medido.
+- **La misma licitación en las dos fuentes.** Una licitación española sobre el
+  umbral está en TED y en PLACSP. El radar se queda con la fila de TED y oculta
+  la de PLACSP, por el identificador del procedimiento en TED o por título y
+  plazo. PLACSP publica uno o dos días antes: durante ese tiempo la licitación
+  se ve como fila de PLACSP.
 - **Perfiles de ejemplo.** Los tres perfiles son ilustrativos. Ninguna empresa
   real los ha validado.
 - **Cuota gratuita de IA.** Unas 120 extracciones al día con el prompt actual
   (200.000 tokens al día, unos 1.650 por licitación). TED publica unas 47
-  licitaciones de energía nuevas cada día laborable. Van primero las
-  licitaciones nuevas de los países de los perfiles.
+  licitaciones de energía nuevas cada día laborable, y PLACSP añade unas 10.
+  Van primero las licitaciones nuevas de los países de los perfiles, y las dos
+  fuentes se turnan: ninguna se queda con toda la cuota.
 - **Evaluación pequeña**, con un modelo como referencia. Ver arriba.
 
 ## Estructura
 
 | Carpeta | Contenido |
 | --- | --- |
-| `radar/ingestion/` | Descarga de TED, con reintentos |
-| `radar/processing/` | Limpieza, control de calidad, euros y base de datos SQLite |
+| `radar/ingestion/` | Descargas de TED y de PLACSP, con reintentos y límites de tamaño |
+| `radar/processing/` | Limpieza, control de calidad, euros, duplicados entre fuentes y base de datos SQLite |
 | `radar/ai_layer/` | Orden de prioridad, extracción con IA y validación |
 | `radar/scoring/` | Perfiles de empresa, score y lectura del radar |
 | `radar/dashboard/` | API con FastAPI y una página web sin librerías: radar, lista, ficha, perfil propio, mercado y método |
@@ -238,7 +257,7 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 | `radar/site.py` | Exportación a web estática |
 | `radar/cli.py` | La orden `radar` |
 | `sql/consultas.sql` | Consultas de análisis sobre la base de datos |
-| `tests/` | Unos 400 tests automáticos. No llaman a TED ni a la IA |
+| `tests/` | Unos 500 tests automáticos. No salen a la red: una protección bloquea cualquier petición |
 
 ## Tests
 
@@ -247,10 +266,17 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 
 Se ejecutan en GitHub Actions, en Linux y Windows, con Python 3.11 y 3.13.
 
-## Fuente de datos
+## Fuentes de datos
 
-TED (Tenders Electronic Daily), https://ted.europa.eu, el diario oficial de la
-contratación pública de la Unión Europea.
+- TED (Tenders Electronic Daily), https://ted.europa.eu, el diario oficial de
+  la contratación pública de la Unión Europea.
+- PLACSP (Plataforma de Contratación del Sector Público), ficheros de datos
+  abiertos publicados en https://www.hacienda.gob.es (Gobierno Abierto, Datos
+  Abiertos). Origen de los datos: Ministerio de Hacienda. Los ficheros se
+  reutilizan con las condiciones del aviso legal del Ministerio: se cita la
+  fuente, la página enseña la fecha de los datos, y el Ministerio no participa
+  en este proyecto ni lo apoya. Lo medido sobre la fuente real está en
+  [docs/fuente-placsp.md](docs/fuente-placsp.md).
 
 En el CSV de `radar export`, el presupuesto va en la moneda de cada licitación
 (columna `moneda`). Filtra o agrupa por moneda antes de sumar.

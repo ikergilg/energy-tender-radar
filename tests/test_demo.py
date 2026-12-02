@@ -102,3 +102,61 @@ def test_bundled_demo_file_loads_and_gives_a_radar_for_every_profile():
     assert db.count_tenders() > 0
     for profile in load_profiles().values():
         assert len(build_radar(profile)) > 0
+
+
+# --- Estado de la demo en linea: licitaciones de PLACSP pendientes y fechas de descarga ---
+
+def placsp(tender_id, **extra):
+    return {**tender(tender_id), "source": "PLACSP", "link": f"https://contrataciondelestado.es/{tender_id}",
+            "description": "Lotes: Lote 1; Lote 2", **extra}
+
+
+def test_plain_snapshot_has_no_pending_tenders_and_no_download_dates():
+    """El archivo de demostracion del paquete solo lleva licitaciones ya extraidas."""
+    db.insert_tenders([tender("A"), placsp("PLACSP-1")])
+    db.save_extractions([extraction("A")])
+    db.set_meta("placsp_since:perfiles", "2026-11-30T20:00:00+01:00")
+    snapshot = demo.build_snapshot(TODAY)
+    assert [t["id"] for t in snapshot["tenders"]] == ["A"]
+    assert "meta" not in snapshot
+
+
+def test_state_snapshot_keeps_pending_placsp_tenders_with_their_description():
+    """PLACSP se descarga por fechas: lo que no viaje en la foto no vuelve a bajarse."""
+    db.insert_tenders([tender("A"), tender("TED-PENDING"), placsp("PLACSP-1"),
+                       placsp("PLACSP-OLD", deadline="2026-11-01")])
+    db.save_extractions([extraction("A")])
+    snapshot = demo.build_snapshot(TODAY, with_pending=True)
+    by_id = {t["id"]: t for t in snapshot["tenders"]}
+    # La pendiente de TED no viaja: TED se descarga entero cada dia
+    assert set(by_id) == {"A", "PLACSP-1"}
+    assert by_id["PLACSP-1"]["description"] == "Lotes: Lote 1; Lote 2"
+    assert "description" not in by_id["A"]
+
+
+def test_state_snapshot_carries_the_download_dates_and_load_restores_them(tmp_path, monkeypatch):
+    db.insert_tenders([placsp("PLACSP-1")])
+    db.set_meta("placsp_since:perfiles", "2026-11-30T20:00:00+01:00")
+    snapshot = demo.build_snapshot(TODAY, with_pending=True)
+    assert snapshot["meta"] == {"placsp_since:perfiles": "2026-11-30T20:00:00+01:00"}
+
+    path = tmp_path / "estado.json"
+    path.write_text(json.dumps(snapshot), encoding="utf-8")
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
+    assert demo.load_demo(path) is True
+    assert db.get_meta("placsp_since:perfiles") == "2026-11-30T20:00:00+01:00"
+    restored = db.tenders_without_extraction("v1")
+    assert [(t["id"], t["source"], t["description"]) for t in restored] == [
+        ("PLACSP-1", "PLACSP", "Lotes: Lote 1; Lote 2")]
+
+
+def test_load_ignores_meta_keys_that_are_not_download_dates(tmp_path, monkeypatch):
+    """El archivo de estado sale de una rama publica: solo se aceptan las claves esperadas."""
+    path = tmp_path / "estado.json"
+    path.write_text(json.dumps({"demo_date": TODAY, "tenders": [tender("A")], "extractions": [],
+                                "meta": {"placsp_since:perfiles": "2026-11-30T20:00:00+01:00",
+                                         "otra_clave": "x"}}), encoding="utf-8")
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
+    demo.load_demo(path)
+    assert db.get_meta("otra_clave") is None
+    assert db.get_meta("placsp_since:perfiles") == "2026-11-30T20:00:00+01:00"

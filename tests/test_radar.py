@@ -43,7 +43,7 @@ def test_rows_carry_facts_score_and_reasons():
     assert set(row) == {"id", "title", "title_es", "title_en", "title_ca", "summary_es", "summary_en",
                         "summary_ca", "country", "authority", "publication_date", "deadline", "budget",
                         "currency", "budget_eur", "contract_nature", "link", "technology", "scope",
-                        "capacity_kw", "score", "label", "reasons"}
+                        "capacity_kw", "source", "score", "label", "reasons"}
     assert row["link"] == "https://ted/A" and row["title_es"] == "es A" and row["capacity_kw"] == 500.0
     assert row["label"] == "fit" and row["reasons"][0] == {"code": "technology_match", "points": 35}
 
@@ -79,3 +79,10 @@ def test_the_same_tender_scores_differently_for_another_profile():
                                    "scopes": ["commodity"], "countries": {"home": ["Spain"]}})
     assert build_radar(EPC, TODAY)[0]["label"] == "discarded"
     assert build_radar(supplier, TODAY)[0]["label"] == "fit"
+
+
+def test_rows_say_which_source_they_come_from():
+    db.insert_tenders([tender("123-2026", source="TED-Europa"), tender("PLACSP-1", source="PLACSP"),
+                       tender("OLD-ROW")])
+    by_id = {row["id"]: row["source"] for row in build_radar(EPC, TODAY)}
+    assert by_id == {"123-2026": "TED-Europa", "PLACSP-1": "PLACSP", "OLD-ROW": None}

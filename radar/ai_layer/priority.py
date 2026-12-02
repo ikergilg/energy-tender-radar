@@ -1,9 +1,10 @@
 """
 Orden de prioridad para la extraccion con IA.
 
-La cuota diaria de IA es limitada (unas 100 extracciones) y hay mas de mil
+La cuota diaria de IA es limitada (unas 120 extracciones) y hay mas de mil
 licitaciones abiertas. Estas reglas deciden, sin gastar cuota, cuales se
-envian primero y cuales no se envian nunca.
+envian primero, cuales no se envian nunca y como se reparte la cuota entre
+las fuentes (TED y PLACSP).
 """
 from collections.abc import Collection
 
@@ -38,3 +39,28 @@ def prioritize(
     )
     open_tenders.sort(key=lambda t: t.get("country") not in preferred)
     return open_tenders
+
+
+def take_turns(tenders: list[dict]) -> list[dict]:
+    """
+    Reparte la cuota entre las fuentes: una licitacion de cada fuente, por turnos.
+
+    Recibe la lista ya ordenada por prioridad y conserva ese orden dentro de
+    cada fuente. Sin esto, una fuente con muchas licitaciones recientes (PLACSP
+    al empezar, con unas 300 de golpe) dejaria a la otra sin cuota durante dias.
+
+    El reparto vale para cualquier corte de la lista: la cuota puede acabarse
+    antes de lo previsto. Cuando una fuente se queda sin pendientes, la otra
+    usa toda la cuota que sobra.
+    """
+    queues: dict[str | None, list[dict]] = {}
+    for tender in tenders:
+        queues.setdefault(tender.get("source"), []).append(tender)
+    ordered = []
+    position = 0
+    while len(ordered) < len(tenders):
+        for queue in queues.values():
+            if position < len(queue):
+                ordered.append(queue[position])
+        position += 1
+    return ordered

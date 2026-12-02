@@ -1,0 +1,173 @@
+# La fuente PLACSP: qué es, qué se midió y qué no se pudo confirmar
+
+Investigación hecha el 2026-12-02 con las páginas oficiales y con datos reales
+descargados ese día. Las decisiones que salen de aquí están en
+[decisiones.md](decisiones.md), de la 68 a la 79.
+
+## Qué es
+
+PLACSP es la Plataforma de Contratación del Sector Público de España. Publica
+datos abiertos de todas las licitaciones como ficheros de sindicación ATOM. Los
+datos de cada licitación van dentro, en el formato CODICE.
+
+Páginas oficiales consultadas:
+
+- Página de datos abiertos de la plataforma:
+  https://contrataciondelsectorpublico.gob.es/wps/portal/DatosAbiertos
+- Portal de datos abiertos del Ministerio de Hacienda, con los ficheros:
+  https://www.hacienda.gob.es/es-ES/GobiernoAbierto/Datos%20Abiertos/Paginas/licitaciones_plataforma_contratacion.aspx
+- Especificación del formato (versión 1.10, de 17/09/2024, 250 páginas):
+  https://contrataciondelsectorpublico.gob.es/datosabiertos/especificacion-sindicacion.pdf
+- Ficha en el catálogo nacional, datos.gob.es: frecuencia diaria, tarifa
+  gratuita, y las condiciones de uso apuntan al aviso legal del Ministerio.
+
+## Los ficheros que usa el radar
+
+El Ministerio publica seis conjuntos de datos. El radar lee dos:
+
+| Conjunto | Dirección actual | Clave en el código |
+| --- | --- | --- |
+| Licitaciones de los perfiles del contratante alojados en la plataforma, sin contratos menores | `https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3.atom` | `perfiles` |
+| Licitaciones de las plataformas agregadas (comunidades con plataforma propia), sin contratos menores | `https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores.atom` | `agregadas` |
+
+Quedan fuera los contratos menores, los encargos a medios propios, las
+consultas preliminares de mercado y la lista de órganos de contratación.
+
+## Formato, según la especificación oficial
+
+- Cada fichero tiene 500 entradas como máximo. El enlace `rel="next"` lleva al
+  fichero anterior en el tiempo.
+- Las entradas van ordenadas por su fecha `updated`, de la más reciente a la
+  más antigua, también de un fichero al siguiente (apartado 3.2).
+- La misma licitación sale una vez por cada cambio. Solo cuenta la entrada más
+  reciente (apartado 3.3.2).
+- Una licitación que deja de estar en la plataforma sale como
+  `at:deleted-entry`, con su fecha (apartado 3.1.2).
+- El estado va en `ContractFolderStatusCode`: `PRE` anuncio previo, `PUB` en
+  plazo, `EV` pendiente de adjudicación, `ADJ` adjudicada, `RES` resuelta,
+  `ANUL` anulada.
+- `UUID schemeName="TED"` es el identificador del anuncio en TED. Es
+  obligatorio desde el 31/01/2024 para todo anuncio publicado en TED.
+- `OverThresholdIndicator` dice si el contrato supera el umbral europeo.
+- No hay un campo de descripción. El texto disponible es el título (objeto del
+  contrato) y los nombres de los lotes.
+
+## Lo medido con datos reales (2026-12-02)
+
+Tamaño y frecuencia:
+
+| Medida | `perfiles` | `agregadas` |
+| --- | --- | --- |
+| Tamaño de un fichero de 500 entradas | de 14 a 17 MB | de 4 a 5,5 MB |
+| Entradas de un lote | lunes 30/11: 3.176, en 7 ficheros, unos 100 MB | lote del 02/12 (día y medio): 1.569, en 4 ficheros, unos 16 MB |
+| Hora de publicación del lote diario | sobre las 20:15, hora peninsular | sobre las 03:00 |
+| Tiempo de descarga por fichero | de 3 a 4 segundos | de 1 a 3 segundos |
+
+- El servidor no comprime los ficheros, aunque el cliente lo pida.
+- El servidor contesta bien a las peticiones `GET`. Las peticiones `HEAD`
+  recibieron un corte de conexión las dos veces que se probaron.
+- Los enlaces `next` de dentro de los ficheros apuntan al dominio antiguo
+  (`contrataciondelestado.es`). El radar usa siempre el dominio de la página
+  oficial y solo toma del enlace el nombre del fichero.
+
+Contenido de un día (`perfiles`, 30/11):
+
+- 88 entradas de 3.176 tienen un CPV de energía (2,8 %).
+- De esas 88, 15 están en plazo. El resto son resueltas, adjudicadas o
+  pendientes de adjudicación.
+- Una entrada de energía pesa 26 KB de mediana. La mayor, 115 KB.
+
+Prueba de `radar run` con la ventana de 30 días (2026-12-02, sin IA):
+
+| Medida | Resultado |
+| --- | --- |
+| Ficheros leídos | 172 |
+| Entradas leídas | 83.558 |
+| Tiempo total de `radar run` (TED incluido) | 9 minutos y 27 segundos |
+| Tamaño descargado | unos 2 GB. Es una estimación por el tamaño medio de los ficheros: no se midió byte a byte |
+| Licitaciones de energía en estado `PUB` y abiertas a cualquier empresa | 230 |
+| Ocultas por estar también en TED | 53 (52 por el identificador de TED y 1 por título y plazo) |
+| Filas de PLACSP que se quedan | 177 |
+| De ellas, con el plazo sin vencer | 104 (el radar ya no enseña las otras 73) |
+| Importe mediano | unos 154.000 EUR. 123 de 175 están por debajo de 300.000 EUR |
+
+Antigüedad de las 104 que siguen en plazo, en días desde su publicación: 34 de
+0 a 7 días, 36 de 8 a 14, 20 de 15 a 21, 9 de 22 a 30 y 5 de más de 30. La
+cola es corta: una ventana de 30 días recoge casi todas, y alguna licitación
+con un plazo muy largo puede quedar fuera.
+
+Una segunda ejecución sobre la misma base, minutos después, leyó 2 ficheros y
+tardó 7 segundos: la descarga por fechas funciona.
+
+Los cinco casos conocidos salieron como se esperaba: tres ocultos como
+duplicados (están en TED) y dos a la vista (TED los tiene, pero la descarga de
+TED del radar no los trae).
+
+Duplicados con TED:
+
+- El `UUID schemeName="TED"` de PLACSP es el campo `procedure-identifier` de
+  TED. Comprobado con la API de TED en 4 licitaciones de 4.
+- La licitación `LIC-13234` tenía la marca de TED en PLACSP el 29/11 y salió en
+  TED el 01/12: PLACSP va uno o dos días por delante.
+- De 5 licitaciones de energía en plazo que PLACSP marca como enviadas a TED o
+  sobre el umbral, 3 estaban en la descarga de TED del radar y 2 no:
+  - `831646-2026` (electrificación en un aeropuerto, 5,8 M EUR): en TED no trae
+    plazo por lote, y la consulta del radar a TED pide ese plazo.
+  - `806741-2026` (alumbrado público, 3,2 M EUR): en TED tiene otros CPV, que
+    el filtro de energía no recoge. Además venía del fichero `agregadas`, sin
+    marca de TED.
+- Por eso la regla final oculta una fila de PLACSP solo si TED nos ha dado la
+  misma licitación (decisión 70).
+
+## Condiciones de reutilización
+
+Aviso legal del Ministerio de Hacienda
+(https://www.hacienda.gob.es/es-ES/Paginas/AvisoLegal.aspx), apartado
+"Condiciones generales para la reutilización de información". Permite la
+reutilización con fines comerciales y no comerciales. Condiciones:
+
+- No desnaturalizar el sentido de la información.
+- Citar la fuente. El aviso propone: "Origen de los datos: Ministerio de
+  Hacienda".
+- Mencionar la fecha de la última actualización, si el documento original la
+  incluye.
+- No indicar ni sugerir que el Ministerio participa, patrocina o apoya la
+  reutilización.
+- Conservar los metadatos de fecha de actualización y de condiciones de
+  reutilización.
+
+El Ministerio no garantiza la continuidad de los ficheros, ni en contenido ni
+en forma. El radar cumple las condiciones en el pie de la página y en los
+README (decisión 78).
+
+Normas que cita la plataforma: Ley 37/2007, de 16 de noviembre, sobre
+reutilización de la información del sector público, y Real Decreto 1495/2011,
+de 24 de octubre.
+
+## Lo que no se pudo confirmar
+
+- **El lote del 01/12 de `perfiles`.** El 02/12 a las 20:20 el fichero seguía
+  con fecha del 30/11 a las 20:15. La página oficial dice que se actualiza
+  cada día. El fichero `agregadas` sí tenía el lote del 02/12. No sé si fue un
+  fallo de ese día o si pasa a menudo. El radar lo tolera: baja lo que haya.
+- **La descarga desde GitHub Actions.** Todas las pruebas salieron de un
+  ordenador en España. No sé si el servidor contesta igual a las máquinas de
+  GitHub, ni si limita el número de peticiones. Si no contesta, la tarea
+  diaria sigue con TED y termina como `partial`.
+- **Los ids de los dos ficheros.** Los números parecen de la misma serie, pero
+  no hay prueba de que no se repitan. Por eso cada fichero tiene su prefijo
+  (`PLACSP-` y `PLACSP-AG-`).
+- **El código de procedimiento 14.** Sale en los datos y no está en la lista
+  oficial 2.07. El radar lo trata como un procedimiento abierto.
+- **La cobertura real de España.** No he contado qué parte de las
+  licitaciones españolas de energía llega a estos dos ficheros. La ley manda
+  publicar en la plataforma o en una plataforma autonómica agregada, pero no
+  lo he medido.
+- **El acierto de la IA con licitaciones de PLACSP.** El examen de 60
+  licitaciones es de TED. Con PLACSP la IA recibe menos texto. La prueba con
+  IA real del 02/12 no sirvió: la cuota gratuita del día se agotó en la
+  segunda licitación, que era la primera de PLACSP. Sí se vio el reparto por
+  turnos: primero una de TED y después una de PLACSP.
+- **La especificación entera.** Leí los apartados de paginación, entradas
+  repetidas, entradas borradas e identificador de TED. El resto de la
+  estructura sale de entradas reales y de las listas de códigos oficiales.

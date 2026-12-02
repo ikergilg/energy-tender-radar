@@ -530,7 +530,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "update": "Actualizar datos",
    "updating": "Actualizando...",
    "demoBanner": "Datos de demostración del {date}. Para descargar datos reales, ejecuta",
-   "eyebrow": "{open} licitaciones abiertas en TED · datos del {date}",
+   "eyebrow": "{open} licitaciones abiertas en TED y PLACSP · datos del {date}",
    "heroMany": "encajan con",
    "heroOne": "encaja con",
    "heroLead": "Una IA lee cada licitación y extrae dos hechos: qué tecnología es y qué se compra. El código pone la nota y enseña el motivo de cada punto.",
@@ -581,7 +581,8 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "discardedNote": "Descartada antes de puntuar",
    "summary": "Qué se compra, según la IA",
    "noSummary": "Sin resumen todavía.",
-   "data": "Datos de TED",
+   "data": "Datos de la licitación",
+   "source": "Fuente",
    "authority": "Organismo",
    "country": "País",
    "technology": "Tecnología",
@@ -593,18 +594,20 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "published": "Publicada",
    "deadline": "Plazo",
    "openTed": "Ver en TED",
+   "openPlacsp": "Ver en la plataforma de contratación",
    "notFoundTitle": "Esta página no existe",
    "notFoundText": "Puede que la licitación ya haya cerrado.",
    "goHome": "Ir al radar",
    "loading": "Cargando el radar...",
    "emptyTitle": "Todavía no hay licitaciones",
    "emptyDemo": "Para ver el radar con datos de demostración, ejecuta",
-   "emptyRun": "Para descargar las licitaciones abiertas de TED, ejecuta",
+   "emptyRun": "Para descargar las licitaciones abiertas de TED y PLACSP, ejecuta",
    "errorLoad": "No se ha podido cargar el radar.",
    "retry": "Reintentar",
    "alreadyRunning": "Ya hay una actualización en marcha.",
    "runFailed": "No se ha podido lanzar la actualización.",
-   "footData": "Datos: TED, diario oficial de licitaciones de la UE",
+   "footData": "Datos: TED, diario oficial de licitaciones de la UE, y PLACSP. Origen de los datos de España: Ministerio de Hacienda",
+   "footPlacsp": "Datos de PLACSP actualizados el {date}",
    "footCode": "Código abierto en GitHub",
    "marketTitle": "El mercado, hoy",
    "marketLead": "Lo que el sector público de la UE compra ahora mismo en energía. Pulsa una barra para ver sus licitaciones.",
@@ -630,7 +633,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "methodLead": "Pedir a una IA una nota del 1 al 5 da un número que nadie puede comprobar. Aquí la IA solo extrae hechos, y la nota la pone código normal, a la vista.",
    "stepsTitle": "El recorrido de una licitación",
    "step1": "Descarga",
-   "step1t": "Cada día se descargan de TED todas las licitaciones de energía con el plazo abierto.",
+   "step1t": "Cada día se descargan las licitaciones de energía con el plazo abierto: de TED, las de toda la UE; de PLACSP, las españolas que no llegan a TED.",
    "step2": "Limpieza",
    "step2t": "Control de calidad, e importes pasados a euros con los tipos del BCE.",
    "step3": "Hechos",
@@ -700,6 +703,10 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "privacyNote": "Tu perfil se guarda solo en este navegador.",
    "exportCsv": "Exportar CSV"
   },
+  "sources": {
+   "TED-Europa": "TED · Unión Europea",
+   "PLACSP": "PLACSP · Plataforma de Contratación del Sector Público"
+  },
   "labels": {
    "fit": "Encaja",
    "review": "A revisar",
@@ -759,7 +766,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "update": "Update data",
    "updating": "Updating...",
    "demoBanner": "Demo data from {date}. To download real data, run",
-   "eyebrow": "{open} open tenders on TED · data from {date}",
+   "eyebrow": "{open} open tenders on TED and PLACSP · data from {date}",
    "heroMany": "fit",
    "heroOne": "fits",
    "heroLead": "An AI reads each tender and extracts two facts: which technology it is and what is being bought. Code gives the score and shows the reason for every point.",
@@ -810,7 +817,8 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "discardedNote": "Discarded before scoring",
    "summary": "What is being bought, according to the AI",
    "noSummary": "No summary yet.",
-   "data": "TED data",
+   "data": "Tender data",
+   "source": "Source",
    "authority": "Authority",
    "country": "Country",
    "technology": "Technology",
@@ -822,18 +830,20 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "published": "Published",
    "deadline": "Deadline",
    "openTed": "Open on TED",
+   "openPlacsp": "Open on the procurement platform",
    "notFoundTitle": "This page does not exist",
    "notFoundText": "The tender may have closed already.",
    "goHome": "Go to the radar",
    "loading": "Loading the radar...",
    "emptyTitle": "No tenders yet",
    "emptyDemo": "To see the radar with demo data, run",
-   "emptyRun": "To download the open tenders from TED, run",
+   "emptyRun": "To download the open tenders from TED and PLACSP, run",
    "errorLoad": "The radar could not be loaded.",
    "retry": "Try again",
    "alreadyRunning": "An update is already running.",
    "runFailed": "The update could not be started.",
-   "footData": "Data: TED, the EU's official tender journal",
+   "footData": "Data: TED, the EU's official tender journal, and PLACSP. Source of the Spanish data: Ministerio de Hacienda",
+   "footPlacsp": "PLACSP data updated on {date}",
    "footCode": "Open source on GitHub",
    "marketTitle": "The market, today",
    "marketLead": "What the EU public sector is buying in energy right now. Click a bar to see its tenders.",
@@ -859,7 +869,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "methodLead": "Asking an AI for a grade from 1 to 5 gives a number nobody can check. Here the AI only extracts facts, and plain, visible code gives the score.",
    "stepsTitle": "The path of a tender",
    "step1": "Download",
-   "step1t": "Every day, all open energy tenders are downloaded from TED.",
+   "step1t": "Every day, the open energy tenders are downloaded: from TED, those of the whole EU; from PLACSP, the Spanish ones that never reach TED.",
    "step2": "Cleaning",
    "step2t": "Quality check, and amounts converted to euros with ECB rates.",
    "step3": "Facts",
@@ -929,6 +939,10 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "privacyNote": "Your profile is stored only in this browser.",
    "exportCsv": "Export CSV"
   },
+  "sources": {
+   "TED-Europa": "TED · European Union",
+   "PLACSP": "PLACSP · Spain's public procurement platform"
+  },
   "labels": {
    "fit": "Fit",
    "review": "To review",
@@ -988,7 +1002,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "update": "Actualitza les dades",
    "updating": "Actualitzant...",
    "demoBanner": "Dades de demostració del {date}. Per descarregar dades reals, executa",
-   "eyebrow": "{open} licitacions obertes a TED · dades del {date}",
+   "eyebrow": "{open} licitacions obertes a TED i PLACSP · dades del {date}",
    "heroMany": "encaixen amb",
    "heroOne": "encaixa amb",
    "heroLead": "Una IA llegeix cada licitació i n'extreu dos fets: quina tecnologia és i què es compra. El codi posa la nota i ensenya el motiu de cada punt.",
@@ -1039,7 +1053,8 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "discardedNote": "Descartada abans de puntuar",
    "summary": "Què es compra, segons la IA",
    "noSummary": "Encara sense resum.",
-   "data": "Dades de TED",
+   "data": "Dades de la licitació",
+   "source": "Font",
    "authority": "Organisme",
    "country": "País",
    "technology": "Tecnologia",
@@ -1051,18 +1066,20 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "published": "Publicada",
    "deadline": "Termini",
    "openTed": "Veure a TED",
+   "openPlacsp": "Veure a la plataforma de contractació",
    "notFoundTitle": "Aquesta pàgina no existeix",
    "notFoundText": "Pot ser que la licitació ja hagi tancat.",
    "goHome": "Ves al radar",
    "loading": "Carregant el radar...",
    "emptyTitle": "Encara no hi ha licitacions",
    "emptyDemo": "Per veure el radar amb dades de demostració, executa",
-   "emptyRun": "Per descarregar les licitacions obertes de TED, executa",
+   "emptyRun": "Per descarregar les licitacions obertes de TED i PLACSP, executa",
    "errorLoad": "No s'ha pogut carregar el radar.",
    "retry": "Torna-ho a provar",
    "alreadyRunning": "Ja hi ha una actualització en marxa.",
    "runFailed": "No s'ha pogut llançar l'actualització.",
-   "footData": "Dades: TED, diari oficial de licitacions de la UE",
+   "footData": "Dades: TED, diari oficial de licitacions de la UE, i PLACSP. Origen de les dades d'Espanya: Ministerio de Hacienda",
+   "footPlacsp": "Dades de PLACSP actualitzades el {date}",
    "footCode": "Codi obert a GitHub",
    "marketTitle": "El mercat, avui",
    "marketLead": "El que el sector públic de la UE compra ara mateix en energia. Prem una barra per veure'n les licitacions.",
@@ -1088,7 +1105,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "methodLead": "Demanar a una IA una nota de l'1 al 5 dona un número que ningú pot comprovar. Aquí la IA només extreu fets, i la nota la posa codi normal, a la vista.",
    "stepsTitle": "El recorregut d'una licitació",
    "step1": "Descàrrega",
-   "step1t": "Cada dia es descarreguen de TED totes les licitacions d'energia amb el termini obert.",
+   "step1t": "Cada dia es descarreguen les licitacions d'energia amb el termini obert: de TED, les de tota la UE; de PLACSP, les espanyoles que no arriben a TED.",
    "step2": "Neteja",
    "step2t": "Control de qualitat, i imports passats a euros amb els tipus del BCE.",
    "step3": "Fets",
@@ -1157,6 +1174,10 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "tomlHelp": "Serveix per fer servir aquest perfil a la teva pròpia instal·lació del radar.",
    "privacyNote": "El teu perfil es desa només en aquest navegador.",
    "exportCsv": "Exporta CSV"
+  },
+  "sources": {
+   "TED-Europa": "TED · Unió Europea",
+   "PLACSP": "PLACSP · Plataforma de Contractació del Sector Públic"
   },
   "labels": {
    "fit": "Encaixa",
@@ -1472,6 +1493,9 @@ function t(key, vars) {
 }
 const labelText = (label) => TEXTS[state.lang].labels[label] || label;
 const techText = (value) => (value ? TEXTS[state.lang].technologies[value] || value : "-");
+/* De donde viene la licitacion: "TED-Europa" o "PLACSP". Nombre largo para la ficha y corto para la lista */
+const sourceText = (value) => (value ? TEXTS[state.lang].sources[value] || value : "");
+const sourceShort = (value) => (value === "PLACSP" ? "PLACSP" : value ? "TED" : "");
 const scopeText = (value) => (value ? TEXTS[state.lang].scopes[value] || value : "-");
 const reasonText = (code) => TEXTS[state.lang].reasons[code] || code;
 
@@ -1501,10 +1525,10 @@ function titleOf(tender) {
   return tender["title_" + state.lang] || tender.title_es || tender.title || "-";
 }
 /* TED escribe los titulos como "Pais, raya, categoria CPV, raya, objeto". El objeto es lo que se lee;
-   el resto va aparte, en pequeno. */
+   el resto va aparte, en pequeno. Un titulo de PLACSP es el objeto entero, tenga o no rayas. */
 function titleParts(tender) {
   const parts = titleOf(tender).split(DASH);
-  if (parts.length < 3) return { main: titleOf(tender), lead: "" };
+  if (tender.source === "PLACSP" || parts.length < 3) return { main: titleOf(tender), lead: "" };
   return { main: parts.slice(2).join(DASH), lead: parts[1] };
 }
 function summaryOf(tender) {
@@ -1665,7 +1689,7 @@ function tenderRow(tender, index) {
     scoreRing(tender, 46, Math.min(index, 12)),
     el("div", {}, [
       el("div", { class: "title", text: titleParts(tender).main }),
-      el("div", { class: "sub", text: [tender.country, tender.authority].filter(Boolean).join(" · ") }),
+      el("div", { class: "sub", text: [tender.country, tender.authority, sourceShort(tender.source)].filter(Boolean).join(" · ") }),
     ]),
     el("div", { class: "tags" }, [
       el("span", { text: tender.technology ? techText(tender.technology) : labelText(tender.label) }),
@@ -2019,7 +2043,7 @@ function viewTender(id) {
     ]),
     el("div", { class: "actions" }, [
       el("a", { class: "btn primary", href: safeUrl(tender.link), target: "_blank", rel: "noopener noreferrer" }, [
-        el("span", { text: t("openTed") }), el("span", { class: "arrow", "aria-hidden": "true", text: "\u2197" }),
+        el("span", { text: tender.source === "PLACSP" ? t("openPlacsp") : t("openTed") }), el("span", { class: "arrow", "aria-hidden": "true", text: "\u2197" }),
       ]),
     ]),
   ]);
@@ -2044,6 +2068,7 @@ function viewTender(id) {
           fact("published", dateText(tender.publication_date)),
           fact("country", tender.country),
           fact("authority", tender.authority),
+          fact("source", sourceText(tender.source)),
         ]),
       ]),
       verdict,
@@ -2395,9 +2420,13 @@ function renderChrome(current) {
       document.createTextNode("."));
   }
 
-  $("foot").replaceChildren(
+  /* Las condiciones de reutilizacion de PLACSP piden citar el origen y la fecha de actualizacion */
+  const placspDate = state.status && state.status.placsp_updated;
+  $("foot").replaceChildren(...[
     el("span", { text: t("footData") }),
-    el("a", { class: "link", href: safeUrl(FACTS.repo), target: "_blank", rel: "noopener noreferrer", text: t("footCode") }));
+    placspDate && el("span", { text: t("footPlacsp", { date: dateText(placspDate) }) }),
+    el("a", { class: "link", href: safeUrl(FACTS.repo), target: "_blank", rel: "noopener noreferrer", text: t("footCode") }),
+  ].filter(Boolean));
 }
 
 let lastRoute = null;

@@ -405,3 +405,75 @@ actualiza al cerrar cada fase.
 - **Motivo.** El perfil propio llega de tres sitios: el formulario, el navegador (`localStorage`) y un enlace compartido. Un enlace lo puede escribir cualquiera. La función `cleanProfile` copia solo los campos conocidos, acepta solo tecnologías y alcances de las listas cerradas, limita longitudes e importes, y devuelve `null` si no hay un país principal. El texto se pinta siempre con `textContent`, así que un nombre con HTML se ve como texto. Un perfil que llega por enlace rellena el formulario, pero no se guarda solo: no pisa el perfil del visitante.
 - **Alternativa descartada.** Validar en cada sitio por separado.
 - **Cuándo cambiaría.** No previsto.
+
+## 68. Segunda fuente: PLACSP, por sus ficheros oficiales de datos abiertos
+
+- **Motivo.** TED solo publica licitaciones por encima de los umbrales europeos. Una instaladora pequeña española no encuentra ahí la mayoría de las suyas. La Plataforma de Contratación del Sector Público (PLACSP) publica todas, y ofrece ficheros de datos abiertos pensados para programas: formato ATOM con CODICE, actualización diaria y reutilización permitida, también comercial. Se leen los dos ficheros oficiales: el de los organismos alojados en la plataforma y el de las plataformas autonómicas agregadas (Cataluña, Madrid, País Vasco y otras). Lo medido sobre la fuente real está en `docs/fuente-placsp.md`.
+- **Alternativa descartada.** Leer el buscador web de la plataforma: es una página para personas, cambia sin aviso y no es la vía que la plataforma ofrece. Leer solo el primer fichero: dejaría fuera las comunidades con plataforma propia.
+- **Cuándo cambiaría.** Si la plataforma publica una API de consulta por CPV y estado: bajar 100 MB al día para quedarse con el 3 % dejaría de tener sentido.
+
+## 69. De PLACSP solo entran licitaciones de energía, en plazo y abiertas a cualquier empresa
+
+- **Motivo.** El filtro de energía es el mismo que en TED: los prefijos CPV `09`, `45315` y `71314`, en el contrato o en alguno de sus lotes. Solo entra el estado `PUB` (en plazo): una licitación adjudicada no es una oportunidad. Quedan fuera cuatro procedimientos a los que una empresa nueva no puede presentarse: negociado sin publicidad, derivado de acuerdo marco, derivado de asociación para la innovación y basado en un sistema dinámico de adquisición (códigos 3, 7, 11 y 12 de la lista oficial `SyndicationTenderingProcessCode-2.07`).
+- **Alternativa descartada.** Guardar todos los estados, como hace la base con los avisos antiguos de TED: son unas 90 filas de energía al día que el radar nunca enseña.
+- **Cuándo cambiaría.** Si un perfil necesita ver los contratos derivados de acuerdos marco (por ejemplo, una comercializadora que ya está dentro de uno).
+
+## 70. Duplicados: la fila de PLACSP se oculta solo si TED nos ha dado la misma licitación
+
+- **Motivo.** Una licitación española sobre el umbral europeo sale en los dos sitios. La ley obliga a publicarla en el DOUE (artículo 135.1 de la Ley 9/2017, de Contratos del Sector Público; texto consolidado del BOE, última actualización de 21/11/2026). En el radar se queda la fila de TED y la de PLACSP pasa a `duplicate`. La regla tiene dos pasos. Primero, el identificador del procedimiento: PLACSP lo da en `UUID schemeName="TED"` y TED en `procedure-identifier`; comprobado con la API de TED en 4 licitaciones de 4. Segundo, sin identificador (las plataformas autonómicas no lo envían): mismo día de plazo y mismo título, con 25 letras o más. La primera versión de la regla ocultaba todo lo que PLACSP marca como enviado a TED. La prueba con datos reales del 2026-12-02 la tumbó: de 5 licitaciones marcadas, 2 no estaban en nuestra descarga de TED (una no tiene plazo por lote en TED; la otra tiene allí otros CPV). Ocultarlas las dejaba fuera del radar.
+- **Alternativa descartada.** Fiarse de las marcas de PLACSP (enviada a TED, publicada en el DOUE, sobre el umbral). Emparejar solo por título e importe: los importes no coinciden entre las dos fuentes.
+- **Cuándo cambiaría.** Si aparecen duplicados a la vista con títulos cortos o traducidos: habría que comparar también el organismo. Límite conocido: PLACSP publica uno o dos días antes que TED; en ese hueco la fila de PLACSP está en el radar y puede gastar una extracción que después no se usa (2 o 3 al día como mucho).
+
+## 71. Cada fila dice de qué fuente viene
+
+- **Motivo.** La columna `source` ya existía: vale `TED-Europa` o `PLACSP`. El id de una fila de PLACSP empieza por `PLACSP-` (o `PLACSP-AG-` en el fichero de plataformas agregadas), así que no puede chocar con un número de TED. La página enseña la fuente en la lista y en la ficha, y el botón lleva a la plataforma de esa fuente. El pie cita el origen de los datos españoles y su fecha: lo piden las condiciones de reutilización (decisión 77).
+- **Alternativa descartada.** Una tabla por fuente: el score, la extracción y la página tendrían que leer de dos sitios.
+- **Cuándo cambiaría.** Con una tercera fuente, `source` pasaría a ser una lista cerrada con su test, como las tecnologías.
+
+## 72. PLACSP se descarga por fechas, con una ventana máxima y límites de tamaño
+
+- **Motivo.** TED se pregunta entero cada día (unas 1.000 licitaciones abiertas). PLACSP no deja preguntar: publica todos los cambios de todas las licitaciones, unos 100 MB por día laborable. Por eso se guarda la fecha de la última entrada leída de cada fichero (tabla `meta`) y la siguiente descarga llega solo hasta ahí. La primera vez, o si la fecha guardada es muy antigua, se recorren 30 días como máximo (`--placsp-days`): los plazos de las licitaciones que no van a TED suelen ser de 15 a 26 días. La prueba real de 30 días leyó 172 ficheros en menos de 10 minutos, y la segunda ejecución leyó 2. Hay tres límites: 64 MB por fichero, 250 ficheros por cada fichero oficial y reintentos con espera creciente, como en TED. El enlace al fichero siguiente viene dentro del propio fichero: solo se usa su nombre, dentro de la carpeta oficial. La fecha se guarda después de guardar las filas: si avanzara antes y el guardado fallara, esas licitaciones no volverían a bajarse.
+- **Alternativa descartada.** Recorrer siempre los 30 días: más de 2 GB cada día. Usar los ficheros comprimidos mensuales: obligan a manejar dos formatos de descarga.
+- **Cuándo cambiaría.** Si la primera descarga resulta demasiado lenta para quien prueba el proyecto: entonces, los comprimidos mensuales para la primera vez.
+
+## 73. De cada licitación de PLACSP manda su versión más reciente, y un cambio de estado la cierra
+
+- **Motivo.** PLACSP publica una entrada por cada cambio. La misma licitación sale varias veces: se compara la fecha de cada entrada y se queda la última. Si la última ya no está en plazo (pendiente de adjudicación, adjudicada, anulada) o es una entrada borrada, la fila guardada pasa a `closed` y deja de verse. TED no lo necesita: sus filas se cierran solas al vencer el plazo. La función que cierra solo toca filas de PLACSP.
+- **Alternativa descartada.** Fiarse solo del plazo: una licitación anulada seguiría en el radar hasta el día de su plazo.
+- **Cuándo cambiaría.** No previsto.
+
+## 74. PLACSP no es obligatoria: si falla, la ejecución sigue con TED
+
+- **Motivo.** TED es la fuente de todos los países: sin TED la ejecución falla, como antes. PLACSP añade España: si no responde, si un fichero llega roto o si su control de calidad falla, el error se anota, la ejecución termina como `partial` y la web se publica con TED. Cada fuente pasa su propio control de calidad. Lo que sí llegó de PLACSP se guarda (son las entradas más recientes), pero la fecha de descarga no avanza: la siguiente ejecución lo intenta otra vez.
+- **Alternativa descartada.** Fallar la ejecución entera: un mal día de PLACSP dejaría la demo sin actualizar.
+- **Cuándo cambiaría.** Si PLACSP pasa a ser la fuente principal del producto.
+
+## 75. La cuota de IA se reparte por turnos entre las fuentes
+
+- **Motivo.** La cuota gratuita da para unas 120 extracciones al día. Al empezar, PLACSP trae de golpe un centenar de licitaciones españolas en plazo (104 en la prueba real del 2026-12-02): con el orden de siempre (país preferido y fecha) irían todas delante y TED se quedaría días sin cuota. Ahora, después de ordenar por prioridad, se toma una licitación de cada fuente por turnos. El reparto vale para cualquier corte de la lista, porque la cuota puede acabarse antes de lo previsto. Cuando una fuente se queda sin pendientes, la otra usa todo lo que sobra.
+- **Alternativa descartada.** Un porcentaje fijo por fuente: hay que elegir el número, y la cuota sobrante de una fuente se pierde. Dar prioridad a PLACSP por ser España: los tres perfiles tienen también países de TED.
+- **Cuándo cambiaría.** Con una cuota de pago, el reparto deja de importar.
+
+## 76. El estado de la demo en línea lleva lo pendiente de PLACSP y su fecha de descarga
+
+- **Motivo.** La demo guarda su estado en una foto dentro de la rama publicada (decisión 50). Hasta ahora llevaba solo licitaciones ya extraídas, porque TED se vuelve a descargar entero cada día. PLACSP solo da lo nuevo: una licitación que la IA no lee hoy no volvería a bajarse mañana. Por eso `radar snapshot --with-pending` añade las licitaciones de PLACSP sin extraer, con su descripción, y la fecha de la última descarga. Al cargar la foto solo se aceptan las claves de fecha esperadas. El archivo de demostración del paquete sigue como antes: solo licitaciones extraídas.
+- **Alternativa descartada.** Recorrer 30 días de PLACSP en cada ejecución de la demo: más de 2 GB diarios.
+- **Cuándo cambiaría.** Si la demo pasa a tener una base de datos persistente.
+
+## 77. El importe de PLACSP es el valor estimado, y la descripción son los nombres de los lotes
+
+- **Motivo.** TED da el valor estimado del procedimiento. En PLACSP el dato equivalente es `EstimatedOverallContractAmount`; si falta, se usa el presupuesto base sin impuestos. Así el criterio de importe del score compara lo mismo en las dos fuentes. CODICE no tiene un campo de descripción: el único texto de más son los nombres de los lotes, y se envían a la IA como descripción. Los títulos de PLACSP son el objeto del contrato y suelen bastar.
+- **Alternativa descartada.** Descargar los pliegos para dar más texto a la IA: son PDF, uno o varios por licitación.
+- **Cuándo cambiaría.** Si el examen de la extracción con licitaciones de PLACSP sale peor que con TED. Ese examen no está hecho: las 60 licitaciones medidas son de TED.
+
+## 78. Las condiciones de reutilización de PLACSP se cumplen en la página
+
+- **Motivo.** El aviso legal del Ministerio de Hacienda permite reutilizar los datos con fines comerciales y no comerciales, con estas condiciones: no desnaturalizar la información, citar la fuente, decir la fecha de la última actualización y no sugerir que el Ministerio apoya la reutilización. El pie de la página cita el origen ("Origen de los datos de España: Ministerio de Hacienda") y la fecha de los datos de PLACSP. Los README lo repiten.
+- **Alternativa descartada.** Citar solo en el README: quien ve la demo no lo lee.
+- **Cuándo cambiaría.** Si el aviso legal cambia. Hay que revisarlo antes de cobrar por el producto.
+
+## 79. Ningún test puede salir a la red
+
+- **Motivo.** Con dos fuentes es más fácil que un test olvide sustituir un conector. `tests/conftest.py` bloquea cualquier petición de `requests`: el test falla con un mensaje claro en vez de llamar a TED o a PLACSP. Los tests de PLACSP leen entradas reales recortadas, guardadas en `tests/fixtures/placsp/`.
+- **Alternativa descartada.** Confiar en que cada test pone su conector falso.
+- **Cuándo cambiaría.** No previsto.

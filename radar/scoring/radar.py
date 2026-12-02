@@ -20,6 +20,8 @@ ROW_FIELDS = (
     "country", "authority", "publication_date", "deadline",
     "budget", "currency", "budget_eur", "contract_nature",
     "technology", "scope", "capacity_kw",
+    # De donde viene la fila: "TED-Europa" o "PLACSP". La pagina lo ensena
+    "source",
 )
 
 

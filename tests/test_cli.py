@@ -8,8 +8,8 @@ import radar.cli as cli
 
 
 def fake_run(calls, status):
-    def run_pipeline(max_pages, max_ai_items):
-        calls.update(pages=max_pages, ai=max_ai_items)
+    def run_pipeline(max_pages, max_ai_items, placsp_days):
+        calls.update(pages=max_pages, ai=max_ai_items, placsp_days=placsp_days)
         return {"status": status}
     return run_pipeline
 
@@ -17,15 +17,15 @@ def fake_run(calls, status):
 def test_run_passes_options(monkeypatch):
     calls = {}
     monkeypatch.setattr(cli, "run_pipeline", fake_run(calls, "success"))
-    assert cli.main(["run", "--pages", "1", "--max-ai", "0"]) == 0
-    assert calls == {"pages": 1, "ai": 0}
+    assert cli.main(["run", "--pages", "1", "--max-ai", "0", "--placsp-days", "0"]) == 0
+    assert calls == {"pages": 1, "ai": 0, "placsp_days": 0}
 
 
 def test_run_defaults(monkeypatch):
     calls = {}
     monkeypatch.setattr(cli, "run_pipeline", fake_run(calls, "partial"))
     assert cli.main(["run"]) == 0
-    assert calls == {"pages": 20, "ai": 100}
+    assert calls == {"pages": 20, "ai": 100, "placsp_days": 30}
 
 
 def test_failed_run_returns_1(monkeypatch):
@@ -79,12 +79,17 @@ def test_demo_loads_data_and_serves(monkeypatch):
 
 def test_snapshot_writes_the_file(monkeypatch, tmp_path):
     import json
+    seen = []
     monkeypatch.setattr(cli, "build_snapshot",
-                        lambda today: {"demo_date": today, "tenders": [], "extractions": []})
+                        lambda today, with_pending=False: seen.append(with_pending) or
+                        {"demo_date": today, "tenders": [], "extractions": []})
     out = tmp_path / "demo.json"
     assert cli.main(["snapshot", "--out", str(out)]) == 0
     saved = json.loads(out.read_text(encoding="utf-8"))
     assert saved["tenders"] == [] and len(saved["demo_date"]) == 10
+    # La foto de estado de la demo en linea lleva tambien lo pendiente de PLACSP
+    assert cli.main(["snapshot", "--out", str(out), "--with-pending"]) == 0
+    assert seen == [False, True]
 
 
 # --- Evaluacion: label-sheet y evaluate ---
