@@ -314,14 +314,16 @@ class PlacspFetcher(BaseFetcher):
             saved = (since or {}).get(feed.key)
             if saved:
                 try:
+                    # Sin zona horaria no se puede comparar: TypeError
                     start = max(window_start, datetime.fromisoformat(saved))
-                except ValueError:
+                except (ValueError, TypeError):
                     logger.warning(f"[{SOURCE}] Fecha guardada no valida para {feed.key}: {saved}")
             self._walk(feed, start, latest)
 
         rows = []
         for item in latest.values():
-            self.stats["energy"] += 1
+            # Una entrada borrada no dice de que era: no cuenta como licitacion de energia
+            self.stats["energy"] += item["state"] != "deleted"
             if item["state"] == "open":
                 rows.append(item["tender"])
             else:

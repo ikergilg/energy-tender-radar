@@ -372,3 +372,22 @@ def test_texts_are_cleaned_of_html_entities_and_extra_spaces():
                               lots=("Pinilla,   Riosequillo,&amp;nbsp;", "Atazar &amp;amp; Torrelaguna"))])
     tender = parse_feed(xml, "PLACSP-").items[0]["tender"]
     assert tender["description"] == "Lotes: Pinilla, Riosequillo,; Atazar & Torrelaguna"
+
+
+def test_a_saved_date_without_time_zone_is_ignored():
+    """Una fecha guardada rara no rompe la descarga: se recorre la ventana."""
+    files = {"head.atom": feed_xml([entry_xml(3, "2026-12-01T12:00:00+01:00")])}
+    fetcher = fetcher_for(files)
+    rows = fetcher.fetch(since={"prueba": "2026-11-30T18:00:00"})
+    assert [row["id"] for row in rows] == ["PLACSP-3"] and fetcher.errors == []
+
+
+def test_deleted_entries_are_not_counted_as_energy_tenders():
+    """Una entrada borrada no dice su CPV: cierra la fila si existe, pero no cuenta."""
+    files = {"head.atom": feed_xml([entry_xml(1, "2026-12-01T12:00:00+01:00")],
+                                   deleted=[deleted_xml(50, "2026-12-01T13:00:00+01:00"),
+                                            deleted_xml(51, "2026-12-01T13:30:00+01:00")])}
+    fetcher = fetcher_for(files)
+    fetcher.fetch()
+    assert fetcher.stats["energy"] == 1 and fetcher.stats["open"] == 1
+    assert fetcher.closed_ids == ["PLACSP-50", "PLACSP-51"]

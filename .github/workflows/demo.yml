@@ -27,7 +27,9 @@ jobs:
     # GitHub Pages gratuito exige repositorio publico: en privado no hay nada que publicar
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # La primera descarga de PLACSP lee 30 dias (unos 15 minutos) y la IA tarda
+    # otros 25 con la cuota gratuita: 45 minutos se quedaban justos
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
