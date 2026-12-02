@@ -3,6 +3,9 @@ La tabla publicada sale de los archivos del repositorio.
 
 Si cambia el score, un perfil o la regla CPV, los numeros cambian. Este test
 falla entonces, y obliga a ejecutar `radar evaluate` y a revisar el README.
+
+Hay dos examenes con las mismas 60 licitaciones: el vigente (prompt v2) en
+evaluation/ y el del prompt v1, archivado en evaluation/v1/.
 """
 import json
 from pathlib import Path
@@ -15,21 +18,48 @@ from radar.scoring.profiles import load_profiles
 FOLDER = Path(__file__).resolve().parent.parent / "evaluation"
 
 
-@pytest.fixture(scope="module")
-def results():
-    labels = read_labels(FOLDER / "etiquetas.csv")
-    if not labels:
-        pytest.skip("la hoja de etiquetas esta vacia: aun no hay resultados que comprobar")
-    sample = json.loads((FOLDER / "muestra.json").read_text(encoding="utf-8"))
+OLD_FOLDER = FOLDER / "v1"
+
+
+def exam_results(folder: Path) -> dict:
+    labels = read_labels(folder / "etiquetas.csv")
+    sample = json.loads((folder / "muestra.json").read_text(encoding="utf-8"))
     return evaluate(sample, labels, load_profiles())
 
 
-def test_published_report_matches_the_files(results):
-    published = (FOLDER / "resultados.md").read_text(encoding="utf-8")
-    assert published == render_markdown(results)
+@pytest.fixture(scope="module")
+def results():
+    return exam_results(FOLDER)
 
 
-# Archivo, formato de la celda y nombre de cada fila, por idioma
+@pytest.fixture(scope="module")
+def old_results():
+    return exam_results(OLD_FOLDER)
+
+
+@pytest.mark.parametrize("folder", [FOLDER, OLD_FOLDER], ids=["v2", "v1"])
+def test_published_report_matches_the_files(folder):
+    published = (folder / "resultados.md").read_text(encoding="utf-8")
+    assert published == render_markdown(exam_results(folder))
+
+
+def test_both_exams_ask_the_same_questions():
+    # Mismas licitaciones y mismos pesos: solo cambian las respuestas de la IA
+    new, old = (json.loads((folder / "muestra.json").read_text(encoding="utf-8")) for folder in (FOLDER, OLD_FOLDER))
+    assert (new["prompt_version"], old["prompt_version"]) == ("v2", "v1")
+    strip = lambda sample: [{k: v for k, v in tender.items() if k != "ai"} for tender in sample["tenders"]]
+    assert strip(new) == strip(old)
+
+
+def test_the_two_references_differ_only_in_the_new_scope_value():
+    new, old = read_labels(FOLDER / "etiquetas.csv"), read_labels(OLD_FOLDER / "etiquetas.csv")
+    changed = {tender_id for tender_id in old if new[tender_id] != old[tender_id]}
+    assert set(new) == set(old) and len(changed) == 2
+    assert all(new[i]["scope"] == "support" and old[i]["scope"] == "build" for i in changed)
+
+
+# Archivo, formato de la celda y nombre de cada fila, por idioma.
+# Cada fila ensena tres columnas: IA con el prompt v2, IA con el prompt v1 y regla CPV.
 READMES = [
     ("README.md", "{percent}% ({correct} of {n})", ("Technology correct", "Scope correct")),
     ("README.es.md", "{percent} % ({correct} de {n})", ("Tecnología correcta", "Alcance correcto")),
@@ -37,16 +67,17 @@ READMES = [
 
 
 @pytest.mark.parametrize("name, cell_format, rows", READMES)
-def test_readme_shows_the_same_numbers(results, name, cell_format, rows):
+def test_readme_shows_the_same_numbers(results, old_results, name, cell_format, rows):
     readme = (FOLDER.parent / name).read_text(encoding="utf-8")
-    fields = results["fields"]
+    fields, old_fields = results["fields"], old_results["fields"]
 
     def cell(result):
         return cell_format.format(percent=f"{result['accuracy'] * 100:.0f}",
                                   correct=result["correct"], n=result["n"])
 
     for field, row_name in zip(("technology", "scope"), rows):
-        row = f"| {row_name} | {cell(fields[field]['ai'])} | {cell(fields[field]['cpv'])} |"
+        row = (f"| {row_name} | {cell(fields[field]['ai'])} | {cell(old_fields[field]['ai'])} "
+               f"| {cell(fields[field]['cpv'])} |")
         assert row in readme, row
 
 
@@ -77,3 +108,15 @@ def test_page_shows_the_same_numbers(results):
         "scope": {"ai": round(fields["scope"]["ai"]["accuracy"] * 100),
                   "cpv": round(fields["scope"]["cpv"]["accuracy"] * 100)},
     }
+
+
+def test_documents_name_every_value_of_the_closed_lists():
+    from radar.ai_layer.extractor import SCOPES, TECHNOLOGIES
+    guide = (FOLDER / "LEEME.md").read_text(encoding="utf-8")
+    for value in TECHNOLOGIES + SCOPES:
+        assert f"`{value}`" in guide, value
+    # Sin saltos de linea: el README parte las frases donde le conviene
+    english = " ".join((FOLDER.parent / "README.md").read_text(encoding="utf-8").split())
+    spanish = " ".join((FOLDER.parent / "README.es.md").read_text(encoding="utf-8").split())
+    assert f"({len(TECHNOLOGIES)} values)" in english and f"({len(SCOPES)} values)" in english
+    assert f"({len(TECHNOLOGIES)} valores)" in spanish and f"({len(SCOPES)} valores)" in spanish

@@ -44,6 +44,16 @@ def test_snapshot_keeps_only_open_tenders_with_extraction():
     assert [e["tender_id"] for e in snapshot["extractions"]] == ["A"]
 
 
+def test_snapshot_keeps_one_extraction_per_tender_even_of_an_older_prompt():
+    # El estado de la demo viaja en esta foto: una extraccion antigua no se puede perder
+    from radar.ai_layer.extractor import PROMPT_VERSION
+    db.insert_tenders([tender("OLD"), tender("BOTH")])
+    old, new = {**extraction("BOTH"), "prompt_version": "v0"}, {**extraction("BOTH"), "prompt_version": PROMPT_VERSION}
+    db.save_extractions([{**extraction("OLD"), "prompt_version": "v0"}, old, new])
+    saved = demo.build_snapshot(TODAY)["extractions"]
+    assert [(e["tender_id"], e["prompt_version"]) for e in saved] == [("BOTH", PROMPT_VERSION), ("OLD", "v0")]
+
+
 def test_snapshot_has_no_description_and_keeps_cpv_codes_as_a_list():
     db.insert_tenders([tender("A")])
     db.save_extractions([extraction("A")])

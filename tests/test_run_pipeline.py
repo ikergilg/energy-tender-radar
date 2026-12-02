@@ -43,7 +43,7 @@ def fake_extraction(failed_ids=(), errors=(), seen=None):
     def extract_batch(tenders, max_items, delay_seconds=0.5, on_extraction=None):
         if seen is not None:
             seen.extend(t["id"] for t in tenders)
-        rows = [{"tender_id": t["id"], "prompt_version": "v1", "model": "m",
+        rows = [{"tender_id": t["id"], "prompt_version": rp.PROMPT_VERSION, "model": "m",
                  "technology": "solar_pv", "scope": "build", "capacity_kw": None,
                  "title_es": "t", "title_en": "", "title_ca": "",
                  "summary_es": "s", "summary_en": "", "summary_ca": "", "extracted_at": "x"}
@@ -63,7 +63,7 @@ def test_status_success_and_extractions_saved(monkeypatch):
     stats = rp.run_pipeline()
     assert stats["status"] == "success" and stats["errors"] == []
     assert stats["ai_analyzed_count"] == 2
-    assert db.tenders_without_extraction("v1") == []
+    assert db.tenders_without_extraction(rp.PROMPT_VERSION) == []
 
 
 def test_status_partial_when_extraction_reports_errors(monkeypatch):
@@ -72,7 +72,7 @@ def test_status_partial_when_extraction_reports_errors(monkeypatch):
     stats = rp.run_pipeline()
     assert stats["status"] == "partial"
     assert "1 extracciones fallidas (ver log)" in stats["errors"]
-    assert [t["id"] for t in db.tenders_without_extraction("v1")] == ["T2"]
+    assert [t["id"] for t in db.tenders_without_extraction(rp.PROMPT_VERSION)] == ["T2"]
 
 
 def test_tenders_are_saved_even_if_nothing_is_extracted(monkeypatch):
@@ -235,7 +235,7 @@ def test_extractions_done_before_a_crash_are_saved(monkeypatch):
     monkeypatch.setattr(rp, "extract_batch", crashing_batch)
     stats = rp.run_pipeline()
     assert stats["status"] == "partial"
-    assert len(db.tenders_without_extraction("v1")) == 1
+    assert len(db.tenders_without_extraction(rp.PROMPT_VERSION)) == 1
 
 
 def test_real_run_clears_the_demo_date(monkeypatch):

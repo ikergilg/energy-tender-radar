@@ -16,10 +16,11 @@ candidata se representa a si misma (peso 1). Si del resto se elige 1 de cada
 La muestra se guarda entera en un archivo (muestra.json): la evaluacion se
 puede repetir aunque la base de datos cambie.
 """
+import copy
 import csv
 import json
 import random
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from radar.ai_layer.extractor import PROMPT_VERSION
@@ -66,7 +67,7 @@ def build_sample(profile: Profile, countries: Iterable[str], n: int, seed: int, 
     """
     countries = set(countries)
     population = sorted(
-        (row for row in open_tenders_with_extraction(PROMPT_VERSION, today)
+        (row for row in open_tenders_with_extraction(PROMPT_VERSION, today, fallback=False)
          if row.get("technology") and row.get("country") in countries),
         key=lambda row: row["id"],
     )
@@ -147,3 +148,49 @@ def write_sample(sample: dict, directory: Path, force: bool = False) -> tuple[Pa
         writer.writeheader()
         writer.writerows(_sheet_row(tender) for tender in sample["tenders"])
     return sample_path, sheet_path
+
+
+# --- Repetir el examen con otro prompt ---
+
+def new_exam(source: dict, prompt_version: str, model: str) -> dict:
+    """
+    Examen nuevo a partir de uno anterior: las mismas licitaciones, con el mismo
+    peso, sin las respuestas de la IA. Asi dos versiones del prompt se miden
+    con las mismas preguntas. El examen anterior no cambia.
+    """
+    exam = copy.deepcopy(source)
+    exam["prompt_version"], exam["model"] = prompt_version, model
+    for tender in exam["tenders"]:
+        tender["ai"] = None
+    return exam
+
+
+def _tender_for_ai(tender: dict) -> dict:
+    """La licitacion como la recibe la IA en el pipeline: en la base, los CPV son un texto JSON."""
+    return {**tender, "cpv_codes": json.dumps(tender["cpv_codes"])}
+
+
+def retake(
+    exam: dict,
+    extract: Callable[[dict], dict | None],
+    on_answer: Callable[[], None] | None = None,
+) -> int:
+    """
+    Pide a la IA los hechos de cada licitacion del examen que aun no tiene
+    respuesta, y los guarda en el propio examen. Devuelve cuantas quedan sin
+    respuesta (extract devuelve None si la extraccion falla).
+
+    Las que ya tienen respuesta no se vuelven a pedir: si la cuota se acaba a
+    medias, la orden se repite otro dia y sigue donde quedo. on_answer se llama
+    despues de cada respuesta, para guardar el examen al momento.
+    """
+    for tender in exam["tenders"]:
+        if tender["ai"]:
+            continue
+        facts = extract(_tender_for_ai(tender))
+        if facts is None:
+            continue
+        tender["ai"] = {"technology": facts["technology"], "scope": facts["scope"]}
+        if on_answer:
+            on_answer()
+    return sum(1 for tender in exam["tenders"] if not tender["ai"])

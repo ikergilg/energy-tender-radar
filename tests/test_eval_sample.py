@@ -8,6 +8,7 @@ import json
 import pytest
 
 import radar.processing.database as db
+from radar.ai_layer.extractor import PROMPT_VERSION
 from radar.evaluation.sample import SHEET_COLUMNS, build_sample, write_sample
 from radar.scoring.profiles import parse_profile
 
@@ -28,7 +29,7 @@ def tender(tender_id, **changes):
 
 
 def extraction(tender_id, technology="fuels", scope="commodity"):
-    return {"tender_id": tender_id, "prompt_version": "v1", "model": "m", "technology": technology,
+    return {"tender_id": tender_id, "prompt_version": PROMPT_VERSION, "model": "m", "technology": technology,
             "scope": scope, "capacity_kw": None, "title_es": f"TITULO-IA {tender_id}", "title_en": "",
             "title_ca": "", "summary_es": "RESUMEN-IA", "summary_en": "", "summary_ca": "",
             "extracted_at": "x"}
@@ -78,7 +79,7 @@ def test_the_rest_is_sampled_with_a_weight(two_solar_ten_diesel):
 def test_sample_records_how_it_was_made(two_solar_ten_diesel):
     sample = sample_of(seed=7)
     assert (sample["sample_date"], sample["profile"], sample["seed"], sample["prompt_version"]) == \
-        (TODAY, "epc", 7, "v1")
+        (TODAY, "epc", 7, PROMPT_VERSION)
     assert [t["id"] for t in sample["tenders"]] == sorted(t["id"] for t in sample["tenders"])
     s1 = by_id(sample)["S1"]
     assert s1["ai"] == {"technology": "solar_pv", "scope": "build"}
@@ -185,3 +186,11 @@ def test_review_without_the_profile_technology_is_not_a_candidate():
     db.insert_tenders([tender("R", contract_nature="works", cpv_codes=["45210000"])])
     db.save_extractions([extraction("R", "other", "build")])
     assert by_id(sample_of())["R"]["stratum"] == "random"
+
+
+def test_population_ignores_extractions_of_an_older_prompt(two_solar_ten_diesel):
+    # Un examen mide una version del prompt: una respuesta de otra version no entra
+    db.insert_tenders([solar("OLD")])
+    db.save_extractions([{**extraction("OLD", "solar_pv", "build"), "prompt_version": "v-anterior"}])
+    sample = sample_of(n=20)
+    assert "OLD" not in by_id(sample) and sample["population"] == 12

@@ -11,7 +11,7 @@ def test_epc_profile_has_the_designed_values():
     assert p.name == "EPC fotovoltaico y almacenamiento"
     assert p.home_countries == ("Spain", "Portugal") and p.secondary_countries == ("France", "Italy")
     assert p.technologies == ("solar_pv", "storage") and p.scopes == ("build",)
-    assert p.exclude_scopes == ("commodity",)
+    assert p.exclude_scopes == ("commodity", "support")
     assert (p.min_value_eur, p.max_value_eur, p.min_days_to_deadline) == (300000, 20000000, 10)
 
 def test_defaults_for_optional_fields():
@@ -40,3 +40,13 @@ def test_profiles_in_the_home_folder_are_added_and_can_replace(tmp_path):
 
 def test_priority_countries_is_the_union_sorted():
     assert priority_countries(load_profiles().values()) == ("France", "Italy", "Portugal", "Spain")
+
+
+def test_every_bundled_profile_discards_support_schemes():
+    # En una subasta de ayudas a productores el organismo no compra nada: ninguna empresa oferta ahi
+    from radar.scoring.score import score_tender
+    for profile in load_profiles().values():
+        tender = {"country": profile.home_countries[0], "deadline": "2027-06-30",
+                  "technology": profile.technologies[0], "scope": "support", "budget_eur": None}
+        result = score_tender(tender, profile, "2026-12-01")
+        assert (result["label"], result["reasons"][0]["code"]) == ("discarded", "scope_excluded"), profile.slug

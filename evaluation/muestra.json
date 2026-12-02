@@ -2,7 +2,7 @@
  "sample_date": "2026-11-30",
  "profile": "epc_fotovoltaico",
  "seed": 2026,
- "prompt_version": "v1",
+ "prompt_version": "v2",
  "population": 234,
  "tenders": [
   {
@@ -63,7 +63,7 @@
    "weight": 1,
    "ai": {
     "technology": "solar_pv",
-    "scope": "build"
+    "scope": "support"
    }
   },
   {
@@ -83,7 +83,7 @@
    "weight": 1,
    "ai": {
     "technology": "solar_pv",
-    "scope": "build"
+    "scope": "support"
    }
   },
   {
@@ -129,7 +129,7 @@
    "weight": 4.48,
    "ai": {
     "technology": "fuels",
-    "scope": "commodity"
+    "scope": "equipment"
    }
   },
   {
@@ -205,7 +205,7 @@
    "weight": 4.48,
    "ai": {
     "technology": "other",
-    "scope": "commodity"
+    "scope": "equipment"
    }
   },
   {
@@ -395,8 +395,8 @@
    "stratum": "candidate",
    "weight": 1,
    "ai": {
-    "technology": "heat",
-    "scope": "commodity"
+    "technology": "other",
+    "scope": "equipment"
    }
   },
   {
@@ -439,7 +439,7 @@
    "weight": 1,
    "ai": {
     "technology": "solar_pv",
-    "scope": "equipment"
+    "scope": "build"
    }
   },
   {
@@ -524,7 +524,7 @@
    "stratum": "random",
    "weight": 4.48,
    "ai": {
-    "technology": "fuels",
+    "technology": "gas_supply",
     "scope": "commodity"
    }
   },
@@ -662,7 +662,7 @@
    "weight": 1,
    "ai": {
     "technology": "storage",
-    "scope": "equipment"
+    "scope": "build"
    }
   },
   {
@@ -1023,7 +1023,7 @@
    "weight": 4.48,
    "ai": {
     "technology": "fuels",
-    "scope": "commodity"
+    "scope": "equipment"
    }
   },
   {
@@ -1107,7 +1107,7 @@
    "stratum": "random",
    "weight": 4.48,
    "ai": {
-    "technology": "electricity_supply",
+    "technology": "grid",
     "scope": "build"
    }
   },
@@ -1202,8 +1202,8 @@
    "stratum": "random",
    "weight": 4.48,
    "ai": {
-    "technology": "fuels",
-    "scope": "commodity"
+    "technology": "other",
+    "scope": "equipment"
    }
   },
   {
@@ -1225,8 +1225,8 @@
    "stratum": "random",
    "weight": 4.48,
    "ai": {
-    "technology": "grid",
-    "scope": "maintenance"
+    "technology": "electricity_supply",
+    "scope": "build"
    }
   },
   {
@@ -1363,5 +1363,6 @@
     "scope": "maintenance"
    }
   }
- ]
+ ],
+ "model": "openai/gpt-oss-120b"
 }

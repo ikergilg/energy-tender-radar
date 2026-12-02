@@ -400,22 +400,49 @@ def tenders_without_extraction(prompt_version: str) -> list[dict]:
     return [dict(row) for row in rows]
 
 
-def open_tenders_with_extraction(prompt_version: str, today: str) -> list[dict]:
+# La mejor extraccion de una licitacion: la de la version pedida y, si aun no
+# existe, la mas reciente de otra version. Al cambiar el prompt, las extracciones
+# antiguas siguen valiendo hasta que el pipeline las sustituye: con la cuota
+# diaria, rehacerlas todas lleva dias, y el radar no puede quedarse vacio mientras.
+_BEST_VERSION = """(
+    SELECT other.prompt_version FROM extractions other
+    WHERE other.tender_id = {tender_id}
+    ORDER BY (other.prompt_version = ?) DESC, other.extracted_at DESC, other.prompt_version DESC
+    LIMIT 1
+)"""
+
+
+def best_extractions(prompt_version: str) -> list[dict]:
+    """Una extraccion por licitacion: la de esa version o, si falta, la mas reciente de otra."""
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT e.* FROM extractions e WHERE e.prompt_version = "
+        + _BEST_VERSION.format(tender_id="e.tender_id"),
+        (prompt_version,),
+    ).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
+
+
+def open_tenders_with_extraction(prompt_version: str, today: str, fallback: bool = True) -> list[dict]:
     """
     Licitaciones abiertas (anuncio de licitacion con el plazo vacio o sin vencer),
-    cada una con los hechos de su extraccion de esa version de prompt.
-    Las que aun no tienen extraccion llegan con esos campos vacios.
+    cada una con los hechos de su mejor extraccion: la de esa version de prompt
+    o, si falta, la mas reciente de otra version. Con fallback=False solo vale
+    la version pedida (un examen mide una version y no puede mezclarlas).
+    Las que no tienen extraccion llegan con esos campos vacios.
     today va en formato AAAA-MM-DD.
     """
+    wanted = _BEST_VERSION.format(tender_id="t.id") if fallback else "?"
     conn = get_connection()
-    rows = conn.execute("""
+    rows = conn.execute(f"""
         SELECT t.*,
                e.technology, e.scope, e.capacity_kw,
                e.title_es, e.title_en, e.title_ca,
                e.summary_es, e.summary_en, e.summary_ca
         FROM tenders t
         LEFT JOIN extractions e
-               ON e.tender_id = t.id AND e.prompt_version = ?
+               ON e.tender_id = t.id AND e.prompt_version = {wanted}
         WHERE t.form_type = 'competition'
           AND (t.deadline IS NULL OR t.deadline = '' OR t.deadline >= ?)
     """, (prompt_version, today)).fetchall()

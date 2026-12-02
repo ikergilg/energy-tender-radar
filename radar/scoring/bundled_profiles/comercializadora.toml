@@ -3,7 +3,7 @@
 name = "Comercializadora de electricidad y gas"
 technologies = ["electricity_supply", "gas_supply"]
 scopes = ["commodity"]
-exclude_scopes = ["build", "consulting"]
+exclude_scopes = ["build", "consulting", "support"]
 min_days_to_deadline = 7
 
 [countries]

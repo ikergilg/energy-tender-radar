@@ -6,15 +6,15 @@ Muestra del 2026-11-30: 60 licitaciones, 60 con etiqueta de referencia, de una p
 
 | Campo | IA | Regla CPV |
 | --- | --- | --- |
-| Tecnología | 92 % (55 de 60) | 74 % (42 de 60) |
-| Alcance | 93 % (54 de 60) | 82 % (46 de 60) |
+| Tecnología | 96 % (58 de 60) | 74 % (42 de 60) |
+| Alcance | 96 % (58 de 60) | 82 % (46 de 60) |
 
 ## ¿Encaja con el perfil `epc_fotovoltaico`? Juicio directo de la referencia
 
 | Hechos | El sistema dice sí con | Precisión | Cobertura | Aciertos | Falsas alarmas | Perdidas |
 | --- | --- | --- | --- | --- | --- | --- |
-| IA | encaja | 60 % | 75 % | 3 | 2 | 1 |
-| IA | encaja o revisar | 18 % | 100 % | 4 | 8 | 0 |
+| IA | encaja | 100 % | 100 % | 4 | 0 | 0 |
+| IA | encaja o revisar | 20 % | 100 % | 4 | 6 | 0 |
 | Regla CPV | encaja | 25 % | 25 % | 1 | 3 | 3 |
 | Regla CPV | encaja o revisar | 8 % | 50 % | 2 | 9 | 2 |
 
@@ -24,10 +24,10 @@ Se compara con la etiqueta que da el mismo score con los hechos de la referencia
 
 | Perfil | Hechos | Precisión | Cobertura | Aciertos | Falsas alarmas | Perdidas |
 | --- | --- | --- | --- | --- | --- | --- |
-| comercializadora | IA | 100 % | 91 % | 10 | 0 | 1 |
+| comercializadora | IA | 100 % | 100 % | 11 | 0 | 0 |
 | comercializadora | Regla CPV | 98 % | 100 % | 11 | 1 | 0 |
-| epc_fotovoltaico | IA | 100 % | 83 % | 5 | 0 | 1 |
-| epc_fotovoltaico | Regla CPV | 25 % | 17 % | 1 | 3 | 5 |
+| epc_fotovoltaico | IA | 100 % | 100 % | 4 | 0 | 0 |
+| epc_fotovoltaico | Regla CPV | 25 % | 25 % | 1 | 3 | 3 |
 | ingenieria | IA | 100 % | 100 % | 3 | 0 | 0 |
 | ingenieria | Regla CPV | 6 % | 67 % | 2 | 9 | 1 |
 
@@ -36,16 +36,9 @@ Se compara con la etiqueta que da el mismo score con los hechos de la referencia
 | Licitación | Campo | Referencia | IA |
 | --- | --- | --- | --- |
 | 747518-2026 | tecnología | other | fuels |
-| 747518-2026 | alcance | equipment | commodity |
-| 752308-2026 | alcance | equipment | commodity |
-| 770783-2026 | tecnología | other | heat |
-| 770783-2026 | alcance | equipment | commodity |
-| 772156-2026 | alcance | build | equipment |
-| 776749-2026 | tecnología | gas_supply | fuels |
-| 784099-2026 | alcance | build | equipment |
-| 817721-2026 | tecnología | grid | electricity_supply |
-| 818782-2026 | tecnología | other | fuels |
-| 818782-2026 | alcance | equipment | commodity |
+| 808721-2026 | alcance | commodity | equipment |
+| 819558-2026 | tecnología | grid | electricity_supply |
+| 819558-2026 | alcance | maintenance | build |
 
 ## Cómo leer estos números
 

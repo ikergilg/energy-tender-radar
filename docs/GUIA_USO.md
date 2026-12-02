@@ -65,6 +65,7 @@ Si ya hay una ejecución en marcha, no se lanza otra.
 | `radar restore` | Carga un archivo de `radar snapshot` en una base vacía. Lo usa la tarea diaria para recuperar el estado. |
 | `radar label-sheet` | Elige la muestra de evaluación y escribe `evaluation/etiquetas.csv` para rellenar a mano. No sobrescribe una hoja existente sin `--force`. |
 | `radar evaluate` | Compara la hoja rellenada con el sistema y escribe `evaluation/resultados.md`. |
+| `radar retake --from evaluation/v1 --dir evaluation` | Repite un examen con el prompt actual: las mismas licitaciones, con respuestas nuevas de la IA. Gasta cuota de IA. Si la cuota se acaba, se repite la orden y sigue donde quedó. |
 
 `radar run` termina con código 1 si la ejecución falla. Sirve para que una
 tarea programada sepa que algo fue mal.

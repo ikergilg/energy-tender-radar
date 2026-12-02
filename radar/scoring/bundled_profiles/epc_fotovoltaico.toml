@@ -3,7 +3,7 @@
 name = "EPC fotovoltaico y almacenamiento"
 technologies = ["solar_pv", "storage"]
 scopes = ["build"]
-exclude_scopes = ["commodity"]
+exclude_scopes = ["commodity", "support"]
 min_days_to_deadline = 10
 
 [countries]

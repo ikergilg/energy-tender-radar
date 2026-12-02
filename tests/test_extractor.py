@@ -136,6 +136,7 @@ class FakeClient:
         self._content, self._error = content, error
 
     def create(self, **kwargs):
+        self.asked = kwargs
         if self._error:
             raise self._error
         message = type("M", (), {"content": self._content})
@@ -144,6 +145,13 @@ class FakeClient:
 
 def test_extract_tender_returns_the_validated_facts():
     assert ex.extract_tender({"id": "T1"}, FakeClient(json.dumps(GOOD)))["technology"] == "solar_pv"
+
+
+def test_extraction_asks_for_the_most_repeatable_answer():
+    # Temperatura 0: la misma licitacion debe dar la misma respuesta cada vez
+    client = FakeClient(json.dumps(GOOD))
+    ex.extract_tender({"id": "T1"}, client)
+    assert client.asked["temperature"] == 0
 
 
 @pytest.mark.parametrize("content", ["no es json", '{"technology": "Solar PV"}'])
@@ -170,3 +178,8 @@ def test_batch_reports_each_extraction_as_soon_as_it_is_done(monkeypatch):
                                     on_extraction=reported.append)
     assert [r["tender_id"] for r in reported] == ["T0", "T1"]
     assert reported == rows and len(errors) == 1
+
+
+def test_a_support_scheme_is_a_valid_scope():
+    data = {"technology": "solar_pv", "scope": "support", "title_es": "t", "summary_es": "r"}
+    assert ex.validate_extraction(data)["scope"] == "support"

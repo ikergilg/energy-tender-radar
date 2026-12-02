@@ -3,7 +3,7 @@
 name = "Ingeniería de auditorías y estudios"
 technologies = ["efficiency", "solar_pv", "storage", "heat", "grid"]
 scopes = ["consulting"]
-exclude_scopes = ["commodity"]
+exclude_scopes = ["commodity", "support"]
 min_days_to_deadline = 10
 
 [countries]

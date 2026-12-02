@@ -21,7 +21,7 @@ Asking a language model "is this tender good, from 1 to 5?" gives a number
 that nobody can check. This project splits the job in two:
 
 1. **The LLM extracts facts from closed lists.** Which technology is it (11
-   values) and what is being bought (5 values). A fact is right or wrong, so
+   values) and what is being bought (6 values). A fact is right or wrong, so
    it can be measured.
 2. **Code computes the score.** A pure function adds fixed points per
    criterion. Every point has a visible reason and a test.
@@ -96,12 +96,21 @@ How often is the LLM right? The radar is measured on 60 tenders against
 reference labels. Next to it goes a rule with no LLM, which only looks at the
 CPV code. If that rule were just as good, the LLM would be useless.
 
-| Measure | LLM | CPV rule |
-| --- | --- | --- |
-| Technology correct | 92% (55 of 60) | 74% (42 of 60) |
-| Scope correct | 93% (54 of 60) | 82% (46 of 60) |
-| "Fit" for the solar EPC profile: precision | 60% (3 of 5) | 25% (1 of 4) |
-| "Fit" for the solar EPC profile: recall | 75% (3 of 4) | 25% (1 of 4) |
+The exam ran twice on the same 60 tenders: first with prompt v1, then with
+prompt v2, which was written to fix the mistakes of v1.
+
+| Measure | LLM, prompt v2 | LLM, prompt v1 | CPV rule |
+| --- | --- | --- | --- |
+| Technology correct | 96% (58 of 60) | 92% (55 of 60) | 74% (42 of 60) |
+| Scope correct | 96% (58 of 60) | 93% (54 of 60) | 82% (46 of 60) |
+| "Fit" for the solar EPC profile: precision | 100% (4 of 4) | 60% (3 of 5) | 25% (1 of 4) |
+| "Fit" for the solar EPC profile: recall | 100% (4 of 4) | 75% (3 of 4) | 25% (1 of 4) |
+
+**The v2 column is optimistic.** Prompt v2 was written after seeing the
+mistakes of v1 on this same sample, and it was adjusted three times against
+it. The column shows that the known mistakes are fixed. It does not show how
+often v2 is right on new tenders. That needs a new sample with its own
+reference labels, and it is the next step.
 
 What the table says:
 
@@ -110,25 +119,41 @@ What the table says:
   profile, the CPV rule flags almost the same tenders: buying electricity or
   gas has a clear CPV code. For the EPC and the consultancy it does not: at
   least 3 of every 4 tenders the CPV rule flags are false alarms.
-- The radar still raises false alarms: 2 of the 5 tenders it marks as a fit
-  for the EPC are not.
+- Measuring found real problems. With prompt v1, 2 of the 5 tenders marked as
+  a fit for the EPC were false alarms.
 
-Mistakes found, to fix in the next prompt version:
+What prompt v2 changed, after the v1 exam:
 
-1. "Supply and installation" comes out as equipment supply. It is a build.
-2. Oils and lubricants come out as fuel.
-3. State support auctions for solar producers come out as a solar build. The
-   facts are right, but an EPC cannot bid there. The score does not know who
-   the client is.
+1. "Supply and installation" came out as equipment supply. The definition of
+   `build` now says that a supply with installation is a build.
+2. Oils and lubricants came out as fuel. They now go to `other`.
+3. State support auctions for solar producers came out as a solar build. An
+   EPC cannot bid there. There is a new scope value, `support`, and the three
+   example profiles discard it.
+
+Mistakes that v2 still makes (3 of 60 tenders). The last two are new: v1 got
+them right.
+
+1. A mixed lot of tyres, hoses, oils and petroleum products comes out as fuel.
+2. Fuel cards come out as equipment supply. They are a fuel purchase.
+3. A street lighting contract that mixes electricity supply, works and
+   maintenance comes out as an electricity purchase and a build. The reference
+   says grid maintenance.
+
+None of the three changes a "fit" label in any of the three profiles.
 
 **Limits.** The reference labels come from a second, more capable model that
 did not see the radar's answers. They do not come from a person, and nobody
 with tender experience has reviewed them. The table measures agreement with
 that model, not the truth. There are 60 cases and only 4 fit the EPC profile:
-one case moves those percentages a lot.
+one case moves those percentages a lot. The `support` value is measured with
+2 cases, both from the same authority. Prompt v2 also asks for answers with
+temperature 0 and v1 did not, so part of the gap between the two may come
+from there.
 
 Method, sample and every label (in Spanish): [evaluation/LEEME.md](evaluation/LEEME.md).
-Full table: [evaluation/resultados.md](evaluation/resultados.md).
+Full table: [evaluation/resultados.md](evaluation/resultados.md). The v1 exam,
+as it was published: [evaluation/v1/](evaluation/v1/).
 A test fails if these numbers stop matching the files.
 
 ## Online demo
@@ -145,7 +170,7 @@ relative `.json` paths in both places.
 
 ## Design decisions
 
-[docs/decisiones.md](docs/decisiones.md) lists more than 50 decisions (in Spanish). Each
+[docs/decisiones.md](docs/decisiones.md) lists more than 60 decisions (in Spanish). Each
 one has its reason, the alternative that was rejected, and when it would
 change. Some of them:
 
@@ -180,7 +205,7 @@ change. Some of them:
 | `radar/site.py` | Static site export |
 | `radar/cli.py` | The `radar` command |
 | `sql/consultas.sql` | Analysis queries on the database |
-| `tests/` | More than 360 automated tests. They never call TED or the LLM |
+| `tests/` | About 400 automated tests. They never call TED or the LLM |
 
 ## Tests
 

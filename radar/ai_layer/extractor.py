@@ -20,13 +20,19 @@ from radar.settings import GROQ_API_KEY, GROQ_MAX_RETRIES, GROQ_MAX_TOKENS, GROQ
 
 # Cambia cada vez que cambia el prompt o las listas. Se guarda con cada
 # extraccion: asi se sabe que prompt produjo cada dato y se pueden comparar versiones.
-PROMPT_VERSION = "v1"
+#
+# v1: primeras listas y definiciones.
+# v2: el examen de v1 encontro tres fallos. Las definiciones dicen ahora que un
+#     suministro con instalacion es una obra, que un lubricante no es un
+#     combustible y que el biometano es gas. Nuevo valor de alcance, support:
+#     una subasta de ayudas a productores no compra nada.
+PROMPT_VERSION = "v2"
 
 TECHNOLOGIES = (
     "solar_pv", "wind", "storage", "grid", "ev_charging", "efficiency",
     "heat", "electricity_supply", "gas_supply", "fuels", "other",
 )
-SCOPES = ("build", "equipment", "commodity", "maintenance", "consulting")
+SCOPES = ("build", "equipment", "commodity", "maintenance", "consulting", "support")
 
 # Textos que la validacion exige y textos que pueden faltar
 REQUIRED_TEXTS = ("title_es", "summary_es")
@@ -39,27 +45,33 @@ SYSTEM_PROMPT = """Eres un extractor de datos de licitaciones publicas de energi
 
 Responde con un unico objeto JSON con exactamente estos campos:
 - technology: uno de [solar_pv, wind, storage, grid, ev_charging, efficiency, heat, electricity_supply, gas_supply, fuels, other]
-- scope: uno de [build, equipment, commodity, maintenance, consulting]
+- scope: uno de [build, equipment, commodity, maintenance, consulting, support]
 - capacity_kw: potencia en kW como numero si el texto la da, o null
 - title_es, title_en, title_ca: el titulo traducido al espanol, al ingles y al catalan
 - summary_es, summary_en, summary_ca: una frase, en cada idioma, que dice que se compra
 
 Significado de technology:
 - solar_pv: fotovoltaica. wind: eolica. storage: baterias o almacenamiento.
-- grid: redes, lineas, subestaciones, alumbrado publico. ev_charging: recarga de vehiculos.
+- grid: redes, lineas, subestaciones, alumbrado publico e instalaciones electricas, como la conexion electrica de buques en puerto.
+- ev_charging: recarga de vehiculos.
 - efficiency: rehabilitacion energetica, auditorias, gestion energetica.
 - heat: calefaccion urbana, calderas, bombas de calor, biomasa para calor.
-- electricity_supply: compra de electricidad. gas_supply: compra de gas natural.
-- fuels: gasoleo, gasolina, carbon, pellets y otros combustibles.
-- other: no es de energia o no encaja en lo anterior.
+- electricity_supply: compra de electricidad. Construir una instalacion electrica no es electricity_supply.
+- gas_supply: compra de gas natural, biogas o biometano.
+- fuels: combustibles que se queman para dar energia: gasoleo, gasolina, carbon, pellets.
+- other: no es de energia o no encaja en lo anterior. Los aceites, las grasas y los lubricantes van aqui: no son combustibles. Tambien los neumaticos, los repuestos y los materiales de construccion.
 
 Significado de scope:
-- build: disenar o construir una instalacion.
-- equipment: suministrar equipos sin instalarlos.
-- commodity: comprar electricidad, gas o combustible.
+- build: disenar, construir o instalar. Si el contrato incluye la instalacion, el montaje o la puesta en marcha, es build, aunque el titulo diga suministro.
+- equipment: suministrar bienes sin instalarlos: equipos, materiales, repuestos, lubricantes. La energia y el combustible nunca son equipment.
+- commodity: comprar energia que se consume: electricidad, gas o combustible, se entregue como se entregue.
 - maintenance: operar o mantener algo que ya existe.
 - consulting: estudios, auditorias o ingenieria sin obra.
+- support: el organismo no compra nada ni encarga una obra. Convoca una subasta o un regimen de ayudas: los productores de energia elegidos reciben una prima, una tarifa o un contrato de remuneracion por la energia que producen. Es support aunque el texto hable de construir y explotar instalaciones: el productor las construye para si mismo.
 
+Antes de elegir scope, mira si es un regimen de ayudas. Si los candidatos elegidos reciben una prima, una tarifa de compra o un contrato de remuneracion por la energia que producen (en Francia, "complement de remuneration"), scope es support y no build.
+
+Decide por lo que dicen el titulo y la descripcion. Un codigo CPV suelto no basta.
 Si dudas entre dos valores, elige el que describe la mayor parte del contrato."""
 
 
@@ -140,6 +152,9 @@ def extract_tender(tender: dict, client) -> dict | None:
         response = client.chat.completions.create(
             model=GROQ_MODEL,
             max_tokens=GROQ_MAX_TOKENS,
+            # Temperatura 0: la respuesta mas probable, sin azar. Con el valor por
+            # defecto, dos licitaciones con el mismo texto daban hechos distintos.
+            temperature=0,
             # Modo JSON: la API garantiza un objeto JSON valido, sin texto alrededor
             response_format={"type": "json_object"},
             messages=[
@@ -162,6 +177,24 @@ def extract_tender(tender: dict, client) -> dict | None:
     except Exception as e:
         logger.error(f"Error inesperado al extraer ({tender.get('id')}): {e}")
     return None
+
+
+def make_extractor(delay_seconds: float = 0.5) -> Callable[[dict], dict | None]:
+    """
+    Devuelve una funcion que pide a la IA los hechos de una licitacion, con una
+    pausa despues de cada llamada. La usa `radar retake`, que trabaja sobre un
+    examen y no sobre la base de datos. Lanza RuntimeError si no hay clave.
+    """
+    if not GROQ_API_KEY:
+        raise RuntimeError("GROQ_API_KEY no configurada en .env")
+    client = Groq(api_key=GROQ_API_KEY, max_retries=GROQ_MAX_RETRIES)
+
+    def extract(tender: dict) -> dict | None:
+        facts = extract_tender(tender, client)
+        time.sleep(delay_seconds)
+        return facts
+
+    return extract
 
 
 def extract_batch(
