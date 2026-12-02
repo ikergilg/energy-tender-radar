@@ -1,0 +1,236 @@
+<?xml version='1.0' encoding='utf-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:cac="urn:dgpe:names:draft:codice:schema:xsd:CommonAggregateComponents-2" xmlns:cac-place-ext="urn:dgpe:names:draft:codice-place-ext:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:dgpe:names:draft:codice:schema:xsd:CommonBasicComponents-2" xmlns:cbc-place-ext="urn:dgpe:names:draft:codice-place-ext:schema:xsd:CommonBasicComponents-2">
+ <id>https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3_20261130_201526.atom</id>
+ <link href="https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3_20261130_201526.atom" rel="self" />
+ <title>Recorte de entradas reales para tests</title>
+ <updated>2026-11-29T15:26:55.277+01:00</updated>
+ <entry>
+  <id>https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21025341</id>
+  <link href="https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&amp;idEvl=tsg2kewwpEycTfjQf3USOg%3D%3D" />
+  <summary type="text">Id licitación: LIC-13234; Órgano de Contratación: Banco de España; Importe: 203187 EUR; Estado: PUB</summary>
+  <title>Contratación del suministro de combustible y servicio de lavado y de pago en peajes para la flota de vehículos del Banco de España.</title>
+  <updated>2026-11-29T15:26:55.277+01:00</updated>
+  <cac-place-ext:ContractFolderStatus>
+   <cbc:ContractFolderID>LIC-13234</cbc:ContractFolderID>
+   <cbc-place-ext:ContractFolderStatusCode languageID="es" listURI="https://contrataciondelestado.es/codice/cl/2.04/SyndicationContractFolderStatusCode-2.04.gc">PUB</cbc-place-ext:ContractFolderStatusCode>
+   <cbc:UUID schemeName="TED">65c431d2-9b56-4f3f-b204-3641b6f4984b</cbc:UUID>
+   <cac-place-ext:LocatedContractingParty>
+    <cbc:ContractingPartyTypeCode listURI="http://contrataciondelestado.es/codice/cl/2.10/ContractingAuthorityCode-2.10.gc">6</cbc:ContractingPartyTypeCode>
+    <cbc:ActivityCode listURI="http://contrataciondelestado.es/codice/cl/2.10/ContractingAuthorityActivityCode-2.10.gc">4</cbc:ActivityCode>
+    <cac:Party>
+     <cac:PartyName>
+      <cbc:Name>Banco de España</cbc:Name>
+     </cac:PartyName>
+    </cac:Party>
+   </cac-place-ext:LocatedContractingParty>
+   <cac:ProcurementProject>
+    <cbc:Name>Contratación del suministro de combustible y servicio de lavado y de pago en peajes para la flota de vehículos del Banco de España.</cbc:Name>
+    <cbc:TypeCode listURI="http://contrataciondelestado.es/codice/cl/2.08/ContractCode-2.08.gc">1</cbc:TypeCode>
+    <cbc:SubTypeCode listURI="http://contrataciondelestado.es/codice/cl/1.04/GoodsContractCode-1.04.gc">2</cbc:SubTypeCode>
+    <cbc:MixContractIndicator>true</cbc:MixContractIndicator>
+    <cac:BudgetAmount>
+     <cbc:EstimatedOverallContractAmount currencyID="EUR">1056572.4</cbc:EstimatedOverallContractAmount>
+     <cbc:TotalAmount currencyID="EUR">245856.27</cbc:TotalAmount>
+     <cbc:TaxExclusiveAmount currencyID="EUR">203187</cbc:TaxExclusiveAmount>
+    </cac:BudgetAmount>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">09132000</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">09134000</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">50112300</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">63712210</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+   </cac:ProcurementProject>
+   <cac:TenderingProcess>
+    <cbc:ProcedureCode listURI="https://contrataciondelestado.es/codice/cl/2.07/SyndicationTenderingProcessCode-2.07.gc">1</cbc:ProcedureCode>
+    <cbc:UrgencyCode listURI="http://contrataciondelestado.es/codice/cl/1.04/DiligenceTypeCode-1.04.gc">1</cbc:UrgencyCode>
+    <cbc:ContractingSystemCode listURI="http://contrataciondelestado.es/codice/cl/2.08/ContractingSystemTypeCode-2.08.gc">0</cbc:ContractingSystemCode>
+    <cbc:SubmissionMethodCode listURI="http://contrataciondelestado.es/codice/cl/1.04/TenderDeliveryCode-1.04.gc">1</cbc:SubmissionMethodCode>
+    <cbc:OverThresholdIndicator>true</cbc:OverThresholdIndicator>
+    <cac:TenderSubmissionDeadlinePeriod>
+     <cbc:EndDate>2026-12-29</cbc:EndDate>
+     <cbc:EndTime>14:00:00</cbc:EndTime>
+    </cac:TenderSubmissionDeadlinePeriod>
+    <cac:AuctionTerms>
+     <cbc:AuctionConstraintIndicator>false</cbc:AuctionConstraintIndicator>
+    </cac:AuctionTerms>
+   </cac:TenderingProcess>
+   <cac-place-ext:ValidNoticeInfo>
+    <cbc-place-ext:NoticeTypeCode listURI="http://contrataciondelestado.es/codice/cl/2.11/TenderingNoticeTypeCode-2.11.gc">DOC_CN</cbc-place-ext:NoticeTypeCode>
+    <cac-place-ext:AdditionalPublicationStatus>
+     <cbc-place-ext:PublicationMediaName>Perfil del contratante</cbc-place-ext:PublicationMediaName>
+     <cac-place-ext:AdditionalPublicationDocumentReference>
+      <cbc:IssueDate>2026-11-29</cbc:IssueDate>
+     </cac-place-ext:AdditionalPublicationDocumentReference>
+    </cac-place-ext:AdditionalPublicationStatus>
+   </cac-place-ext:ValidNoticeInfo>
+  </cac-place-ext:ContractFolderStatus>
+ </entry>
+ <entry>
+  <id>https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21025344</id>
+  <link href="https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&amp;idEvl=2IeWmgGAJ%2FkzjChw4z%2FXvw%3D%3D" />
+  <summary type="text">Id licitación: DIN-323/2026; Órgano de Contratación: Aena. Presidencia. Consejero Delegado; Importe: 5595990.46 EUR; Estado: PUB</summary>
+  <title>Electrificación Del Servicio De Transporte Del Aeropuerto Adolfo Suarez Madrid Barajas - Infraestructuras</title>
+  <updated>2026-11-29T15:11:44.661+01:00</updated>
+  <cac-place-ext:ContractFolderStatus>
+   <cbc:ContractFolderID>DIN-323/2026</cbc:ContractFolderID>
+   <cbc-place-ext:ContractFolderStatusCode languageID="es" listURI="https://contrataciondelestado.es/codice/cl/2.04/SyndicationContractFolderStatusCode-2.04.gc">PUB</cbc-place-ext:ContractFolderStatusCode>
+   <cbc:UUID schemeName="TED">7a15a5f0-defd-41bf-a8c9-17d252f75ab7</cbc:UUID>
+   <cac-place-ext:LocatedContractingParty>
+    <cbc:ContractingPartyTypeCode listURI="http://contrataciondelestado.es/codice/cl/2.10/ContractingAuthorityCode-2.10.gc">9</cbc:ContractingPartyTypeCode>
+    <cbc:ActivityCode listURI="http://contrataciondelestado.es/codice/cl/2.10/ContractingAuthorityActivityCode-2.10.gc">1</cbc:ActivityCode>
+    <cbc:ActivityCode listURI="http://contrataciondelestado.es/codice/cl/2.10/ContractingAuthorityActivityCode-2.10.gc">101</cbc:ActivityCode>
+    <cac:Party>
+     <cac:PartyName>
+      <cbc:Name>Aena. Presidencia. Consejero Delegado</cbc:Name>
+     </cac:PartyName>
+    </cac:Party>
+   </cac-place-ext:LocatedContractingParty>
+   <cac:ProcurementProject>
+    <cbc:Name>Electrificación Del Servicio De Transporte Del Aeropuerto Adolfo Suarez Madrid Barajas - Infraestructuras</cbc:Name>
+    <cbc:TypeCode listURI="http://contrataciondelestado.es/codice/cl/2.08/ContractCode-2.08.gc">3</cbc:TypeCode>
+    <cbc:SubTypeCode listURI="http://contrataciondelestado.es/codice/cl/1.04/WorksContractCode-1.04.gc">4500</cbc:SubTypeCode>
+    <cbc:MixContractIndicator>false</cbc:MixContractIndicator>
+    <cac:BudgetAmount>
+     <cbc:EstimatedOverallContractAmount currencyID="EUR">5819830.08</cbc:EstimatedOverallContractAmount>
+     <cbc:TotalAmount currencyID="EUR">6771148.46</cbc:TotalAmount>
+     <cbc:TaxExclusiveAmount currencyID="EUR">5595990.46</cbc:TaxExclusiveAmount>
+    </cac:BudgetAmount>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">45315300</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+   </cac:ProcurementProject>
+   <cac:TenderingProcess>
+    <cbc:ProcedureCode listURI="https://contrataciondelestado.es/codice/cl/2.07/SyndicationTenderingProcessCode-2.07.gc">13</cbc:ProcedureCode>
+    <cbc:UrgencyCode listURI="http://contrataciondelestado.es/codice/cl/1.04/DiligenceTypeCode-1.04.gc">1</cbc:UrgencyCode>
+    <cbc:ContractingSystemCode listURI="http://contrataciondelestado.es/codice/cl/2.08/ContractingSystemTypeCode-2.08.gc">0</cbc:ContractingSystemCode>
+    <cbc:SubmissionMethodCode listURI="http://contrataciondelestado.es/codice/cl/1.04/TenderDeliveryCode-1.04.gc">1</cbc:SubmissionMethodCode>
+    <cbc:OverThresholdIndicator>true</cbc:OverThresholdIndicator>
+    <cac:TenderSubmissionDeadlinePeriod>
+     <cbc:EndDate>2026-12-11</cbc:EndDate>
+     <cbc:EndTime>12:00:00</cbc:EndTime>
+     <cbc:Description>Hora peninsular</cbc:Description>
+    </cac:TenderSubmissionDeadlinePeriod>
+    <cac:ParticipationRequestReceptionPeriod>
+     <cbc:EndDate>2026-12-11</cbc:EndDate>
+     <cbc:EndTime>12:00:00</cbc:EndTime>
+    </cac:ParticipationRequestReceptionPeriod>
+    <cac:AuctionTerms>
+     <cbc:AuctionConstraintIndicator>true</cbc:AuctionConstraintIndicator>
+    </cac:AuctionTerms>
+   </cac:TenderingProcess>
+   <cac-place-ext:ValidNoticeInfo>
+    <cbc-place-ext:NoticeTypeCode listURI="http://contrataciondelestado.es/codice/cl/2.11/TenderingNoticeTypeCode-2.11.gc">DOC_CN</cbc-place-ext:NoticeTypeCode>
+    <cac-place-ext:AdditionalPublicationStatus>
+     <cbc-place-ext:PublicationMediaName>Perfil del contratante</cbc-place-ext:PublicationMediaName>
+     <cac-place-ext:AdditionalPublicationDocumentReference>
+      <cbc:IssueDate>2026-11-29</cbc:IssueDate>
+     </cac-place-ext:AdditionalPublicationDocumentReference>
+    </cac-place-ext:AdditionalPublicationStatus>
+   </cac-place-ext:ValidNoticeInfo>
+  </cac-place-ext:ContractFolderStatus>
+ </entry>
+ <entry>
+  <id>https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/20788382</id>
+  <link href="https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&amp;idEvl=d9Haw9DMiQAZDGvgaZEVxQ%3D%3D" />
+  <summary type="text">Id licitación: 0071666-26; Órgano de Contratación: Gobierno de Zaragoza; Importe: 2937400 EUR; Estado: EV</summary>
+  <title>Acuerdo marco destinado al diseño, suministro e instalación de un sistema de videovigilancia inteligente con funcionalidades de análisis mediante inteligencia artificial en el término municipal de Zaragoza.
+</title>
+  <updated>2026-11-30T14:11:33.957+01:00</updated>
+  <cac-place-ext:ContractFolderStatus>
+   <cbc:ContractFolderID>0071666-26</cbc:ContractFolderID>
+   <cbc-place-ext:ContractFolderStatusCode languageID="es" listURI="https://contrataciondelestado.es/codice/cl/2.04/SyndicationContractFolderStatusCode-2.04.gc">EV</cbc-place-ext:ContractFolderStatusCode>
+   <cbc:UUID schemeName="TED">9e129975-82a2-4f01-adef-942adb2053b1</cbc:UUID>
+   <cac-place-ext:LocatedContractingParty>
+    <cbc:ContractingPartyTypeCode listURI="http://contrataciondelestado.es/codice/cl/2.10/ContractingAuthorityCode-2.10.gc">3</cbc:ContractingPartyTypeCode>
+    <cbc:ActivityCode listURI="http://contrataciondelestado.es/codice/cl/2.10/ContractingAuthorityActivityCode-2.10.gc">1</cbc:ActivityCode>
+    <cac:Party>
+     <cac:PartyName>
+      <cbc:Name>Gobierno de Zaragoza</cbc:Name>
+     </cac:PartyName>
+    </cac:Party>
+   </cac-place-ext:LocatedContractingParty>
+   <cac:ProcurementProject>
+    <cbc:Name>Acuerdo marco destinado al diseño, suministro e instalación de un sistema de videovigilancia inteligente con funcionalidades de análisis mediante inteligencia artificial en el término municipal de Zaragoza.
+</cbc:Name>
+    <cbc:TypeCode listURI="http://contrataciondelestado.es/codice/cl/2.08/ContractCode-2.08.gc">1</cbc:TypeCode>
+    <cbc:SubTypeCode listURI="http://contrataciondelestado.es/codice/cl/1.04/GoodsContractCode-1.04.gc">2</cbc:SubTypeCode>
+    <cbc:MixContractIndicator>true</cbc:MixContractIndicator>
+    <cac:BudgetAmount>
+     <cbc:EstimatedOverallContractAmount currencyID="EUR">3664880</cbc:EstimatedOverallContractAmount>
+     <cbc:TotalAmount currencyID="EUR">3554254</cbc:TotalAmount>
+     <cbc:TaxExclusiveAmount currencyID="EUR">2937400</cbc:TaxExclusiveAmount>
+    </cac:BudgetAmount>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">35123500</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">45310000</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">09332000</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">31154000</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">32520000</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">32235000</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+   </cac:ProcurementProject>
+   <cac:TenderingProcess>
+    <cbc:ProcedureCode listURI="https://contrataciondelestado.es/codice/cl/2.07/SyndicationTenderingProcessCode-2.07.gc">1</cbc:ProcedureCode>
+    <cbc:UrgencyCode listURI="http://contrataciondelestado.es/codice/cl/1.04/DiligenceTypeCode-1.04.gc">1</cbc:UrgencyCode>
+    <cbc:ContractingSystemCode listURI="http://contrataciondelestado.es/codice/cl/2.08/ContractingSystemTypeCode-2.08.gc">1</cbc:ContractingSystemCode>
+    <cbc:SubmissionMethodCode listURI="http://contrataciondelestado.es/codice/cl/1.04/TenderDeliveryCode-1.04.gc">1</cbc:SubmissionMethodCode>
+    <cbc:OverThresholdIndicator>true</cbc:OverThresholdIndicator>
+    <cac:TenderSubmissionDeadlinePeriod>
+     <cbc:EndDate>2026-11-24</cbc:EndDate>
+     <cbc:EndTime>12:59:00</cbc:EndTime>
+    </cac:TenderSubmissionDeadlinePeriod>
+    <cac:AuctionTerms>
+     <cbc:AuctionConstraintIndicator>false</cbc:AuctionConstraintIndicator>
+    </cac:AuctionTerms>
+   </cac:TenderingProcess>
+   <cac-place-ext:ValidNoticeInfo>
+    <cbc-place-ext:NoticeTypeCode listURI="http://contrataciondelestado.es/codice/cl/2.11/TenderingNoticeTypeCode-2.11.gc">DOC_CN</cbc-place-ext:NoticeTypeCode>
+    <cac-place-ext:AdditionalPublicationStatus>
+     <cbc-place-ext:PublicationMediaName>DOUE</cbc-place-ext:PublicationMediaName>
+     <cac-place-ext:AdditionalPublicationDocumentReference>
+      <cbc:IssueDate>2026-10-27</cbc:IssueDate>
+     </cac-place-ext:AdditionalPublicationDocumentReference>
+     <cac-place-ext:AdditionalPublicationRequest>
+      <cbc:AgencyID>DOUE</cbc:AgencyID>
+      <cbc-place-ext:SendDate>2026-10-26+01:00</cbc-place-ext:SendDate>
+      <cbc-place-ext:SendTime>09:41:07</cbc-place-ext:SendTime>
+     </cac-place-ext:AdditionalPublicationRequest>
+    </cac-place-ext:AdditionalPublicationStatus>
+   </cac-place-ext:ValidNoticeInfo>
+   <cac-place-ext:ValidNoticeInfo>
+    <cbc-place-ext:NoticeTypeCode listURI="http://contrataciondelestado.es/codice/cl/2.11/TenderingNoticeTypeCode-2.11.gc">DOC_CD</cbc-place-ext:NoticeTypeCode>
+    <cac-place-ext:AdditionalPublicationStatus>
+     <cbc-place-ext:PublicationMediaName>Perfil del contratante</cbc-place-ext:PublicationMediaName>
+     <cac-place-ext:AdditionalPublicationDocumentReference>
+      <cbc:IssueDate>2026-10-27</cbc:IssueDate>
+     </cac-place-ext:AdditionalPublicationDocumentReference>
+    </cac-place-ext:AdditionalPublicationStatus>
+   </cac-place-ext:ValidNoticeInfo>
+   <cac-place-ext:ValidNoticeInfo>
+    <cbc-place-ext:NoticeTypeCode listURI="http://contrataciondelestado.es/codice/cl/2.11/TenderingNoticeTypeCode-2.11.gc">DOC_CN</cbc-place-ext:NoticeTypeCode>
+    <cac-place-ext:AdditionalPublicationStatus>
+     <cbc-place-ext:PublicationMediaName>Perfil del contratante</cbc-place-ext:PublicationMediaName>
+     <cac-place-ext:AdditionalPublicationDocumentReference>
+      <cbc:IssueDate>2026-10-27</cbc:IssueDate>
+     </cac-place-ext:AdditionalPublicationDocumentReference>
+    </cac-place-ext:AdditionalPublicationStatus>
+   </cac-place-ext:ValidNoticeInfo>
+  </cac-place-ext:ContractFolderStatus>
+ </entry>
+</feed>

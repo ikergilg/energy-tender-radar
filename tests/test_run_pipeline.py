@@ -28,8 +28,38 @@ def fetcher_returning(rows, errors=()):
     return FakeFetcher
 
 
+def placsp_returning(rows=(), errors=(), closed=(), watermarks=None, calls=None, fails=False):
+    """Clase de conector de PLACSP falso. calls anota con que se le llama."""
+    class FakePlacsp:
+        def __init__(self, **kwargs):
+            self.errors = list(errors)
+            self.closed_ids = list(closed)
+            self.watermarks = dict(watermarks or {})
+            self.stats = {"files": 1, "entries": 500, "energy": len(rows), "open": len(rows)}
+            if calls is not None:
+                calls.append(("init", kwargs))
+
+        def fetch(self, since=None):
+            if calls is not None:
+                calls.append(("fetch", dict(since or {})))
+            if fails:
+                raise RuntimeError("PLACSP no responde")
+            return [dict(t) for t in rows]
+    return FakePlacsp
+
+
+PLACSP_ROWS = [
+    {"id": "PLACSP-1", "title": "Instalación fotovoltaica en el polideportivo", "cpv_codes": ["09331200"],
+     "country": "ESP", "form_type": "competition", "source": "PLACSP", "deadline": "2999-01-01",
+     "publication_date": "2026-11-30", "budget": 78512.39, "currency": "EUR",
+     "link": "https://contrataciondelestado.es/x"},
+]
+
+
 @pytest.fixture(autouse=True)
 def isolated_pipeline(tmp_path, monkeypatch):
+    # Por defecto PLACSP no devuelve nada: cada test de PLACSP pone su conector falso
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning())
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "test_pipeline.db")
     monkeypatch.setattr(rp, "RAW_DIR", tmp_path / "raw")
     monkeypatch.setattr(rp, "PROCESSED_DIR", tmp_path / "processed")
@@ -245,3 +275,159 @@ def test_real_run_clears_the_demo_date(monkeypatch):
     monkeypatch.setattr(rp, "extract_batch", fake_extraction())
     rp.run_pipeline()
     assert db.get_meta("demo_date") is None
+
+
+# --- Segunda fuente: PLACSP ---
+
+def test_placsp_rows_are_saved_next_to_ted_rows_with_their_source(monkeypatch):
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_ROWS))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    stats = rp.run_pipeline()
+    assert stats["status"] == "success"
+    assert stats["raw_count"] == 3 and stats["clean_count"] == 3
+    rows = {row["id"]: row for row in db.query_tenders()}
+    assert set(rows) == {"T1", "T2", "PLACSP-1"}
+    assert (rows["PLACSP-1"]["source"], rows["PLACSP-1"]["country"]) == ("PLACSP", "Spain")
+    assert rows["PLACSP-1"]["budget_eur"] == 78512.39
+    assert rows["PLACSP-1"]["tender_link"] == "https://contrataciondelestado.es/x"
+
+
+def test_placsp_download_starts_at_the_saved_dates_and_saves_the_new_ones(monkeypatch):
+    db.init_database()
+    db.set_meta("placsp_since:perfiles", "2026-11-29T20:00:00+01:00")
+    calls = []
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(
+        PLACSP_ROWS, calls=calls, watermarks={"perfiles": "2026-11-30T20:07:41+01:00",
+                                              "agregadas": "2026-12-01T03:00:49+01:00"}))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    rp.run_pipeline(placsp_days=12)
+    assert calls == [("init", {"window_days": 12}),
+                     ("fetch", {"perfiles": "2026-11-29T20:00:00+01:00"})]
+    assert db.get_meta("placsp_since:perfiles") == "2026-11-30T20:07:41+01:00"
+    assert db.get_meta("placsp_since:agregadas") == "2026-12-01T03:00:49+01:00"
+
+
+def test_placsp_dates_are_not_saved_if_the_rows_are_not_saved(monkeypatch):
+    """Si la fecha avanzara sin guardar las filas, esas licitaciones no volverian a bajarse."""
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(
+        PLACSP_ROWS, watermarks={"perfiles": "2026-11-30T20:07:41+01:00"}))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+
+    def broken_insert(tenders):
+        raise RuntimeError("database is locked")
+
+    monkeypatch.setattr(rp, "insert_tenders", broken_insert)
+    assert rp.run_pipeline()["status"] == "failed"
+    assert db.get_meta("placsp_since:perfiles") is None
+
+
+def test_a_placsp_error_leaves_the_run_partial_and_keeps_ted(monkeypatch):
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(
+        PLACSP_ROWS, errors=["PLACSP perfiles: sin respuesta de x.atom"]))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    stats = rp.run_pipeline()
+    assert stats["status"] == "partial"
+    assert "PLACSP perfiles: sin respuesta de x.atom" in stats["errors"]
+    # Lo que si llego de PLACSP se guarda: es lo mas reciente
+    assert db.count_tenders() == 3
+
+
+def test_a_placsp_crash_does_not_stop_the_run(monkeypatch):
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(fails=True))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    stats = rp.run_pipeline()
+    assert stats["status"] == "partial" and db.count_tenders() == 2
+    assert any("PLACSP" in error for error in stats["errors"])
+
+
+def test_garbage_from_placsp_is_dropped_and_ted_is_saved(monkeypatch):
+    """Si PLACSP cambia su formato, sus filas no entran y su fecha no avanza."""
+    garbage = [{"id": f"PLACSP-{i}", "title": "", "cpv_codes": [], "source": "PLACSP"} for i in range(4)]
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(
+        garbage, closed=["T1"], watermarks={"perfiles": "2026-11-30T20:07:41+01:00"}))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    stats = rp.run_pipeline()
+    assert stats["status"] == "partial"
+    assert {row["id"] for row in db.query_tenders()} == {"T1", "T2"}
+    assert db.get_meta("placsp_since:perfiles") is None
+
+
+def test_placsp_closes_the_tenders_that_are_no_longer_open(monkeypatch):
+    db.init_database()
+    db.insert_tenders([{"id": "PLACSP-9", "title": "Alumbrado", "form_type": "competition",
+                        "source": "PLACSP", "country": "Spain", "deadline": "2999-01-01"}])
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_ROWS, closed=["PLACSP-9"]))
+    seen = []
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction(seen=seen))
+    rp.run_pipeline()
+    assert {row["id"]: row["form_type"] for row in db.query_tenders()}["PLACSP-9"] == "closed"
+    # Una licitacion cerrada no gasta cuota de IA
+    assert "PLACSP-9" not in seen and "PLACSP-1" in seen
+
+
+def test_placsp_is_skipped_with_zero_days(monkeypatch):
+    calls = []
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_ROWS, calls=calls))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    stats = rp.run_pipeline(placsp_days=0)
+    assert calls == [] and stats["status"] == "success" and db.count_tenders() == 2
+
+
+def test_placsp_is_not_downloaded_if_ted_fails(monkeypatch):
+    calls = []
+    monkeypatch.setattr(rp, "TedFetcher", fetcher_returning([]))
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_ROWS, calls=calls))
+    assert rp.run_pipeline()["status"] == "failed"
+    assert calls == []
+
+
+def test_ai_quota_is_shared_in_turns_between_the_sources(monkeypatch):
+    ted = [{"id": f"T{i}", "title": "x", "form_type": "competition", "country": "ESP",
+            "source": "TED-Europa", "publication_date": "2026-11-01"} for i in range(1, 4)]
+    placsp = [{**PLACSP_ROWS[0], "id": f"PLACSP-{i}"} for i in range(1, 4)]
+    monkeypatch.setattr(rp, "TedFetcher", fetcher_returning(ted))
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(placsp))
+    seen = []
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction(seen=seen))
+    rp.run_pipeline()
+    # Las de PLACSP son mas recientes: sin turnos irian las tres primero
+    assert seen == ["PLACSP-3", "T3", "PLACSP-2", "T2", "PLACSP-1", "T1"]
+
+
+def test_run_counts_each_source(monkeypatch):
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_ROWS))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    stats = rp.run_pipeline()
+    assert stats["sources"] == {"TED": 2, "PLACSP": 1}
+
+
+def test_a_placsp_tender_that_ted_also_gave_us_is_hidden_as_a_duplicate(monkeypatch):
+    ted = [{"id": "776749-2026", "title": "Spain – Natural gas – Suministro de Biometano", "country": "ESP",
+            "form_type": "competition", "source": "TED-Europa", "procedure_id": "uuid-1",
+            "deadline": "2999-01-01"}]
+    placsp = [{**PLACSP_ROWS[0], "id": "PLACSP-1", "procedure_id": "uuid-1"},
+              {**PLACSP_ROWS[0], "id": "PLACSP-2", "procedure_id": "uuid-que-ted-no-nos-ha-dado"}]
+    monkeypatch.setattr(rp, "TedFetcher", fetcher_returning(ted))
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(placsp))
+    seen = []
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction(seen=seen))
+    rp.run_pipeline()
+    forms = {row["id"]: row["form_type"] for row in db.query_tenders()}
+    assert forms == {"776749-2026": "competition", "PLACSP-1": "duplicate", "PLACSP-2": "competition"}
+    # El duplicado no gasta cuota de IA
+    assert sorted(seen) == ["776749-2026", "PLACSP-2"]
+
+
+def test_duplicates_are_also_found_when_ted_arrives_days_later(monkeypatch):
+    """PLACSP publica antes que TED: la fila de PLACSP ya estaba guardada."""
+    db.init_database()
+    db.insert_tenders([{"id": "PLACSP-7", "title": "Alumbrado", "form_type": "competition",
+                        "source": "PLACSP", "country": "Spain", "procedure_id": "uuid-7",
+                        "deadline": "2999-01-01"}])
+    ted = [{"id": "900000-2026", "title": "Spain – Lighting – Alumbrado", "country": "ESP",
+            "form_type": "competition", "source": "TED-Europa", "procedure_id": "uuid-7"}]
+    monkeypatch.setattr(rp, "TedFetcher", fetcher_returning(ted))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    # Hoy PLACSP no se descarga: la comprobacion se hace igual
+    rp.run_pipeline(placsp_days=0)
+    assert {row["id"]: row["form_type"] for row in db.query_tenders()}["PLACSP-7"] == "duplicate"

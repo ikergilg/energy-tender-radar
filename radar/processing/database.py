@@ -20,6 +20,8 @@ NEW_COLUMNS = {
     "notice_type": "TEXT",
     "contract_nature": "TEXT",
     "budget_eur": "REAL",
+    # Identificador del procedimiento en TED: une una fila de PLACSP con la de TED
+    "procedure_id": "TEXT",
 }
 
 
@@ -74,7 +76,8 @@ def init_database() -> None:
             form_type          TEXT,
             notice_type        TEXT,
             contract_nature    TEXT,
-            budget_eur         REAL
+            budget_eur         REAL,
+            procedure_id       TEXT
         )
     """)
     _migrate_tenders(conn)
@@ -101,7 +104,8 @@ def init_database() -> None:
         )
     """)
 
-    # Datos sueltos sobre la propia base: hoy, solo la fecha de los datos de demostracion
+    # Datos sueltos sobre la propia base: la fecha de los datos de demostracion
+    # y hasta que fecha se ha descargado cada fichero de PLACSP
     conn.execute("""
         CREATE TABLE IF NOT EXISTS meta (
             key   TEXT PRIMARY KEY,
@@ -139,7 +143,7 @@ def _migrate_tenders(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE tenders ADD COLUMN currency TEXT")
         logger.info("Migracion: columna currency anadida")
 
-    # Columnas anadidas en la fase 1: tipo de aviso de TED e importe en euros
+    # Columnas anadidas despues de la primera version (ver NEW_COLUMNS)
     for name, sql_type in NEW_COLUMNS.items():
         if name not in columns:
             conn.execute(f"ALTER TABLE tenders ADD COLUMN {name} {sql_type}")
@@ -219,7 +223,8 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                     form_type       = COALESCE(NULLIF(?, ''), form_type),
                     notice_type     = COALESCE(NULLIF(?, ''), notice_type),
                     contract_nature = COALESCE(NULLIF(?, ''), contract_nature),
-                    budget_eur      = COALESCE(?, budget_eur)
+                    budget_eur      = COALESCE(?, budget_eur),
+                    procedure_id    = COALESCE(NULLIF(?, ''), procedure_id)
                 WHERE id = ?
             """, (
                 t.get("link", ""),
@@ -231,6 +236,7 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 t.get("notice_type"),
                 t.get("contract_nature"),
                 t.get("budget_eur"),
+                t.get("procedure_id"),
                 t.get("id"),
             ))
             updated_count += 1
@@ -260,6 +266,7 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 "notice_type": t.get("notice_type") or None,
                 "contract_nature": t.get("contract_nature") or None,
                 "budget_eur": t.get("budget_eur"),
+                "procedure_id": t.get("procedure_id") or None,
             }
             conn.execute(
                 f"INSERT INTO tenders ({', '.join(row)}) "
@@ -272,6 +279,46 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
     conn.close()
     logger.info(f"Base de datos: {new_count} nuevas, {updated_count} actualizadas")
     return new_count, updated_count
+
+
+def close_tenders(ids: list[str], source: str = "PLACSP", form_type: str = "closed") -> int:
+    """
+    Marca como cerradas las licitaciones de esa fuente que estaban abiertas:
+    dejan de salir en el radar y de ir a la IA. Devuelve cuantas cierra.
+    form_type dice el motivo: "closed" (ya no esta en plazo) o "duplicate"
+    (la misma licitacion esta en TED).
+
+    PLACSP avisa de cada cambio de estado (fuera de plazo, anulada, borrada).
+    TED no lo necesita: sus filas se cierran solas cuando vence el plazo.
+    Solo toca filas de la fuente indicada: los ids los da su conector y no
+    deben poder cerrar una licitacion de otra fuente.
+    """
+    conn = get_connection()
+    closed = 0
+    # SQLite limita el numero de parametros de una consulta: se va por trozos
+    for start in range(0, len(ids), 500):
+        chunk = ids[start:start + 500]
+        cursor = conn.execute(
+            f"UPDATE tenders SET form_type = ? "
+            f"WHERE source = ? AND form_type = 'competition' "
+            f"AND id IN ({', '.join('?' * len(chunk))})",
+            [form_type, source, *chunk],
+        )
+        closed += cursor.rowcount
+    conn.commit()
+    conn.close()
+    return closed
+
+
+def tenders_by_source(source: str) -> list[dict]:
+    """Los datos de las licitaciones de una fuente que hacen falta para buscar duplicados."""
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT id, title, country, deadline, form_type, procedure_id FROM tenders WHERE source = ?",
+        (source,),
+    ).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
 
 
 def backfill_budget_eur(rates: dict[str, float]) -> int:
@@ -337,6 +384,17 @@ def delete_meta(key: str) -> None:
     conn.execute("DELETE FROM meta WHERE key = ?", (key,))
     conn.commit()
     conn.close()
+
+
+def meta_with_prefix(prefix: str) -> dict[str, str]:
+    """Todos los valores guardados cuya clave empieza por prefix."""
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT key, value FROM meta WHERE substr(key, 1, ?) = ? ORDER BY key",
+        (len(prefix), prefix),
+    ).fetchall()
+    conn.close()
+    return {row["key"]: row["value"] for row in rows}
 
 
 def last_run() -> dict | None:

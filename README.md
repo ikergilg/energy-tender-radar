@@ -5,8 +5,10 @@
 
 **Which public energy tenders in the EU are worth a bid for my company?**
 
-The radar downloads every open energy tender from TED, the EU's official
-tender journal. An LLM reads each one and extracts two facts. Plain code then
+The radar downloads every open energy tender from two sources: TED, the EU's
+official tender journal, and PLACSP, Spain's public procurement platform, for
+the Spanish tenders that are too small to reach TED. An LLM reads each one and
+extracts two facts. Plain code then
 gives each tender a score from 0 to 100 for a company profile, with one reason
 per point.
 
@@ -31,7 +33,8 @@ again.
 
 ```mermaid
 flowchart LR
-    TED[TED API<br/>open tenders] --> CLEAN[Clean<br/>quality check<br/>amounts in EUR]
+    TED[TED API<br/>EU, above thresholds] --> CLEAN[Clean<br/>quality check<br/>amounts in EUR]
+    PLACSP[PLACSP open data<br/>Spain, below thresholds] --> CLEAN
     CLEAN --> DB[(SQLite)]
     DB --> LLM[LLM extracts<br/>technology + scope]
     LLM --> DB
@@ -52,13 +55,17 @@ With Docker, without installing Python:
     docker compose up
 
 `radar demo` needs no API key and downloads nothing: the package includes real
-TED tenders that are already extracted. To work with your own data:
+tenders that are already extracted. To work with your own data:
 
     radar run        # download, clean, store, and extract facts with the LLM
     radar serve      # dashboard with your data
     radar export     # CSV for Power BI, with the score of one profile
 
 Every command accepts `--help`.
+
+The first `radar run` reads the last 30 days of PLACSP: about 200 files and
+2.5 GB, which takes several minutes. After that it only reads what is new,
+about 100 MB per working day. `radar run --placsp-days 0` skips PLACSP.
 
 ### Configuration
 
@@ -191,7 +198,7 @@ relative `.json` paths in both places.
 
 ## Design decisions
 
-[docs/decisiones.md](docs/decisiones.md) lists more than 60 decisions (in Spanish). Each
+[docs/decisiones.md](docs/decisiones.md) lists almost 80 decisions (in Spanish). Each
 one has its reason, the alternative that was rejected, and when it would
 change. Some of them:
 
@@ -202,27 +209,39 @@ change. Some of them:
 - One page with no libraries and no `innerHTML`: tender text can never run as
   code.
 - Every extraction is saved as it is produced: a crash loses nothing.
+- A PLACSP row is hidden as a duplicate only when TED really gave the same
+  tender. Trusting the "sent to TED" mark lost 2 of 5 real tenders in a check.
 - Amounts are converted to EUR with ECB reference rates.
 
 ## Known limits
 
-- **TED only.** TED carries tenders above the EU thresholds. For a small
-  installer, most local tenders are not there. A national source is the next
-  step.
+- **One national source.** TED carries tenders above the EU thresholds.
+  Below them, the radar only reads Spain (PLACSP). Small tenders from other
+  countries are still missing. Spanish minor contracts are not included: they
+  are a separate dataset.
+- **Spanish tenders have little text.** PLACSP gives a title and the lot
+  names, with no description. The extraction was measured on TED tenders
+  only; it has not been measured on PLACSP tenders yet.
+- **The same tender in both sources.** A Spanish tender above the threshold
+  is in TED and in PLACSP. The radar keeps the TED row and hides the PLACSP
+  one, by the TED procedure identifier or by title and deadline. PLACSP
+  publishes one or two days earlier, so for that time the tender shows as a
+  PLACSP row.
 - **Example profiles.** The three profiles are illustrative. No real company
   has validated them.
 - **Free LLM tier.** About 120 extractions per day with the current prompt
   (200,000 tokens per day, about 1,650 per tender). TED publishes about 47
-  new energy tenders every working day. New tenders from the
-  profiles' countries go first.
+  new energy tenders every working day, and PLACSP adds about 20 more. New
+  tenders from the profiles' countries go first, and the two sources take
+  turns, so neither one uses the whole quota.
 - **Small evaluation**, with a model as the reference. See above.
 
 ## Project layout
 
 | Folder | Contents |
 | --- | --- |
-| `radar/ingestion/` | TED download, with retries |
-| `radar/processing/` | Cleaning, quality check, EUR conversion, SQLite |
+| `radar/ingestion/` | TED and PLACSP downloads, with retries and size limits |
+| `radar/processing/` | Cleaning, quality check, EUR conversion, duplicates between sources, SQLite |
 | `radar/ai_layer/` | Priority order, LLM extraction and validation |
 | `radar/scoring/` | Company profiles, score, radar |
 | `radar/dashboard/` | FastAPI API and a single web page with no libraries: radar, tender list, tender sheet, own profile, market and method views |
@@ -230,7 +249,7 @@ change. Some of them:
 | `radar/site.py` | Static site export |
 | `radar/cli.py` | The `radar` command |
 | `sql/consultas.sql` | Analysis queries on the database |
-| `tests/` | About 400 automated tests. They never call TED or the LLM |
+| `tests/` | About 500 automated tests. They never use the network: a guard blocks any request |
 
 ## Tests
 
@@ -239,10 +258,17 @@ change. Some of them:
 
 They run on GitHub Actions on Linux and Windows, with Python 3.11 and 3.13.
 
-## Data source
+## Data sources
 
-TED (Tenders Electronic Daily), https://ted.europa.eu, the official journal of
-EU public procurement.
+- TED (Tenders Electronic Daily), https://ted.europa.eu, the official journal
+  of EU public procurement.
+- PLACSP (Plataforma de Contratación del Sector Público), open data files
+  published at https://www.hacienda.gob.es (Gobierno Abierto, Datos Abiertos).
+  Source of the data: Ministerio de Hacienda. The files are reused under the
+  conditions of the Ministry's legal notice: the source is cited, the date of
+  the data is shown on the page, and the Ministry does not take part in or
+  endorse this project. What was measured on the real source is in
+  [docs/fuente-placsp.md](docs/fuente-placsp.md) (in Spanish).
 
 ## How it was built
 

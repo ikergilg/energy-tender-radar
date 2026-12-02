@@ -301,3 +301,11 @@ def test_fetch_stops_at_an_empty_page(monkeypatch):
 
     monkeypatch.setattr(fetcher, "_post_request", fake_post)
     assert len(fetcher.fetch()) == 2 and len(calls) == 2
+
+
+def test_procedure_identifier_is_requested_and_kept():
+    """Es la clave para saber si una licitacion de PLACSP es la misma que una de TED."""
+    assert "procedure-identifier" in TedFetcher._build_search_body()["fields"]
+    notice = {"ND": "776749-2026", "procedure-identifier": "3087d549-becd-4d8d-8282-ab0c6b2e8a0a"}
+    assert TedFetcher()._extract_notice(notice)["procedure_id"] == "3087d549-becd-4d8d-8282-ab0c6b2e8a0a"
+    assert TedFetcher()._extract_notice({"ND": "1-2026"})["procedure_id"] == ""

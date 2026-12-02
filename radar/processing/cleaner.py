@@ -1,5 +1,5 @@
 """
-Modulo de limpieza y normalizacion de licitaciones crudas de TED.
+Modulo de limpieza y normalizacion de licitaciones crudas (TED y PLACSP).
 Transforma datos raw en datos estructurados y consistentes.
 """
 import json
@@ -171,6 +171,7 @@ def clean_tender(raw: dict, rates: dict[str, float] | None = None) -> dict:
         "form_type": raw.get("form_type", ""),
         "notice_type": raw.get("notice_type", ""),
         "contract_nature": raw.get("contract_nature", ""),
+        "procedure_id": raw.get("procedure_id") or "",
         "budget": budget,
         "currency": currency,
         "budget_eur": to_eur(budget, currency, rates or {}),
@@ -204,7 +205,7 @@ def check_quality(tenders: list[dict]) -> None:
     """
     Comprueba que la descarga tiene sentido antes de guardarla.
     Lanza DataQualityError si mas de la mitad de las licitaciones llegan
-    sin id o sin titulo. Si TED cambia su formato, _extract_notice no falla:
+    sin id o sin titulo. Si una fuente cambia su formato, su conector no falla:
     devuelve campos vacios. Sin este control, esos vacios acabarian en la base.
     """
     if not tenders:
@@ -252,8 +253,10 @@ def process_raw_file(input_path: Path, output_dir: Path,
 
     # Guardar resultado
     output_dir.mkdir(parents=True, exist_ok=True)
-    timestamp = input_path.stem.replace("tenders_ted_", "")
-    output_path = output_dir / f"tenders_clean_{timestamp}.json"
+    # tenders_ted_<fecha> -> tenders_clean_<fecha> (como siempre);
+    # tenders_placsp_<fecha> -> tenders_clean_placsp_<fecha>
+    suffix = input_path.stem.removeprefix("tenders_").removeprefix("ted_")
+    output_path = output_dir / f"tenders_clean_{suffix}.json"
 
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(cleaned, f, ensure_ascii=False, indent=2)

@@ -1,7 +1,7 @@
 name: demo
 
-# Cada dia: ejecuta el pipeline y publica el radar como web estatica en la
-# rama gh-pages, que sirve GitHub Pages.
+# Cada dia: ejecuta el pipeline (TED y PLACSP) y publica el radar como web
+# estatica en la rama gh-pages, que sirve GitHub Pages.
 #
 # El estado entre ejecuciones (las extracciones de la IA, que son lo caro)
 # viaja en esa misma rama, en state/snapshot.json. La rama se sustituye entera
@@ -58,7 +58,9 @@ jobs:
       - name: Exportar la web y guardar el estado
         run: |
           radar site --out site
-          radar snapshot --out site/state/snapshot.json
+          # --with-pending: PLACSP solo da lo nuevo desde la ultima descarga, asi que
+          # sus licitaciones pendientes de IA y esa fecha viajan en el estado
+          radar snapshot --out site/state/snapshot.json --with-pending
 
       - name: Publicar en la rama gh-pages
         env:

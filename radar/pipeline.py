@@ -3,10 +3,16 @@ Pipeline principal: descarga, limpieza, guardado y extraccion con IA.
 Ejecutar con: radar run
 
 Orden de las fases:
-  1. Descarga de TED (solo licitaciones con el plazo abierto).
-  2. Limpieza, control de calidad e importe en euros.
+  1. Descarga de las dos fuentes, solo licitaciones con el plazo abierto:
+     TED (toda la UE, por encima de los umbrales europeos) y PLACSP
+     (Espana, las que no llegan a TED).
+  2. Limpieza, control de calidad e importe en euros, fuente por fuente.
   3. Guardado de las licitaciones en la base de datos.
-  4. Extraccion con IA de las pendientes, por orden de prioridad.
+  4. Extraccion con IA de las pendientes, por orden de prioridad y con la
+     cuota repartida por turnos entre las fuentes.
+
+TED es obligatoria: sin ella la ejecucion falla. PLACSP no: si falla, la
+ejecucion sigue con TED y termina como "partial".
 
 La extraccion va al final y trabaja sobre lo que hay en la base, no sobre
 la descarga de hoy. Asi, lo que quedo sin extraer en dias anteriores
@@ -19,25 +25,37 @@ from loguru import logger
 
 from radar.logger import setup_logger  # noqa: F401  (configura el log al importar)
 from radar.ai_layer.extractor import PROMPT_VERSION, extract_batch
-from radar.ai_layer.priority import prioritize
+from radar.ai_layer.priority import prioritize, take_turns
+from radar.ingestion.placsp_fetcher import WATERMARK_PREFIX, PlacspFetcher
 from radar.ingestion.ted_fetcher import TedFetcher
 from radar.pipeline_lock import PipelineAlreadyRunning, pipeline_lock
+from radar.ingestion.placsp_fetcher import SOURCE as PLACSP
 from radar.processing.cleaner import process_raw_file
 from radar.processing.database import (
-    backfill_budget_eur, delete_meta, init_database, insert_tenders, log_pipeline_run,
-    save_extractions, tenders_without_extraction,
+    backfill_budget_eur, close_tenders, delete_meta, init_database, insert_tenders,
+    log_pipeline_run, meta_with_prefix, save_extractions, set_meta, tenders_by_source,
+    tenders_without_extraction,
 )
+from radar.processing.dedupe import ted_duplicates
 from radar.processing.fx import load_rates
 from radar.scoring.profiles import load_profiles, priority_countries
 from radar.settings import PROCESSED_DIR, RAW_DIR
 
 
-def run_pipeline(max_pages: int = 20, max_ai_items: int = 100) -> dict:
+# Valor de la columna source en las filas de TED (lo pone su conector)
+TED = "TED-Europa"
+
+
+def run_pipeline(max_pages: int = 20, max_ai_items: int = 100, placsp_days: int = 30) -> dict:
+    """
+    placsp_days: dias hacia atras que se descargan de PLACSP como maximo
+    (la primera vez; despues solo lo nuevo). 0 = no descargar PLACSP.
+    """
     # Terminal, tarea programada y boton del dashboard no deben descargar
     # ni gastar cuota de Groq a la vez: la segunda ejecucion se cancela
     try:
         with pipeline_lock():
-            return _run_pipeline(max_pages, max_ai_items)
+            return _run_pipeline(max_pages, max_ai_items, placsp_days)
     except PipelineAlreadyRunning:
         logger.warning("Ya hay una ejecucion del pipeline en curso: esta se cancela")
         return {"status": "skipped", "errors": ["Ya habia una ejecucion en curso"]}
@@ -52,7 +70,29 @@ def _fail(stats: dict, message: str) -> dict:
     return stats
 
 
-def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
+def _fetch_placsp(placsp_days: int, raw_path, stats: dict):
+    """
+    Descarga PLACSP y deja sus filas crudas en raw_path. Devuelve el conector
+    y el numero de filas, o (None, 0) si no hay nada que guardar de PLACSP.
+    Nunca lanza: un fallo de PLACSP se anota y la ejecucion sigue con TED.
+    """
+    try:
+        fetcher = PlacspFetcher(window_days=placsp_days)
+        since = {key.removeprefix(WATERMARK_PREFIX): value
+                 for key, value in meta_with_prefix(WATERMARK_PREFIX).items()}
+        rows = fetcher.fetch(since=since)
+        stats["errors"].extend(fetcher.errors)
+        with open(raw_path, "w", encoding="utf-8") as f:
+            json.dump(rows, f, ensure_ascii=False, indent=2)
+        return fetcher, len(rows)
+    except Exception as e:
+        message = f"Error en la descarga de PLACSP: {e}"
+        logger.error(message)
+        stats["errors"].append(message)
+        return None, 0
+
+
+def _run_pipeline(max_pages: int, max_ai_items: int, placsp_days: int) -> dict:
     start_time = datetime.now(timezone.utc)
     stats = {
         "started_at": start_time.isoformat(),
@@ -60,6 +100,8 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
         "raw_count": 0,
         "clean_count": 0,
         "ai_analyzed_count": 0,
+        "sources": {"TED": 0, "PLACSP": 0},
+        "duplicates": 0,
         "errors": [],
     }
 
@@ -88,9 +130,20 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
         with open(raw_path, "w", encoding="utf-8") as f:
             json.dump(tenders_raw, f, ensure_ascii=False, indent=2)
 
-        logger.info(f"[FASE 1/4] Completada — {len(tenders_raw)} licitaciones crudas")
+        stats["sources"]["TED"] = len(tenders_raw)
+        logger.info(f"[FASE 1/4] TED — {len(tenders_raw)} licitaciones crudas")
     except Exception as e:
         return _fail(stats, f"Error en ingesta: {e}")
+
+    # PLACSP va despues de TED: si TED falla, la ejecucion acaba y no se descarga
+    placsp, placsp_raw_path = None, RAW_DIR / f"tenders_placsp_{timestamp}.json"
+    if placsp_days > 0:
+        logger.info("[FASE 1/4] Descargando de PLACSP las licitaciones espanolas que no llegan a TED...")
+        placsp, placsp_count = _fetch_placsp(placsp_days, placsp_raw_path, stats)
+        if placsp is not None:
+            stats["sources"]["PLACSP"] = placsp_count
+            stats["raw_count"] += placsp_count
+            logger.info(f"[FASE 1/4] PLACSP — {placsp_count} licitaciones crudas")
 
     # --- FASE 2: LIMPIEZA ---
     logger.info("[FASE 2/4] Limpieza, control de calidad e importe en euros...")
@@ -100,10 +153,25 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
         with open(clean_path, "r", encoding="utf-8") as f:
             clean_data = json.load(f)
 
-        stats["clean_count"] = len(clean_data)
-        logger.info(f"[FASE 2/4] Completada — {len(clean_data)} licitaciones limpias")
     except Exception as e:
         return _fail(stats, f"Error en limpieza: {e}")
+
+    if placsp is not None:
+        # Cada fuente pasa su propio control de calidad: si PLACSP cambia su
+        # formato, sus filas no entran, pero las de TED si
+        try:
+            placsp_clean_path = process_raw_file(placsp_raw_path, PROCESSED_DIR, rates)
+            with open(placsp_clean_path, "r", encoding="utf-8") as f:
+                clean_data.extend(json.load(f))
+        except Exception as e:
+            message = f"Error en la limpieza de PLACSP: {e}"
+            logger.error(message)
+            stats["errors"].append(message)
+            # Sin filas guardadas, ni se cierran licitaciones ni avanza la fecha de descarga
+            placsp = None
+
+    stats["clean_count"] = len(clean_data)
+    logger.info(f"[FASE 2/4] Completada — {len(clean_data)} licitaciones limpias")
 
     # --- FASE 3: BASE DE DATOS ---
     logger.info("[FASE 3/4] Guardando licitaciones en SQLite...")
@@ -112,6 +180,25 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
         # Con datos reales en la base, el radar deja de usar la fecha de la demostracion
         delete_meta("demo_date")
         backfilled = backfill_budget_eur(rates)
+        if placsp is not None:
+            closed = close_tenders(placsp.closed_ids)
+            # La fecha de descarga se guarda despues de las filas: si avanzara
+            # antes y el guardado fallara, esas licitaciones no volverian a bajarse
+            for feed_key, moment in placsp.watermarks.items():
+                set_meta(WATERMARK_PREFIX + feed_key, moment)
+            logger.info(f"[FASE 3/4] PLACSP — {closed} licitaciones cerradas")
+        # La misma licitacion puede estar en las dos fuentes: se queda la de TED.
+        # Se mira en cada ejecucion, tambien sin descarga de PLACSP: TED publica
+        # uno o dos dias despues, cuando la fila de PLACSP ya esta guardada
+        duplicates = close_tenders(
+            ted_duplicates(
+                [row for row in tenders_by_source(PLACSP) if row["form_type"] == "competition"],
+                tenders_by_source(TED),
+            ),
+            form_type="duplicate",
+        )
+        stats["duplicates"] = duplicates
+        logger.info(f"[FASE 3/4] {duplicates} licitaciones de PLACSP ocultas por estar tambien en TED")
         logger.info(
             f"[FASE 3/4] Completada — {new} nuevas, {updated} actualizadas, "
             f"{backfilled} importes antiguos pasados a euros"
@@ -124,11 +211,12 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
     logger.info(f"[FASE 4/4] Extraccion con IA (maximo {max_ai_items})...")
     try:
         today = datetime.now(timezone.utc).date().isoformat()
-        # Primero los paises que interesan a algun perfil de empresa
-        pending = prioritize(
+        # Primero los paises que interesan a algun perfil de empresa.
+        # Despues, una de cada fuente por turnos: ninguna deja a la otra sin cuota
+        pending = take_turns(prioritize(
             tenders_without_extraction(PROMPT_VERSION), today,
             priority_countries(load_profiles().values()),
-        )
+        ))
         # Cada extraccion se guarda en cuanto llega, no al final del lote:
         # si el proceso se corta a mitad, lo ya extraido esta en la base
         def save_one(row: dict) -> None:
@@ -160,7 +248,8 @@ def _run_pipeline(max_pages: int, max_ai_items: int) -> dict:
     logger.info("  RESUMEN FINAL")
     logger.info("=" * 55)
     logger.info(f"  Estado        : {stats['status'].upper()}")
-    logger.info(f"  Descargadas   : {stats['raw_count']}")
+    logger.info(f"  Descargadas   : {stats['raw_count']} "
+                f"(TED {stats['sources']['TED']}, PLACSP {stats['sources']['PLACSP']})")
     logger.info(f"  Procesadas    : {stats['clean_count']}")
     logger.info(f"  En base datos : {new} nuevas, {updated} actualizadas")
     logger.info(f"  Extraidas IA  : {stats['ai_analyzed_count']}")

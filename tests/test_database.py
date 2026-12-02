@@ -276,3 +276,75 @@ def test_extractions_survive_the_migration(old_database):
                           "summary_en": "", "summary_ca": "", "extracted_at": "x"}])
     init_database()
     assert len(db.extractions_for("v1")) == 1
+
+
+# --- Cierre de licitaciones de PLACSP ---
+
+def test_close_tenders_hides_open_placsp_rows_from_the_radar():
+    insert_tenders([
+        _tender("PLACSP-1", source="PLACSP", form_type="competition"),
+        _tender("PLACSP-2", source="PLACSP", form_type="competition"),
+    ])
+    assert db.close_tenders(["PLACSP-1", "PLACSP-404"]) == 1
+    by_id = {row["id"]: row["form_type"] for row in query_tenders()}
+    assert by_id == {"PLACSP-1": "closed", "PLACSP-2": "competition"}
+    assert [row["id"] for row in db.open_tenders_with_extraction("v1", "2026-11-01")] == ["PLACSP-2"]
+
+
+def test_close_tenders_never_touches_another_source():
+    """Los ids los da el conector de PLACSP: no puede cerrar una fila de TED."""
+    insert_tenders([_tender("123-2026", source="TED-Europa", form_type="competition")])
+    assert db.close_tenders(["123-2026"]) == 0
+    assert query_tenders()[0]["form_type"] == "competition"
+
+
+def test_close_tenders_handles_long_lists_and_empty_lists():
+    insert_tenders([_tender(f"PLACSP-{i}", source="PLACSP", form_type="competition")
+                    for i in range(1200)])
+    assert db.close_tenders([]) == 0
+    assert db.close_tenders([f"PLACSP-{i}" for i in range(1200)]) == 1200
+
+
+def test_a_closed_tender_that_comes_back_in_time_is_open_again():
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", form_type="competition")])
+    db.close_tenders(["PLACSP-1"])
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", form_type="competition")])
+    assert query_tenders()[0]["form_type"] == "competition"
+
+
+def test_meta_with_prefix_returns_only_those_keys():
+    db.set_meta("placsp_since:perfiles", "2026-12-01T10:00:00+01:00")
+    db.set_meta("placsp_since:agregadas", "2026-12-01T03:00:00+01:00")
+    db.set_meta("demo_date", "2026-11-30")
+    assert db.meta_with_prefix("placsp_since:") == {
+        "placsp_since:perfiles": "2026-12-01T10:00:00+01:00",
+        "placsp_since:agregadas": "2026-12-01T03:00:00+01:00",
+    }
+
+
+# --- Identificador del procedimiento en TED y duplicados ---
+
+def test_procedure_id_is_saved_and_filled_later_without_being_erased():
+    insert_tenders([_tender("A"), _tender("B", procedure_id="uuid-b")])
+    insert_tenders([_tender("A", procedure_id="uuid-a"), _tender("B", procedure_id="")])
+    assert {row["id"]: row["procedure_id"] for row in query_tenders()} == {"A": "uuid-a", "B": "uuid-b"}
+
+
+def test_old_database_gets_the_procedure_id_column(temp_db):
+    conn = sqlite3.connect(temp_db)
+    conn.execute("ALTER TABLE tenders DROP COLUMN procedure_id")
+    conn.commit()
+    conn.close()
+    init_database()
+    assert "procedure_id" in _columns()
+
+
+def test_close_tenders_can_mark_duplicates():
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", form_type="competition")])
+    assert db.close_tenders(["PLACSP-1"], form_type="duplicate") == 1
+    assert query_tenders()[0]["form_type"] == "duplicate"
+
+
+def test_tenders_by_source_returns_only_that_source():
+    insert_tenders([_tender("PLACSP-1", source="PLACSP"), _tender("1-2026", source="TED-Europa")])
+    assert [row["id"] for row in db.tenders_by_source("PLACSP")] == ["PLACSP-1"]

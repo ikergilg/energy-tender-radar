@@ -48,7 +48,8 @@ def test_unknown_profile_is_a_404_with_a_clear_message(client):
 def test_status_endpoint_reports_last_run_and_idle_state(client, tmp_path, monkeypatch):
     import radar.pipeline_lock as lock_module
     monkeypatch.setattr(lock_module, "LOCK_FILE", tmp_path / "pipeline.lock")
-    assert client.get("/api/status.json").json() == {"running": False, "last_run": None, "demo_date": None, "static": False}
+    assert client.get("/api/status.json").json() == {"running": False, "last_run": None, "demo_date": None, "static": False,
+                                                     "placsp_updated": None}
 
     db.log_pipeline_run({"started_at": "2026-11-30T10:00:00+00:00", "status": "partial",
                          "raw_count": 5, "clean_count": 5, "ai_analyzed_count": 2,
@@ -76,3 +77,10 @@ def test_radar_endpoint_uses_the_demo_date_as_today(client):
 def test_old_endpoints_are_gone(client, path):
     assert client.get(path).status_code == 404
 
+
+
+def test_status_endpoint_reports_how_fresh_the_placsp_data_is(client):
+    """Las condiciones de reutilizacion piden decir la fecha de la ultima actualizacion."""
+    db.set_meta("placsp_since:perfiles", "2026-11-30T20:07:41.554000+01:00")
+    db.set_meta("placsp_since:agregadas", "2026-12-02T03:00:49.782000+01:00")
+    assert client.get("/api/status.json").json()["placsp_updated"] == "2026-12-02"

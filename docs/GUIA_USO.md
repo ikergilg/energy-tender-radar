@@ -2,9 +2,10 @@
 
 ## Qué hace este proyecto
 
-Descarga de TED las licitaciones de energía con el plazo abierto, calcula su
-importe en euros, extrae con IA qué tecnología es y qué se compra, y las
-muestra en un dashboard.
+Descarga las licitaciones de energía con el plazo abierto de dos fuentes: TED
+(toda la Unión Europea, por encima de los umbrales europeos) y PLACSP (España,
+las que no llegan a TED). Calcula su importe en euros, extrae con IA qué
+tecnología es y qué se compra, y las muestra en un dashboard.
 
 ## Instalación
 
@@ -38,7 +39,8 @@ Tiene seis páginas. Cinco están en el menú de arriba. La del perfil propio se
   tecnología y texto. El botón "Exportar CSV" guarda la lista que ves, con sus
   filtros.
 - **Ficha.** Al pulsar un punto o una fila se abre la licitación, con el motivo
-  de cada punto del score.
+  de cada punto del score. La ficha dice de qué fuente viene (TED o PLACSP) y
+  el botón lleva a la plataforma de esa fuente.
 - **Mercado.** Qué se compra, dónde, cuándo cierra y de qué tamaño. Al pulsar
   una barra se abre la lista con ese filtro.
 - **Método.** Cómo funciona el radar, cuánto acierta la IA y qué fallos tiene.
@@ -50,11 +52,17 @@ el tema claro u oscuro.
 
 1. Ejecuta `radar serve` y abre http://localhost:8501.
 2. Pulsa "Actualizar datos". El botón lanza `radar run`, que:
-   1. Descarga de TED las licitaciones con el plazo abierto.
+   1. Descarga las licitaciones con el plazo abierto: de TED, todas; de
+      PLACSP, lo publicado desde la última descarga.
    2. Limpia los datos, comprueba su calidad y calcula el importe en euros.
-   3. Guarda en la base de datos.
+   3. Guarda en la base de datos, cierra las licitaciones de PLACSP que ya no
+      están en plazo y oculta las que están también en TED.
    4. Extrae con IA los hechos de las que aún no los tienen, por orden de
-      prioridad.
+      prioridad y con la cuota repartida por turnos entre las dos fuentes.
+
+La primera descarga de PLACSP lee 30 días: unos 200 ficheros y 2,5 GB. Tarda
+varios minutos. Las siguientes leen solo lo nuevo (unos 100 MB por día
+laborable).
 
 Si ya hay una ejecución en marcha, no se lanza otra.
 
@@ -64,10 +72,11 @@ Si ya hay una ejecución en marcha, no se lanza otra.
 | --- | --- |
 | `radar run` | Ejecuta el pipeline completo. |
 | `radar run --pages 2 --max-ai 20` | Menos páginas de TED (100 licitaciones cada una; por defecto 20) y menos extracciones. |
+| `radar run --placsp-days 7` | Días de PLACSP que se leen la primera vez (por defecto 30). Con `0` no se descarga PLACSP. |
 | `radar serve` | Arranca el dashboard. `--port` cambia el puerto. |
 | `radar demo` | Arranca el dashboard. Si la base está vacía, carga los datos de demostración. |
 | `radar export` | Escribe `data/export/licitaciones_powerbi.csv` con el score de un perfil. `--profile` elige el perfil y `--out` la ruta. |
-| `radar snapshot` | Guarda la base actual como datos de demostración. |
+| `radar snapshot` | Guarda la base actual como datos de demostración. Con `--with-pending` guarda también las licitaciones de PLACSP sin extraer y la fecha de su última descarga: es el estado que usa la demo en línea. |
 | `radar site` | Exporta el dashboard a una web estática en `site/`: la página y un JSON por perfil. Es lo que publica la demo en línea. |
 | `radar restore` | Carga un archivo de `radar snapshot` en una base vacía. Lo usa la tarea diaria para recuperar el estado. |
 | `radar label-sheet` | Elige la muestra de evaluación y escribe `evaluation/etiquetas.csv` para rellenar a mano. No sobrescribe una hoja existente sin `--force`. |
@@ -93,8 +102,8 @@ pipeline dentro del contenedor:
 | Estado | Significa |
 | --- | --- |
 | `success` | Todo bien. |
-| `partial` | Las licitaciones se guardaron, pero algo no se completó: extracciones fallidas, cuota diaria agotada, falta la clave de IA o una página de TED sin respuesta. |
-| `failed` | Una fase falló y no se guardó nada nuevo. También si más de la mitad de los avisos llegan sin identificador o sin título. |
+| `partial` | Las licitaciones se guardaron, pero algo no se completó: extracciones fallidas, cuota diaria agotada, falta la clave de IA, una página de TED sin respuesta o un fallo de PLACSP. Si PLACSP falla, la ejecución sigue con TED y la descarga siguiente lo intenta otra vez. |
+| `failed` | TED no respondió, o una fase falló y no se guardó nada nuevo. También si más de la mitad de los avisos de TED llegan sin identificador o sin título. |
 | `skipped` | Ya había otra ejecución en marcha. |
 
 ## Automatización en Windows (no configurada)
@@ -107,8 +116,9 @@ Hoy el pipeline solo se ejecuta a mano. Para ejecutarlo cada día:
 4. Argumentos: `run`.
 5. Iniciar en: ruta completa de la carpeta del proyecto.
 
-Con el plan gratuito de Groq caben unas 100 extracciones al día y entran unas
-50 licitaciones nuevas. Una ejecución diaria es suficiente. Lo que no cabe hoy
+Con el plan gratuito de Groq caben unas 120 extracciones al día y entran unas
+70 licitaciones nuevas (unas 50 de TED y unas 20 de PLACSP). Una ejecución
+diaria es suficiente. Lo que no cabe hoy
 se extrae en la ejecución siguiente.
 
 ## Consultas y exportación
@@ -120,4 +130,7 @@ se extrae en la ejecución siguiente.
 ## Fuente de datos y modelo
 
 - TED (Tenders Electronic Daily), https://ted.europa.eu.
+- PLACSP (Plataforma de Contratación del Sector Público), ficheros de datos
+  abiertos. Origen de los datos: Ministerio de Hacienda. Detalles y medidas en
+  `docs/fuente-placsp.md`.
 - Groq API. El modelo se elige con `GROQ_MODEL` en `.env`.

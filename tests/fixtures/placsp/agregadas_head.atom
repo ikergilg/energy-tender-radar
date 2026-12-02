@@ -1,0 +1,156 @@
+<?xml version='1.0' encoding='utf-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:cac="urn:dgpe:names:draft:codice:schema:xsd:CommonAggregateComponents-2" xmlns:cac-place-ext="urn:dgpe:names:draft:codice-place-ext:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:dgpe:names:draft:codice:schema:xsd:CommonBasicComponents-2" xmlns:cbc-place-ext="urn:dgpe:names:draft:codice-place-ext:schema:xsd:CommonBasicComponents-2">
+ <id>https://contrataciondelestado.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores.atom</id>
+ <link href="https://contrataciondelestado.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores.atom" rel="self" />
+ <title>Recorte de entradas reales para tests</title>
+ <updated>2026-12-01T14:08:45.196+01:00</updated>
+ <entry>
+  <id>https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/21038393</id>
+  <link href="https://contractaciopublica.cat/ca/detall-publicacio/bc2010f6-bf31-48ab-b4bb-9b9d6b72f9ec/300956423" />
+  <summary type="text">Id licitación: X2026000225; Órgano de Contratación: Ajuntament de Vilallonga de Ter; Importe: 36831.68 EUR; Estado: EN PLAZO</summary>
+  <title>Instal·lació solar fotovoltaica</title>
+  <updated>2026-12-01T14:08:45.196+01:00</updated>
+  <cac-place-ext:ContractFolderStatus>
+   <cbc:ContractFolderID>X2026000225</cbc:ContractFolderID>
+   <cbc-place-ext:ContractFolderStatusCode languageID="es" listURI="https://contrataciondelestado.es/codice/cl/2.04/SyndicationContractFolderStatusCode-2.04.gc">PUB</cbc-place-ext:ContractFolderStatusCode>
+   <cac-place-ext:LocatedContractingParty>
+    <cac:Party>
+     <cac:PartyName>
+      <cbc:Name>Ajuntament de Vilallonga de Ter</cbc:Name>
+     </cac:PartyName>
+     <cac:AgentParty>
+      <cac:PartyName>
+       <cbc:Name>Generalitat de Catalunya</cbc:Name>
+      </cac:PartyName>
+     </cac:AgentParty>
+    </cac:Party>
+   </cac-place-ext:LocatedContractingParty>
+   <cac:ProcurementProject>
+    <cbc:Name>Instal·lació solar fotovoltaica</cbc:Name>
+    <cbc:TypeCode listURI="http://contrataciondelestado.es/codice/cl/2.08/ContractCode-2.08.gc">1</cbc:TypeCode>
+    <cbc:MixContractIndicator>false</cbc:MixContractIndicator>
+    <cac:BudgetAmount>
+     <cbc:EstimatedOverallContractAmount currencyID="EUR">36831.68</cbc:EstimatedOverallContractAmount>
+     <cbc:TaxExclusiveAmount currencyID="EUR">36831.68</cbc:TaxExclusiveAmount>
+    </cac:BudgetAmount>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">09332000</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+   </cac:ProcurementProject>
+   <cac:TenderingProcess>
+    <cbc:ProcedureCode listURI="https://contrataciondelestado.es/codice/cl/2.07/SyndicationTenderingProcessCode-2.07.gc">999</cbc:ProcedureCode>
+    <cbc:UrgencyCode listURI="http://contrataciondelestado.es/codice/cl/1.04/DiligenceTypeCode-1.04.gc">1</cbc:UrgencyCode>
+    <cbc:ContractingSystemCode listURI="http://contrataciondelestado.es/codice/cl/2.08/ContractingSystemTypeCode-2.08.gc">0</cbc:ContractingSystemCode>
+    <cbc:SubmissionMethodCode listURI="http://contrataciondelestado.es/codice/cl/1.04/TenderDeliveryCode-1.04.gc">1</cbc:SubmissionMethodCode>
+    <cbc:OverThresholdIndicator>false</cbc:OverThresholdIndicator>
+    <cac:TenderSubmissionDeadlinePeriod>
+     <cbc:EndDate>2026-12-23</cbc:EndDate>
+     <cbc:EndTime>23:59:59</cbc:EndTime>
+    </cac:TenderSubmissionDeadlinePeriod>
+    <cac:AuctionTerms>
+     <cbc:AuctionConstraintIndicator>false</cbc:AuctionConstraintIndicator>
+    </cac:AuctionTerms>
+   </cac:TenderingProcess>
+   <cac-place-ext:ValidNoticeInfo>
+    <cbc-place-ext:NoticeTypeCode listURI="http://contrataciondelestado.es/codice/cl/2.11/TenderingNoticeTypeCode-2.11.gc">DOC_CN</cbc-place-ext:NoticeTypeCode>
+    <cac-place-ext:AdditionalPublicationStatus>
+     <cbc-place-ext:PublicationMediaName>Perfil del contratante</cbc-place-ext:PublicationMediaName>
+     <cac-place-ext:AdditionalPublicationDocumentReference>
+      <cbc:IssueDate>2026-12-01</cbc:IssueDate>
+     </cac-place-ext:AdditionalPublicationDocumentReference>
+    </cac-place-ext:AdditionalPublicationStatus>
+   </cac-place-ext:ValidNoticeInfo>
+  </cac-place-ext:ContractFolderStatus>
+ </entry>
+ <entry>
+  <id>https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20963185</id>
+  <link href="https://contractaciopublica.cat/ca/detall-publicacio/a2b3910b-f08b-4884-92dd-50594eb53354/300957036" />
+  <summary type="text">Id licitación: CO2026083ST; Órgano de Contratación: Ajuntament de Sant Joan Despí; Importe: 2007786.42 EUR; Estado: EN PLAZO</summary>
+  <title>Servicio de mantenimiento integral del alumbrado público y de las instalaciones eléctricas, de fontanería y de las instalaciones solares fotovoltaicas de las dependencias municipales de Sant Joan Despí</title>
+  <updated>2026-12-01T14:05:46.917+01:00</updated>
+  <cac-place-ext:ContractFolderStatus>
+   <cbc:ContractFolderID>CO2026083ST</cbc:ContractFolderID>
+   <cbc-place-ext:ContractFolderStatusCode languageID="es" listURI="https://contrataciondelestado.es/codice/cl/2.04/SyndicationContractFolderStatusCode-2.04.gc">PUB</cbc-place-ext:ContractFolderStatusCode>
+   <cac-place-ext:LocatedContractingParty>
+    <cac:Party>
+     <cac:PartyName>
+      <cbc:Name>Ajuntament de Sant Joan Despí</cbc:Name>
+     </cac:PartyName>
+     <cac:AgentParty>
+      <cac:PartyName>
+       <cbc:Name>Generalitat de Catalunya</cbc:Name>
+      </cac:PartyName>
+     </cac:AgentParty>
+    </cac:Party>
+   </cac-place-ext:LocatedContractingParty>
+   <cac:ProcurementProject>
+    <cbc:Name>Servicio de mantenimiento integral del alumbrado público y de las instalaciones eléctricas, de fontanería y de las instalaciones solares fotovoltaicas de las dependencias municipales de Sant Joan Despí</cbc:Name>
+    <cbc:TypeCode listURI="http://contrataciondelestado.es/codice/cl/2.08/ContractCode-2.08.gc">2</cbc:TypeCode>
+    <cbc:MixContractIndicator>false</cbc:MixContractIndicator>
+    <cac:BudgetAmount>
+     <cbc:EstimatedOverallContractAmount currencyID="EUR">3228816.27</cbc:EstimatedOverallContractAmount>
+     <cbc:TaxExclusiveAmount currencyID="EUR">2007786.42</cbc:TaxExclusiveAmount>
+    </cac:BudgetAmount>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">45315500</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">50711000</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">50232100</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">31527200</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">45330000</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+    <cac:RequiredCommodityClassification>
+     <cbc:ItemClassificationCode listURI="http://contrataciondelestado.es/codice/cl/2.04/CPV2008-2.04.gc">09332000</cbc:ItemClassificationCode>
+    </cac:RequiredCommodityClassification>
+   </cac:ProcurementProject>
+   <cac:ProcurementProjectLot>
+    <cbc:ID schemeName="ID_LOTE">1</cbc:ID>
+    <cac:ProcurementProject>
+     <cbc:Name>Mantenimiento de las instalaciones del alumbrado público, ornamentales de edificios alimentadas de acometidas de alumbrado, instalación y desmontaje del alumbrado de Navidad, trabajos eléctricos soporte ferias, fiestas y actos municipales y ases. y asis.</cbc:Name>
+    </cac:ProcurementProject>
+   </cac:ProcurementProjectLot>
+   <cac:ProcurementProjectLot>
+    <cbc:ID schemeName="ID_LOTE">2</cbc:ID>
+    <cac:ProcurementProject>
+     <cbc:Name>Mantenimiento de las instalaciones eléctricas y de fontanería de las dependencias municipales de Sant Joan Despí, y de las instalaciones solares fotovoltaicas de los diferentes equipamientos municipales del Ayuntamiento de Sant Joan Despí.</cbc:Name>
+    </cac:ProcurementProject>
+   </cac:ProcurementProjectLot>
+   <cac:ProcurementProjectLot>
+    <cbc:ID schemeName="ID_LOTE">3</cbc:ID>
+    <cac:ProcurementProject>
+     <cbc:Name>Servicio de mantenimiento integral del alumbrado público y de las instalaciones eléctricas, de fontanería y de las instalaciones solares fotovoltaicas de las dependencias municipales de Sant Joan Despí</cbc:Name>
+    </cac:ProcurementProject>
+   </cac:ProcurementProjectLot>
+   <cac:TenderingProcess>
+    <cbc:ProcedureCode listURI="https://contrataciondelestado.es/codice/cl/2.07/SyndicationTenderingProcessCode-2.07.gc">1</cbc:ProcedureCode>
+    <cbc:UrgencyCode listURI="http://contrataciondelestado.es/codice/cl/1.04/DiligenceTypeCode-1.04.gc">1</cbc:UrgencyCode>
+    <cbc:ContractingSystemCode listURI="http://contrataciondelestado.es/codice/cl/2.08/ContractingSystemTypeCode-2.08.gc">0</cbc:ContractingSystemCode>
+    <cbc:SubmissionMethodCode listURI="http://contrataciondelestado.es/codice/cl/1.04/TenderDeliveryCode-1.04.gc">1</cbc:SubmissionMethodCode>
+    <cbc:OverThresholdIndicator>true</cbc:OverThresholdIndicator>
+    <cac:TenderSubmissionDeadlinePeriod>
+     <cbc:EndDate>2026-12-21</cbc:EndDate>
+     <cbc:EndTime>23:59:59</cbc:EndTime>
+    </cac:TenderSubmissionDeadlinePeriod>
+    <cac:AuctionTerms>
+     <cbc:AuctionConstraintIndicator>false</cbc:AuctionConstraintIndicator>
+    </cac:AuctionTerms>
+   </cac:TenderingProcess>
+   <cac-place-ext:ValidNoticeInfo>
+    <cbc-place-ext:NoticeTypeCode listURI="http://contrataciondelestado.es/codice/cl/2.11/TenderingNoticeTypeCode-2.11.gc">DOC_CN</cbc-place-ext:NoticeTypeCode>
+    <cac-place-ext:AdditionalPublicationStatus>
+     <cbc-place-ext:PublicationMediaName>Perfil del contratante</cbc-place-ext:PublicationMediaName>
+     <cac-place-ext:AdditionalPublicationDocumentReference>
+      <cbc:IssueDate>2026-11-19</cbc:IssueDate>
+     </cac-place-ext:AdditionalPublicationDocumentReference>
+    </cac-place-ext:AdditionalPublicationStatus>
+   </cac-place-ext:ValidNoticeInfo>
+  </cac-place-ext:ContractFolderStatus>
+ </entry>
+</feed>

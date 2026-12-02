@@ -195,3 +195,36 @@ def test_own_profile_never_leaves_the_browser():
 def test_own_profile_goes_through_clean_profile_wherever_it_comes_from():
     # Del formulario, del navegador (localStorage) y de un enlace compartido
     assert len(re.findall(r"\bcleanProfile\(", HTML)) >= 4      # la funcion y tres usos
+
+
+# --- Dos fuentes: TED y PLACSP ---
+
+def test_page_names_both_sources_in_every_language():
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        for key in ("eyebrow", "step1t", "emptyRun", "footData"):
+            assert "TED" in ui[key] and "PLACSP" in ui[key], (lang, key)
+
+
+def test_page_cites_the_origin_of_the_spanish_data_and_its_date():
+    """Condiciones de reutilizacion de PLACSP: citar la fuente y la fecha de actualizacion."""
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        # El origen se cita siempre; la fecha, cuando se conoce
+        assert "Ministerio de Hacienda" in ui["footData"] and "{date}" in ui["footPlacsp"], lang
+    assert 't("footPlacsp"' in HTML and "placsp_updated" in HTML
+
+
+def test_every_tender_shows_its_source_and_links_to_it():
+    for lang in LANGUAGES:
+        sources = i18n()[lang]["sources"]
+        assert set(sources) == {"TED-Europa", "PLACSP"}, lang
+    # La ficha ensena la fuente, y el boton lleva a la plataforma de esa fuente
+    assert 'fact("source"' in HTML
+    assert 't("openPlacsp")' in HTML and 't("openTed")' in HTML
+
+
+def test_placsp_titles_are_never_split_like_ted_titles():
+    """TED escribe 'Pais - categoria - objeto'. Un titulo de PLACSP con rayas es un titulo entero."""
+    assert re.search(r'function titleParts\(tender\) \{\s*const parts = titleOf\(tender\)\.split\(DASH\);\s*'
+                     r'if \(tender\.source === "PLACSP" \|\| parts\.length < 3\)', HTML)

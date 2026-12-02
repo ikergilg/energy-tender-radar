@@ -90,6 +90,69 @@ class BaseFetcher(ABC):
             return "la respuesta no es JSON"
         return data if isinstance(data, dict) else "la respuesta no es un objeto JSON"
 
+    def get_bytes(self, url: str, max_bytes: int) -> bytes | None:
+        """
+        Descarga un fichero y devuelve su contenido. Devuelve None si no hay
+        respuesta util. Nunca lanza excepcion.
+
+        Reintenta lo mismo que post_json, y tambien una descarga cortada a medias.
+        Un fichero mayor que max_bytes no se reintenta: la descarga se corta en
+        cuanto pasa del limite, para no llenar la memoria con algo que no es
+        lo esperado.
+        """
+        for attempt in range(1, self.max_retries + 1):
+            reason = self._try_get(url, max_bytes)
+            if isinstance(reason, bytes):
+                return reason
+            if reason is None:
+                return None
+
+            logger.warning(
+                f"[{self.source_name}] Intento {attempt}/{self.max_retries} fallido: {reason}"
+            )
+            if attempt < self.max_retries:
+                self._sleep(2 ** (attempt - 1))
+
+        logger.error(f"[{self.source_name}] Sin respuesta tras {self.max_retries} intentos: {url}")
+        return None
+
+    def _try_get(self, url: str, max_bytes: int) -> bytes | str | None:
+        """
+        Un intento. Devuelve el contenido si va bien, un texto con el motivo si
+        merece reintento, o None si el error es definitivo.
+        """
+        try:
+            response = self.session.get(url, timeout=self.timeout, stream=True)
+        except requests.exceptions.Timeout:
+            return "timeout"
+        except requests.exceptions.ConnectionError:
+            return "sin conexion"
+
+        try:
+            status = response.status_code
+            if status == 429 or status >= 500:
+                return f"HTTP {status}"
+            if status >= 400:
+                logger.error(f"[{self.source_name}] HTTP {status}, no se reintenta: {url}")
+                return None
+
+            chunks, size = [], 0
+            try:
+                for chunk in response.iter_content(chunk_size=1 << 16):
+                    size += len(chunk)
+                    if size > max_bytes:
+                        logger.error(
+                            f"[{self.source_name}] El fichero pasa de {max_bytes} bytes, "
+                            f"no se descarga: {url}"
+                        )
+                        return None
+                    chunks.append(chunk)
+            except requests.exceptions.RequestException:
+                return "descarga cortada"
+            return b"".join(chunks)
+        finally:
+            response.close()
+
     @abstractmethod
     def fetch(self) -> list[dict]:
         """

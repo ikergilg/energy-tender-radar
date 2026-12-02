@@ -52,7 +52,7 @@ def _add_server_options(command: argparse.ArgumentParser) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="radar", description="Radar de licitaciones publicas de energia de la UE"
+        prog="radar", description="Radar de licitaciones publicas de energia de la UE y de Espana"
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -66,6 +66,9 @@ def build_parser() -> argparse.ArgumentParser:
                      help="paginas de TED a descargar, 100 licitaciones cada una")
     run.add_argument("--max-ai", type=int, default=100,
                      help="maximo de licitaciones a enviar a la IA")
+    run.add_argument("--placsp-days", type=int, default=30,
+                     help="dias hacia atras que se descargan de PLACSP la primera vez "
+                          "(despues solo lo nuevo); 0 = no descargar PLACSP")
 
     serve = commands.add_parser("serve", help="arranca el dashboard")
     _add_server_options(serve)
@@ -79,6 +82,9 @@ def build_parser() -> argparse.ArgumentParser:
         "snapshot", help="guarda la base actual como datos de demostracion"
     )
     snapshot.add_argument("--out", type=Path, default=DEMO_PATH)
+    snapshot.add_argument("--with-pending", action="store_true",
+                          help="guarda tambien las licitaciones de PLACSP sin extraer y la fecha "
+                               "de su ultima descarga (estado de la demo en linea)")
 
     site = commands.add_parser("site", help="exporta el dashboard a una web estatica")
     site.add_argument("--out", type=Path, default=BASE_DIR / "site")
@@ -217,7 +223,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "run":
-        stats = run_pipeline(max_pages=args.pages, max_ai_items=args.max_ai)
+        stats = run_pipeline(max_pages=args.pages, max_ai_items=args.max_ai,
+                             placsp_days=args.placsp_days)
         # partial y skipped no son un fallo: los datos estan guardados o ya habia otra ejecucion
         return 1 if stats.get("status") == "failed" else 0
 
@@ -234,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "snapshot":
         today = datetime.now(timezone.utc).date().isoformat()
-        data = build_snapshot(today)
+        data = build_snapshot(today, with_pending=args.with_pending)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(
             json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
