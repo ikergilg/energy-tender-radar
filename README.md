@@ -63,8 +63,8 @@ tenders that are already extracted. To work with your own data:
 
 Every command accepts `--help`.
 
-The first `radar run` reads the last 30 days of PLACSP: about 200 files and
-2.5 GB, which takes several minutes. After that it only reads what is new,
+The first `radar run` reads the last 30 days of PLACSP: about 170 files and
+roughly 2 GB, which took about 10 minutes in a real run. After that it only reads what is new,
 about 100 MB per working day. `radar run --placsp-days 0` skips PLACSP.
 
 ### Configuration
@@ -231,7 +231,7 @@ change. Some of them:
   has validated them.
 - **Free LLM tier.** About 120 extractions per day with the current prompt
   (200,000 tokens per day, about 1,650 per tender). TED publishes about 47
-  new energy tenders every working day, and PLACSP adds about 20 more. New
+  new energy tenders every working day, and PLACSP adds about 10 more. New
   tenders from the profiles' countries go first, and the two sources take
   turns, so neither one uses the whole quota.
 - **Small evaluation**, with a model as the reference. See above.

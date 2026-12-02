@@ -60,8 +60,8 @@ el tema claro u oscuro.
    4. Extrae con IA los hechos de las que aún no los tienen, por orden de
       prioridad y con la cuota repartida por turnos entre las dos fuentes.
 
-La primera descarga de PLACSP lee 30 días: unos 200 ficheros y 2,5 GB. Tarda
-varios minutos. Las siguientes leen solo lo nuevo (unos 100 MB por día
+La primera descarga de PLACSP lee 30 días: unos 170 ficheros y unos 2 GB. En
+una prueba real tardó unos 10 minutos. Las siguientes leen solo lo nuevo (unos 100 MB por día
 laborable).
 
 Si ya hay una ejecución en marcha, no se lanza otra.
@@ -117,7 +117,7 @@ Hoy el pipeline solo se ejecuta a mano. Para ejecutarlo cada día:
 5. Iniciar en: ruta completa de la carpeta del proyecto.
 
 Con el plan gratuito de Groq caben unas 120 extracciones al día y entran unas
-70 licitaciones nuevas (unas 50 de TED y unas 20 de PLACSP). Una ejecución
+60 licitaciones nuevas (unas 50 de TED y unas 10 de PLACSP). Una ejecución
 diaria es suficiente. Lo que no cabe hoy
 se extrae en la ejecución siguiente.
 

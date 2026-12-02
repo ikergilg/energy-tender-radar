@@ -62,8 +62,8 @@ reales ya extraídas. Para trabajar con datos propios:
 
 Cada orden acepta `--help`. La guía completa está en [docs/GUIA_USO.md](docs/GUIA_USO.md).
 
-El primer `radar run` lee los últimos 30 días de PLACSP: unos 200 ficheros y
-2,5 GB, que tardan varios minutos. Después solo lee lo nuevo, unos 100 MB por
+El primer `radar run` lee los últimos 30 días de PLACSP: unos 170 ficheros y
+unos 2 GB, que tardaron unos 10 minutos en una prueba real. Después solo lee lo nuevo, unos 100 MB por
 día laborable. `radar run --placsp-days 0` no descarga PLACSP.
 
 ### Configuración
@@ -239,7 +239,7 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
   real los ha validado.
 - **Cuota gratuita de IA.** Unas 120 extracciones al día con el prompt actual
   (200.000 tokens al día, unos 1.650 por licitación). TED publica unas 47
-  licitaciones de energía nuevas cada día laborable, y PLACSP añade unas 20.
+  licitaciones de energía nuevas cada día laborable, y PLACSP añade unas 10.
   Van primero las licitaciones nuevas de los países de los perfiles, y las dos
   fuentes se turnan: ninguna se queda con toda la cuota.
 - **Evaluación pequeña**, con un modelo como referencia. Ver arriba.
