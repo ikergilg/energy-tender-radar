@@ -24,6 +24,12 @@ COUNTRY_CODES = {
     "LVA": "Latvia", "MLT": "Malta", "NLD": "Netherlands",
     "POL": "Poland", "PRT": "Portugal", "ROU": "Romania",
     "SVK": "Slovakia", "SVN": "Slovenia", "SWE": "Sweden",
+    # Paises de fuera de la UE que tambien publican en TED
+    "ALB": "Albania", "BIH": "Bosnia and Herzegovina", "CHE": "Switzerland",
+    "GBR": "United Kingdom", "GEO": "Georgia", "ISL": "Iceland",
+    "LIE": "Liechtenstein", "MDA": "Moldova", "MKD": "North Macedonia",
+    "MNE": "Montenegro", "NOR": "Norway", "SRB": "Serbia",
+    "TUR": "Turkey", "UKR": "Ukraine",
 }
 
 CPV_PREFIXES = {

@@ -179,6 +179,47 @@ main:focus { outline: none; }
 .profile-btn .mini { font-size: 12px; color: var(--muted); }
 .profile-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
 .profile-btn[aria-pressed="true"] .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.profile-btn.new { border-style: dashed; border-color: var(--line-strong); background: none; text-decoration: none; color: var(--text-2); }
+.profile-btn.new:hover { color: var(--text); border-color: var(--accent-line); }
+.profile-btn.new .plus { width: 9px; text-align: center; color: var(--accent); font-weight: 600; line-height: 1; }
+
+/* Formulario del perfil propio */
+.notice { margin: 22px 0 0; padding: 11px 16px; border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: var(--r-m); color: var(--text); }
+.seed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
+.seed .label-s { margin-right: 6px; }
+.form { display: grid; gap: 30px; margin-top: 18px; padding: 28px; }
+.field h2 { margin: 0; font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.field label { display: block; font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.field .help { margin: 4px 0 12px; font-size: 13px; color: var(--muted); }
+.field input { display: block; width: 100%; height: 40px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-m); }
+.field input:hover { border-color: var(--accent-line); }
+.field.narrow input { max-width: 380px; }
+.field .help.under { margin: 8px 0 0; }
+.field label + input { margin-top: 10px; }
+.field-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
+.pick {
+  padding: 6px 13px; font-size: 13px; cursor: pointer; white-space: nowrap; background: none; color: var(--text-2);
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  transition: transform 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease);
+}
+.pick:hover { border-color: var(--accent-line); color: var(--text); }
+.pick:active { transform: scale(0.96); }
+.pick[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
+.form-bar {
+  position: sticky; bottom: 14px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 18px; padding: 12px 12px 12px 20px;
+  background: color-mix(in srgb, var(--bg-raise) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid var(--line-strong); border-radius: var(--r-l); box-shadow: var(--shadow);
+}
+.form-bar .preview { flex: 1; min-width: 240px; margin: 0; }
+.form-bar .preview strong { display: block; font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; }
+.form-bar .preview.bad span { color: var(--text); font-weight: 600; }
+.takeaway { display: grid; gap: 14px; margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--line); }
+.takeaway h2 { margin: 0; font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.takeaway .item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.takeaway .item p { margin: 0; font-size: 13px; color: var(--muted); }
+.takeaway input { flex: 1 1 100%; height: 36px; padding: 0 12px; font-family: var(--mono); font-size: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-s); color: var(--text-2); }
+.link-danger { background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+.link-danger:hover { color: var(--text); }
 
 /* Panel de cristal con brillo que sigue al cursor */
 .glass {
@@ -437,6 +478,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
   .filters { position: static; }
   .filters .count { width: 100%; margin: 0; padding-left: 6px; }
   .criteria { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .form { padding: 20px 18px; }
+  .field-row { grid-template-columns: minmax(0, 1fr); }
+  .form-bar { position: static; }
 }
 </style>
 </head>
@@ -615,7 +659,46 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "flaw1": "Un lote que mezcla neumáticos, aceites y productos petrolíferos sale como combustible.",
    "flaw2": "Las tarjetas de combustible salen como suministro de equipos. Son una compra de combustible.",
    "flaw3": "Un contrato de alumbrado que mezcla electricidad, obra y mantenimiento sale como compra de electricidad. Es mantenimiento de red.",
-   "codeCta": "Ver el código y las decisiones en GitHub"
+   "codeCta": "Ver el código y las decisiones en GitHub",
+   "myProfile": "Mi perfil",
+   "createProfile": "Crear mi perfil",
+   "createProfileMini": "Sin registro. Se calcula en tu navegador.",
+   "editProfile": "Editar mi perfil",
+   "profileFormTitle": "Tu perfil de empresa",
+   "profileFormLead": "Di qué busca tu empresa y el radar ordena las licitaciones para ti. La nota se calcula aquí, en tu navegador: no usa IA y tu perfil no se envía a ningún sitio.",
+   "sharedNotice": "Este perfil llega por un enlace. Guárdalo para usarlo.",
+   "startFrom": "Empezar con un ejemplo",
+   "fName": "Nombre",
+   "fHome": "Países principales",
+   "fHomeHelp": "{n} puntos. Elige al menos uno.",
+   "fSecondary": "Países secundarios",
+   "fSecondaryHelp": "{n} puntos. Una licitación de otro país se descarta.",
+   "fTech": "Tecnologías",
+   "fTechHelp": "{n} puntos si la licitación es de una de ellas.",
+   "fScopes": "Tipos de trabajo que haces",
+   "fScopesHelp": "{n} puntos si la licitación pide uno de ellos.",
+   "fExclude": "Tipos de trabajo que no haces",
+   "fExcludeHelp": "Una licitación de estos tipos se descarta.",
+   "fMin": "Importe mínimo, en euros",
+   "fMax": "Importe máximo, en euros",
+   "fValueHelp": "{n} puntos dentro del rango. Un campo vacío no pone límite.",
+   "fDays": "Días para preparar una oferta",
+   "fDaysHelp": "{n} puntos si queda ese plazo.",
+   "previewTitle": "Con este perfil",
+   "previewText": "{fit} encajan, {review} a revisar y {discarded} descartadas.",
+   "previewPending": "{n} están pendientes: la IA todavía no las ha leído.",
+   "errHome": "Elige al menos un país principal.",
+   "saveProfile": "Guardar y ver mi radar",
+   "deleteProfile": "Borrar mi perfil",
+   "deleteConfirm": "¿Borrar tu perfil de este navegador?",
+   "moreOptions": "Llévate el perfil",
+   "copyLink": "Copiar enlace con este perfil",
+   "linkCopied": "Enlace copiado",
+   "linkHelp": "Quien abra el enlace verá este perfil en su navegador.",
+   "downloadToml": "Descargar como archivo .toml",
+   "tomlHelp": "Sirve para usar este perfil en tu propia instalación del radar.",
+   "privacyNote": "Tu perfil se guarda solo en este navegador.",
+   "exportCsv": "Exportar CSV"
   },
   "labels": {
    "fit": "Encaja",
@@ -805,7 +888,46 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "flaw1": "A mixed lot of tyres, oils and petroleum products comes out as fuel.",
    "flaw2": "Fuel cards come out as equipment supply. They are a fuel purchase.",
    "flaw3": "A street lighting contract that mixes electricity, works and maintenance comes out as an electricity purchase. It is grid maintenance.",
-   "codeCta": "See the code and the decisions on GitHub"
+   "codeCta": "See the code and the decisions on GitHub",
+   "myProfile": "My profile",
+   "createProfile": "Create my profile",
+   "createProfileMini": "No sign-up. Computed in your browser.",
+   "editProfile": "Edit my profile",
+   "profileFormTitle": "Your company profile",
+   "profileFormLead": "Say what your company looks for and the radar ranks the tenders for you. The score is computed here, in your browser: it uses no AI and your profile is not sent anywhere.",
+   "sharedNotice": "This profile comes from a link. Save it to use it.",
+   "startFrom": "Start from an example",
+   "fName": "Name",
+   "fHome": "Home countries",
+   "fHomeHelp": "{n} points. Choose at least one.",
+   "fSecondary": "Secondary countries",
+   "fSecondaryHelp": "{n} points. A tender from any other country is discarded.",
+   "fTech": "Technologies",
+   "fTechHelp": "{n} points if the tender is one of them.",
+   "fScopes": "Types of work you do",
+   "fScopesHelp": "{n} points if the tender asks for one of them.",
+   "fExclude": "Types of work you do not do",
+   "fExcludeHelp": "A tender of these types is discarded.",
+   "fMin": "Minimum amount, in euros",
+   "fMax": "Maximum amount, in euros",
+   "fValueHelp": "{n} points inside the range. An empty field sets no limit.",
+   "fDays": "Days to prepare a bid",
+   "fDaysHelp": "{n} points if that much time is left.",
+   "previewTitle": "With this profile",
+   "previewText": "{fit} fit, {review} to review and {discarded} discarded.",
+   "previewPending": "{n} are pending: the AI has not read them yet.",
+   "errHome": "Choose at least one home country.",
+   "saveProfile": "Save and see my radar",
+   "deleteProfile": "Delete my profile",
+   "deleteConfirm": "Delete your profile from this browser?",
+   "moreOptions": "Take the profile with you",
+   "copyLink": "Copy a link with this profile",
+   "linkCopied": "Link copied",
+   "linkHelp": "Anyone who opens the link sees this profile in their browser.",
+   "downloadToml": "Download as a .toml file",
+   "tomlHelp": "Use it to run this profile in your own installation of the radar.",
+   "privacyNote": "Your profile is stored only in this browser.",
+   "exportCsv": "Export CSV"
   },
   "labels": {
    "fit": "Fit",
@@ -995,7 +1117,46 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "flaw1": "Un lot que barreja pneumàtics, olis i productes petrolífers surt com a combustible.",
    "flaw2": "Les targetes de combustible surten com a subministrament d'equips. Són una compra de combustible.",
    "flaw3": "Un contracte d'enllumenat que barreja electricitat, obra i manteniment surt com a compra d'electricitat. És manteniment de xarxa.",
-   "codeCta": "Veure el codi i les decisions a GitHub"
+   "codeCta": "Veure el codi i les decisions a GitHub",
+   "myProfile": "El meu perfil",
+   "createProfile": "Crea el meu perfil",
+   "createProfileMini": "Sense registre. Es calcula al teu navegador.",
+   "editProfile": "Edita el meu perfil",
+   "profileFormTitle": "El perfil de la teva empresa",
+   "profileFormLead": "Digues què busca la teva empresa i el radar ordena les licitacions per a tu. La nota es calcula aquí, al teu navegador: no fa servir IA i el teu perfil no s'envia enlloc.",
+   "sharedNotice": "Aquest perfil arriba per un enllaç. Desa'l per fer-lo servir.",
+   "startFrom": "Comença amb un exemple",
+   "fName": "Nom",
+   "fHome": "Països principals",
+   "fHomeHelp": "{n} punts. Tria'n almenys un.",
+   "fSecondary": "Països secundaris",
+   "fSecondaryHelp": "{n} punts. Una licitació d'un altre país es descarta.",
+   "fTech": "Tecnologies",
+   "fTechHelp": "{n} punts si la licitació és d'una d'elles.",
+   "fScopes": "Tipus de feina que fas",
+   "fScopesHelp": "{n} punts si la licitació en demana un.",
+   "fExclude": "Tipus de feina que no fas",
+   "fExcludeHelp": "Una licitació d'aquests tipus es descarta.",
+   "fMin": "Import mínim, en euros",
+   "fMax": "Import màxim, en euros",
+   "fValueHelp": "{n} punts dins del rang. Un camp buit no posa límit.",
+   "fDays": "Dies per preparar una oferta",
+   "fDaysHelp": "{n} punts si queda aquest termini.",
+   "previewTitle": "Amb aquest perfil",
+   "previewText": "{fit} encaixen, {review} per revisar i {discarded} descartades.",
+   "previewPending": "{n} estan pendents: la IA encara no les ha llegit.",
+   "errHome": "Tria almenys un país principal.",
+   "saveProfile": "Desa i mostra el meu radar",
+   "deleteProfile": "Esborra el meu perfil",
+   "deleteConfirm": "Vols esborrar el teu perfil d'aquest navegador?",
+   "moreOptions": "Emporta't el perfil",
+   "copyLink": "Copia un enllaç amb aquest perfil",
+   "linkCopied": "Enllaç copiat",
+   "linkHelp": "Qui obri l'enllaç veurà aquest perfil al seu navegador.",
+   "downloadToml": "Baixa'l com a fitxer .toml",
+   "tomlHelp": "Serveix per fer servir aquest perfil a la teva pròpia instal·lació del radar.",
+   "privacyNote": "El teu perfil es desa només en aquest navegador.",
+   "exportCsv": "Exporta CSV"
   },
   "labels": {
    "fit": "Encaixa",
@@ -1058,6 +1219,15 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
   "value": 15,
   "deadline": 5
  },
+ "score_weights": {
+  "technology": 35,
+  "scope": 25,
+  "country_home": 20,
+  "country_secondary": 10,
+  "value_in_range": 15,
+  "value_unknown": 7,
+  "deadline": 5
+ },
  "thresholds": {
   "fit": 70,
   "review": 40
@@ -1099,11 +1269,169 @@ const MAX_POINTS = FACTS.weights;
 const DASH = " \u2013 ";
 const PAGE = 60;
 
+/* <score-core> */
+/*
+ * La nota de una licitacion para un perfil, calculada aqui, en el navegador.
+ * Es la misma cuenta que radar/scoring/score.py. Sirve para el perfil propio del
+ * visitante: sin servidor, sin IA y sin cuota. Este bloque no toca la pagina:
+ * tests/test_score_js.py lo ejecuta con Node y lo compara con Python caso por caso.
+ */
+const OWN = "@mine";                                    /* slug del perfil propio: ningun archivo se llama asi */
+const SCORE_LABELS = ["fit", "review", "no_fit", "discarded", "pending"];
+
+function scoreTender(tender, profile, today) {
+  const weights = FACTS.score_weights;
+  const reason = (code, points) => ({ code, points: points || 0 });
+  const discarded = (code) => ({ score: 0, label: "discarded", reasons: [reason(code)] });
+  const day = (text) => Date.parse(text.slice(0, 10) + "T00:00:00Z");
+  const deadline = tender.deadline || "";
+  const daysLeft = deadline ? Math.round((day(deadline) - day(today)) / 86400000) : null;
+
+  /* 1. Descartes que solo necesitan datos de TED */
+  if (daysLeft !== null && daysLeft < 0) return discarded("deadline_passed");
+  const isHome = profile.home_countries.includes(tender.country);
+  if (!isHome && !profile.secondary_countries.includes(tender.country)) return discarded("country_outside");
+
+  /* 2. Sin hechos de la IA no hay nota */
+  if (!tender.technology) return { score: null, label: "pending", reasons: [] };
+
+  /* 3. Tipo de trabajo que la empresa no hace */
+  if (profile.exclude_scopes.includes(tender.scope)) return discarded("scope_excluded");
+
+  /* 4. Puntos: un motivo por criterio, siempre en el mismo orden */
+  const reasons = [
+    profile.technologies.includes(tender.technology) ? reason("technology_match", weights.technology) : reason("technology_no_match"),
+    profile.scopes.includes(tender.scope) ? reason("scope_match", weights.scope) : reason("scope_no_match"),
+    isHome ? reason("country_home", weights.country_home) : reason("country_secondary", weights.country_secondary),
+  ];
+  const value = tender.budget_eur;
+  const min = profile.min_value_eur, max = profile.max_value_eur;
+  const none = (x) => x === null || x === undefined;
+  if (none(value)) reasons.push(reason("value_unknown", weights.value_unknown));
+  else if ((none(min) || value >= min) && (none(max) || value <= max)) reasons.push(reason("value_in_range", weights.value_in_range));
+  else reasons.push(reason("value_out_of_range"));
+
+  if (daysLeft === null) reasons.push(reason("deadline_unknown"));
+  else if (daysLeft >= profile.min_days_to_deadline) reasons.push(reason("deadline_ok", weights.deadline));
+  else reasons.push(reason("deadline_short"));
+
+  /* 5. Total y etiqueta */
+  const score = reasons.reduce((sum, item) => sum + item.points, 0);
+  const label = score >= FACTS.thresholds.fit ? "fit" : (score >= FACTS.thresholds.review ? "review" : "no_fit");
+  return { score, label, reasons };
+}
+
+/* Mayor nota primero; sin nota al final; despues el plazo mas proximo (radar/scoring/radar.py) */
+function compareRows(a, b) {
+  const none = (x) => x.score === null || x.score === undefined;
+  if (none(a) !== none(b)) return none(a) ? 1 : -1;
+  if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+  const da = a.deadline || "9999", db = b.deadline || "9999";
+  if (da !== db) return da < db ? -1 : 1;
+  return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+}
+
+/* Las licitaciones de `base` (el radar de cualquier perfil) con la nota de otro perfil */
+function rescore(base, profile) {
+  const counts = { open: base.tenders.length };
+  for (const label of SCORE_LABELS) counts[label] = 0;
+  const tenders = base.tenders.map((x) => Object.assign({}, x, scoreTender(x, profile, base.today)));
+  for (const x of tenders) counts[x.label] += 1;
+  tenders.sort(compareRows);
+  return { profile: profile.slug, today: base.today, counts, tenders };
+}
+
+/*
+ * Convierte lo que llega (formulario, navegador o enlace) en un perfil valido, o en null.
+ * Solo pasan los campos conocidos, y las tecnologias y los alcances de las listas cerradas.
+ */
+function cleanProfile(raw, lists, fallbackName) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const plain = (text) => text.replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  const texts = (value, allowed) => {
+    const out = [];
+    for (const item of (Array.isArray(value) ? value : [])) {
+      if (typeof item !== "string") continue;
+      const text = plain(item);
+      if (!text || text.length > 60 || out.length >= 60 || out.includes(text)) continue;
+      if (allowed && !allowed.includes(text)) continue;
+      out.push(text);
+    }
+    return out;
+  };
+  const amount = (value) => (typeof value === "number" && isFinite(value) && value >= 0 && value <= 1e12 ? value : null);
+
+  const home = texts(raw.home_countries);
+  if (!home.length) return null;
+  const exclude = texts(raw.exclude_scopes, lists.scopes);
+  let min = amount(raw.min_value_eur), max = amount(raw.max_value_eur);
+  if (min !== null && max !== null && min > max) [min, max] = [max, min];
+  const days = Math.round(Number(raw.min_days_to_deadline));
+  const name = typeof raw.name === "string" ? plain(raw.name).slice(0, 80) : "";
+  return {
+    slug: OWN,
+    name: name || fallbackName,
+    home_countries: home,
+    secondary_countries: texts(raw.secondary_countries).filter((country) => !home.includes(country)),
+    technologies: texts(raw.technologies, lists.technologies),
+    /* Un alcance excluido descarta la licitacion antes de puntuar: no puede estar en las dos listas */
+    scopes: texts(raw.scopes, lists.scopes).filter((scope) => !exclude.includes(scope)),
+    exclude_scopes: exclude,
+    min_value_eur: min,
+    max_value_eur: max,
+    min_days_to_deadline: isFinite(days) ? Math.min(365, Math.max(0, days)) : 0,
+  };
+}
+
+/* El perfil como archivo .toml, con el formato de radar/scoring/bundled_profiles/ */
+function profileToToml(profile) {
+  const text = (value) => JSON.stringify(String(value));
+  const list = (values) => "[" + values.map(text).join(", ") + "]";
+  const lines = [
+    "# Perfil de empresa creado en la pagina del radar.",
+    "# Para usarlo, guarda este archivo en la carpeta profiles/ de tu carpeta de datos.",
+    "name = " + text(profile.name),
+    "technologies = " + list(profile.technologies),
+    "scopes = " + list(profile.scopes),
+    "exclude_scopes = " + list(profile.exclude_scopes),
+    "min_days_to_deadline = " + Math.round(profile.min_days_to_deadline || 0),
+    "",
+    "[countries]",
+    "home = " + list(profile.home_countries),
+    "secondary = " + list(profile.secondary_countries),
+  ];
+  const range = [["min", profile.min_value_eur], ["max", profile.max_value_eur]].filter((pair) => pair[1] !== null && pair[1] !== undefined);
+  if (range.length) {
+    lines.push("", "[contract_value_eur]");
+    for (const [key, value] of range) lines.push(key + " = " + value);
+  }
+  return lines.join("\n") + "\n";
+}
+
+/* Una tabla (lista de filas) como texto CSV */
+function csvText(table) {
+  const cell = (value) => {
+    if (value === null || value === undefined) return "";
+    let text = String(value);
+    /* Excel ejecuta como formula una celda que empieza asi, y el titulo viene de fuera */
+    if (typeof value === "string" && /^[=+\-@]/.test(text)) text = "'" + text;
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  };
+  return table.map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n";
+}
+/* </score-core> */
+
+/* Listas cerradas de tecnologias y alcances: las mismas claves que tienen texto en la pagina */
+const LISTS = { technologies: Object.keys(TEXTS.es.technologies), scopes: Object.keys(TEXTS.es.scopes) };
+
 const state = {
   lang: pickLanguage(),
   theme: pickTheme(),
   profiles: [],
   profile: null,
+  own: loadOwn(),  /* el perfil propio del visitante, o null */
+  base: null,      /* el radar de un perfil cualquiera: de ahi salen los hechos para recalcular */
+  draft: null,     /* el perfil que se esta editando en el formulario */
   radar: null,
   status: null,
   filters: { label: "relevant", country: "", technology: "", q: "" },
@@ -1114,6 +1442,15 @@ const state = {
 
 function stored(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 function store(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* sin almacenamiento */ } }
+function forget(key) { try { localStorage.removeItem(key); } catch (e) { /* sin almacenamiento */ } }
+
+/* El perfil propio vive solo en este navegador. Lo guardado se valida igual que lo que llega de fuera. */
+function loadOwn() {
+  try { return cleanProfile(JSON.parse(stored("radar-own-profile")), LISTS, TEXTS[pickLanguage()].ui.myProfile); }
+  catch (e) { return null; }
+}
+const allProfiles = () => (state.own ? state.profiles.concat([state.own]) : state.profiles);
+const currentProfile = () => allProfiles().find((p) => p.slug === state.profile);
 
 function pickLanguage() {
   const saved = stored("radar-lang");
@@ -1215,9 +1552,10 @@ async function loadEverything() {
     const [profiles, status] = await Promise.all([getJson("api/profiles.json"), getJson("api/status.json")]);
     state.profiles = profiles;
     state.status = status;
-    if (!profiles.some((p) => p.slug === state.profile)) {
+    state.base = null;
+    if (!allProfiles().some((p) => p.slug === state.profile)) {
       const saved = stored("radar-profile");
-      state.profile = profiles.some((p) => p.slug === saved) ? saved : (profiles[0] || {}).slug;
+      state.profile = allProfiles().some((p) => p.slug === saved) ? saved : (profiles[0] || {}).slug;
     }
     await loadRadar();
   } catch (e) {
@@ -1225,9 +1563,17 @@ async function loadEverything() {
   }
 }
 
+/* Todos los perfiles reciben las mismas licitaciones con los mismos hechos: solo cambia la nota.
+   Por eso el radar de un perfil de ejemplo sirve de base para calcular el del perfil propio. */
 async function loadRadar() {
   try {
-    state.radar = await getJson("api/radar/" + encodeURIComponent(state.profile) + ".json");
+    if (state.profile === OWN) {
+      if (!state.base) state.base = await getJson("api/radar/" + encodeURIComponent(state.profiles[0].slug) + ".json");
+      state.radar = rescore(state.base, state.own);
+    } else {
+      state.radar = await getJson("api/radar/" + encodeURIComponent(state.profile) + ".json");
+      state.base = state.radar;
+    }
     state.loading = false; state.error = false;
   } catch (e) {
     state.loading = false; state.error = true;
@@ -1282,6 +1628,8 @@ function route() {
   if (parts[0] === "licitacion" && parts[1]) return { name: "tender", id: decodeURIComponent(parts[1]) };
   if (parts[0] === "mercado" && parts.length === 1) return { name: "market" };
   if (parts[0] === "metodo" && parts.length === 1) return { name: "method" };
+  /* #/perfil es el formulario; #/perfil/<perfil codificado> es un perfil que llega por un enlace */
+  if (parts[0] === "perfil" && parts.length <= 2) return { name: "profile", id: parts[1] || "" };
   return { name: "missing" };
 }
 const tenderHref = (tender) => "#/licitacion/" + encodeURIComponent(tender.id);
@@ -1488,7 +1836,7 @@ document.addEventListener("pointermove", (event) => {
 /* --- Vistas --- */
 
 function viewHome() {
-  const profile = state.profiles.find((p) => p.slug === state.profile);
+  const profile = currentProfile();
   const counts = state.radar.counts;
   const best = scored().slice(0, 6);
   const soon = scored().filter((x) => x.label !== "no_fit" && daysLeft(x) !== null && daysLeft(x) <= 7).length;
@@ -1501,13 +1849,19 @@ function viewHome() {
 
   const profiles = el("div", { class: "profiles rise", style: { "--i": 3 } }, [
     el("div", { class: "label-s", text: t("profileTitle") }),
-    el("div", { class: "profile-list" }, state.profiles.map((p) => el("button", {
+    el("div", { class: "profile-list" }, allProfiles().map((p) => el("button", {
       class: "profile-btn", type: "button", "aria-pressed": String(p.slug === state.profile), onclick: () => chooseProfile(p.slug),
     }, [
       el("span", { class: "dot" }),
       el("span", { class: "name", text: p.name }),
       p.slug === state.profile && el("span", { class: "mini num", text: t("profileMini", { fit: counts.fit, review: counts.review }) }),
-    ]))),
+    ])).concat([
+      el("a", { class: "profile-btn new", href: "#/perfil" }, [
+        el("span", { class: "plus", "aria-hidden": "true", text: state.own ? "\u270e" : "+" }),
+        el("span", { class: "name", text: state.own ? t("editProfile") : t("createProfile") }),
+        !state.own && el("span", { class: "mini", text: t("createProfileMini") }),
+      ]),
+    ])),
   ]);
 
   const list = (values, textOf) => (values.length ? values.map(textOf).join(", ") : "-");
@@ -1573,6 +1927,28 @@ function visibleTenders() {
   });
 }
 
+/* Guarda un texto como archivo. Todo ocurre en el navegador: no se envia nada. */
+function download(filename, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type: type + ";charset=utf-8" }));
+  const link = el("a", { href: url, download: filename });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* La lista que se ve, con sus filtros, como CSV. Mismas columnas y nombres que `radar export`. */
+function exportCsv() {
+  const table = [["id", "titulo", "pais", "organismo", "tecnologia", "alcance", "fecha_limite", "presupuesto_eur", "score", "etiqueta", "enlace"]];
+  for (const x of visibleTenders()) {
+    table.push([x.id, titleOf(x), x.country, x.authority, x.technology, x.scope, (x.deadline || "").slice(0, 10),
+                x.budget_eur === null || x.budget_eur === undefined ? null : Math.round(x.budget_eur),
+                x.score, x.label, /^https:\/\//.test(x.link || "") ? x.link : ""]);
+  }
+  /* La marca del principio (BOM) hace que Excel lea bien acentos y enes */
+  download("radar_" + state.radar.today + ".csv", "\ufeff" + csvText(table), "text/csv");
+}
+
 function viewList() {
   const all = state.radar.tenders;
   const uniq = (key) => [...new Set(all.map((x) => x[key]).filter(Boolean))].sort();
@@ -1601,6 +1977,7 @@ function viewList() {
     select("technology", [["", t("allTechnologies")]].concat(uniq("technology").map((x) => [x, techText(x)]))),
     el("input", { type: "search", placeholder: t("search"), "aria-label": t("search"), value: state.filters.q, autocomplete: "off", oninput: set("q") }),
     count,
+    el("button", { class: "btn small", type: "button", text: t("exportCsv"), onclick: exportCsv }),
   ]);
   paint();
   return [
@@ -1796,6 +2173,161 @@ function viewMethod() {
   ];
 }
 
+/* --- Perfil propio --- */
+
+/* El borrador del formulario: el perfil que llega por un enlace, el propio ya guardado
+   o una copia del perfil que se esta viendo. */
+function startDraft(encoded) {
+  if (encoded) {
+    try {
+      const shared = cleanProfile(JSON.parse(decodeURIComponent(encoded)), LISTS, t("myProfile"));
+      if (shared) return { key: encoded, shared: true, profile: shared };
+    } catch (e) { /* un enlace roto abre el formulario normal */ }
+  }
+  const blank = { name: "", home_countries: [], secondary_countries: [], technologies: [], scopes: [], exclude_scopes: [],
+                  min_value_eur: null, max_value_eur: null, min_days_to_deadline: 10 };
+  const profile = cleanProfile(state.own || currentProfile() || state.profiles[0], LISTS, t("myProfile")) || blank;
+  if (!state.own) profile.name = t("myProfile");
+  return { key: encoded, shared: false, profile };
+}
+
+function viewProfile(encoded) {
+  if (!state.draft || state.draft.key !== encoded) state.draft = startDraft(encoded);
+  const draft = state.draft.profile;
+  const cleaned = () => cleanProfile(draft, LISTS, t("myProfile"));
+  const points = FACTS.score_weights;
+
+  /* Vista previa: cuenta las licitaciones con el perfil tal como esta ahora */
+  const previewText = el("span", {});
+  const preview = el("p", { class: "preview", "aria-live": "polite" }, [el("strong", { text: t("previewTitle") }), previewText]);
+  const save = el("button", { class: "btn primary", type: "button", onclick: saveProfile }, [
+    el("span", { text: t("saveProfile") }), el("span", { class: "arrow", "aria-hidden": "true", text: "→" }),
+  ]);
+  function refresh() {
+    const profile = cleaned();
+    preview.classList.toggle("bad", !profile);
+    save.disabled = !profile;
+    if (!profile) { previewText.textContent = t("errHome"); return; }
+    const counts = rescore(state.base, profile).counts;
+    /* Las pendientes se dicen: la IA lee primero los paises de los perfiles de ejemplo */
+    previewText.textContent = t("previewText", { fit: integer(counts.fit), review: integer(counts.review), discarded: integer(counts.discarded) })
+      + (counts.pending ? " " + t("previewPending", { n: integer(counts.pending) }) : "");
+  }
+
+  /* Un grupo de botones que se marcan. `other` es la lista en la que el mismo valor no puede estar a la vez. */
+  const repaint = [];
+  function picks(label, field, options, textOf, other) {
+    const buttons = options.map((value) => el("button", { class: "pick", type: "button", text: textOf(value), onclick: () => {
+      const on = draft[field].includes(value);
+      draft[field] = on ? draft[field].filter((v) => v !== value) : draft[field].concat([value]);
+      if (!on && other) draft[other] = draft[other].filter((v) => v !== value);
+      repaint.forEach((paint) => paint());
+      refresh();
+    } }));
+    repaint.push(() => buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(draft[field].includes(options[i])))));
+    return el("div", { class: "chips", role: "group", "aria-label": label }, buttons);
+  }
+  const group = (title, help, ...choices) => el("div", { class: "field" }, [
+    el("h2", { text: title }), el("p", { class: "help", text: help }), picks(title, ...choices),
+  ]);
+  const input = (id, label, help, props, cls) => el("div", { class: "field" + (cls || "") }, [
+    el("label", { for: id, text: label }),
+    el("input", Object.assign({ id, autocomplete: "off" }, props)),
+    help && el("p", { class: "help under", text: help }),
+  ]);
+  const number = (id, label, help, key, max) => input(id, label, help, {
+    type: "number", min: "0", max: String(max), inputmode: "numeric",
+    value: draft[key] === null || draft[key] === undefined ? "" : String(draft[key]),
+    oninput: (event) => { const text = event.target.value.trim(); draft[key] = text === "" ? null : Number(text); refresh(); },
+  });
+
+  function saveProfile() {
+    const profile = cleaned();
+    if (!profile) return;
+    state.own = profile; state.profile = OWN; state.shown = PAGE;
+    store("radar-own-profile", JSON.stringify(profile));
+    store("radar-profile", OWN);
+    state.radar = rescore(state.base, profile);
+    location.hash = "#/";
+  }
+  async function removeProfile() {
+    if (!confirm(t("deleteConfirm"))) return;
+    forget("radar-own-profile");
+    const wasActive = state.profile === OWN;
+    state.own = null;
+    if (wasActive) {
+      state.profile = state.profiles[0].slug;
+      store("radar-profile", state.profile);
+      await loadRadar();
+    }
+    location.hash = "#/";
+  }
+
+  /* Los paises son los que tienen licitaciones abiertas, mas los que ya trae el perfil */
+  const countries = [...new Set(state.base.tenders.map((x) => x.country).filter(Boolean)
+    .concat(draft.home_countries, draft.secondary_countries))].sort();
+  const same = (value) => value;
+
+  const linkBox = el("input", { type: "text", readonly: true, hidden: true, "aria-label": t("copyLink"), onfocus: (event) => event.target.select() });
+  const copy = el("button", { class: "btn small", type: "button", text: t("copyLink"), onclick: async () => {
+    const profile = cleaned();
+    if (!profile) return;
+    const data = Object.assign({}, profile);
+    delete data.slug;
+    /* El perfil viaja detras de la almohadilla: el navegador no envia esa parte al servidor */
+    const url = location.href.split("#")[0] + "#/perfil/" + encodeURIComponent(JSON.stringify(data));
+    linkBox.value = url; linkBox.hidden = false;
+    try { await navigator.clipboard.writeText(url); copy.textContent = t("linkCopied"); }
+    catch (e) { linkBox.focus(); }
+  } });
+  const toml = el("button", { class: "btn small", type: "button", text: t("downloadToml"), onclick: () => {
+    const profile = cleaned();
+    if (profile) download("mi_perfil.toml", profileToToml(profile), "text/plain");
+  } });
+
+  const nodes = [
+    el("a", { class: "back rise", href: "#/" }, [el("span", { "aria-hidden": "true", text: "←" }), el("span", { text: t("navRadar") })]),
+    el("h1", { class: "page-title rise", style: { "--i": 1 }, text: t("profileFormTitle") }),
+    el("p", { class: "page-lead rise", style: { "--i": 1 }, text: t("profileFormLead") }),
+    state.draft.shared && el("p", { class: "notice rise", style: { "--i": 2 }, text: t("sharedNotice") }),
+    el("div", { class: "seed rise", style: { "--i": 2 } }, [el("span", { class: "label-s", text: t("startFrom") })].concat(
+      state.profiles.map((p) => el("button", { class: "pick", type: "button", text: p.name, onclick: () => {
+        const copied = cleanProfile(p, LISTS, p.name);
+        if (!copied) return;
+        copied.name = draft.name;
+        state.draft.profile = copied;
+        render();
+      } })))),
+    el("div", { class: "glass form rise", style: { "--i": 3 } }, [
+      input("own-name", t("fName"), null, { type: "text", maxlength: "80", value: draft.name,
+                                           oninput: (event) => { draft.name = event.target.value; } }, " narrow"),
+      group(t("fHome"), t("fHomeHelp", { n: points.country_home }), "home_countries", countries, same, "secondary_countries"),
+      group(t("fSecondary"), t("fSecondaryHelp", { n: points.country_secondary }), "secondary_countries", countries, same, "home_countries"),
+      group(t("fTech"), t("fTechHelp", { n: points.technology }), "technologies", LISTS.technologies, techText),
+      group(t("fScopes"), t("fScopesHelp", { n: points.scope }), "scopes", LISTS.scopes, scopeText, "exclude_scopes"),
+      group(t("fExclude"), t("fExcludeHelp"), "exclude_scopes", LISTS.scopes, scopeText, "scopes"),
+      el("div", { class: "field-row" }, [
+        number("own-min", t("fMin"), t("fValueHelp", { n: points.value_in_range }), "min_value_eur", 1e12),
+        number("own-max", t("fMax"), null, "max_value_eur", 1e12),
+        number("own-days", t("fDays"), t("fDaysHelp", { n: points.deadline }), "min_days_to_deadline", 365),
+      ]),
+    ]),
+    el("div", { class: "form-bar" }, [preview, save]),
+    el("section", { class: "takeaway" }, [
+      el("h2", { text: t("moreOptions") }),
+      el("div", { class: "item" }, [copy, el("p", { text: t("linkHelp") }), linkBox]),
+      el("div", { class: "item" }, [toml, el("p", { text: t("tomlHelp") })]),
+      el("div", { class: "item" }, [
+        el("p", { text: t("privacyNote") }),
+        state.own && el("button", { class: "link-danger", type: "button", text: t("deleteProfile"), onclick: removeProfile }),
+      ]),
+    ]),
+  ];
+  repaint.forEach((paint) => paint());
+  refresh();
+  return nodes;
+}
+
 function viewMissing() {
   return [el("div", { class: "state" }, [
     el("strong", { text: t("notFoundTitle") }), el("p", { text: t("notFoundText") }),
@@ -1884,6 +2416,7 @@ function render(animate) {
     else if (now.name === "tender") nodes = viewTender(now.id);
     else if (now.name === "market") nodes = viewMarket();
     else if (now.name === "method") nodes = viewMethod();
+    else if (now.name === "profile") nodes = viewProfile(now.id);
     else nodes = viewMissing();
     view.replaceChildren(...nodes.filter(Boolean));
   };
@@ -1891,6 +2424,8 @@ function render(animate) {
   lastRoute = key;
   if ((changed || animate) && document.startViewTransition && !REDUCED) document.startViewTransition(paint);
   else paint();
+  /* Al salir del formulario del perfil se suelta el borrador: la proxima vez empieza limpio */
+  if (now.name !== "profile") state.draft = null;
   if (changed) window.scrollTo(0, 0);
 }
 

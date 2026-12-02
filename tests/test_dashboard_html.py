@@ -126,6 +126,12 @@ def test_score_weights_on_the_page_are_the_ones_in_the_code():
     assert facts()["thresholds"] == {"fit": FIT_THRESHOLD, "review": REVIEW_THRESHOLD}
 
 
+def test_browser_score_reads_the_same_weights_as_the_code():
+    # La pagina calcula la nota del perfil propio con estos pesos (ver tests/test_score_js.py)
+    from radar.scoring.score import WEIGHTS
+    assert facts()["score_weights"] == WEIGHTS
+
+
 def test_every_reason_code_belongs_to_a_weight():
     # La ficha pinta una barra por motivo: toma el maximo del criterio por el principio del codigo
     scored = {code for code in reason_codes() if code not in ("deadline_passed", "country_outside", "scope_excluded")}
@@ -135,9 +141,9 @@ def test_every_reason_code_belongs_to_a_weight():
 # --- Navegacion y ajustes ---
 
 def test_every_view_has_a_route():
-    for part in ('"licitaciones"', '"licitacion"', '"mercado"', '"metodo"'):
+    for part in ('"licitaciones"', '"licitacion"', '"mercado"', '"metodo"', '"perfil"'):
         assert part in HTML, part
-    for name in ("viewHome", "viewList", "viewTender", "viewMarket", "viewMethod", "viewMissing"):
+    for name in ("viewHome", "viewList", "viewTender", "viewMarket", "viewMethod", "viewProfile", "viewMissing"):
         assert f"function {name}(" in HTML, name
 
 
@@ -174,3 +180,18 @@ def test_radar_plot_links_every_dot_to_its_tender():
     assert "function radarPlot(" in HTML
     assert re.search(r'svg\("a",\s*\{\s*class: "blip', HTML)       # cada punto es un enlace: se puede abrir con teclado
     assert "aria-label" in HTML
+
+
+# --- Perfil propio del visitante ---
+
+def test_own_profile_never_leaves_the_browser():
+    # La pagina solo habla con el servidor en dos sitios: leer un .json y lanzar el pipeline.
+    # El perfil propio se guarda en el navegador y no se envia a ningun sitio.
+    assert len(re.findall(r"\bfetch\(", HTML)) == 2
+    assert "XMLHttpRequest" not in HTML and "sendBeacon" not in HTML and "WebSocket" not in HTML
+    assert '"radar-own-profile"' in HTML
+
+
+def test_own_profile_goes_through_clean_profile_wherever_it_comes_from():
+    # Del formulario, del navegador (localStorage) y de un enlace compartido
+    assert len(re.findall(r"\bcleanProfile\(", HTML)) >= 4      # la funcion y tres usos

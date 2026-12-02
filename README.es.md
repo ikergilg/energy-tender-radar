@@ -90,6 +90,30 @@ fuera del perfil o el tipo de trabajo es uno que la empresa no hace.
 Los pesos son una propuesta inicial, no una verdad medida. Están en un solo
 sitio (`radar/scoring/score.py`) para poder cambiarlos y probarlos.
 
+### Tu propio perfil, en el navegador
+
+La demo no se queda en los tres ejemplos. Pulsa **Crear mi perfil**, elige tus
+países, tecnologías, tipos de trabajo y tamaño de contrato, y la página ordena
+todas las licitaciones para tu empresa.
+
+- El score se calcula en tu navegador. Sin servidor, sin llamar a la IA y sin
+  clave.
+- El perfil se guarda solo en tu navegador. No se envía a ningún sitio.
+- Puedes copiar un enlace que lleva el perfil, descargarlo como archivo
+  `.toml` para tu propia instalación y exportar la lista filtrada a CSV.
+
+Esto funciona por la separación de arriba: la IA lee cada licitación una vez,
+para todos, y el score es una cuenta barata que se repite para cualquier
+empresa. La página repite el cálculo del score en JavaScript, y un test
+ejecuta las dos versiones con más de 4.000 casos por perfil y falla si un
+resultado no coincide.
+
+Límites: los hechos los pone la IA, así que un hecho mal leído da un score
+malo a todos. La IA lee primero las licitaciones de los países de los perfiles
+de ejemplo, y en otros países puede haber licitaciones "pendientes". Las
+listas son cerradas: una empresa de fuera de estas 11 tecnologías no se
+describe bien.
+
 ## Evaluación
 
 ¿Cuántas veces acierta la IA? Se mide con 60 licitaciones y unas respuestas de
@@ -181,6 +205,8 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 
 - Hechos de listas cerradas en vez de un score opinado por la IA.
 - El score se calcula al leer y no se guarda: nunca queda desfasado.
+- El score también se calcula en el navegador para el perfil propio del
+  visitante, y un test lo compara con el de Python caso por caso.
 - Una sola página sin librerías y sin `innerHTML`: el texto de una licitación
   nunca se ejecuta como código.
 - Cada extracción se guarda al producirse: un corte no pierde nada.
@@ -193,7 +219,9 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
   están ahí. Una fuente nacional es el siguiente paso.
 - **Perfiles de ejemplo.** Los tres perfiles son ilustrativos. Ninguna empresa
   real los ha validado.
-- **Cuota gratuita de IA.** Unas 200 extracciones al día. Van primero las
+- **Cuota gratuita de IA.** Unas 120 extracciones al día con el prompt actual
+  (200.000 tokens al día, unos 1.650 por licitación). TED publica unas 47
+  licitaciones de energía nuevas cada día laborable. Van primero las
   licitaciones nuevas de los países de los perfiles.
 - **Evaluación pequeña**, con un modelo como referencia. Ver arriba.
 
@@ -205,7 +233,7 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 | `radar/processing/` | Limpieza, control de calidad, euros y base de datos SQLite |
 | `radar/ai_layer/` | Orden de prioridad, extracción con IA y validación |
 | `radar/scoring/` | Perfiles de empresa, score y lectura del radar |
-| `radar/dashboard/` | API con FastAPI y una página web sin librerías: radar, lista, ficha, mercado y método |
+| `radar/dashboard/` | API con FastAPI y una página web sin librerías: radar, lista, ficha, perfil propio, mercado y método |
 | `radar/evaluation/` | Muestra, regla CPV de referencia y métricas |
 | `radar/site.py` | Exportación a web estática |
 | `radar/cli.py` | La orden `radar` |

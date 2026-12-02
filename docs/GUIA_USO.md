@@ -23,13 +23,20 @@ que son datos de demostración y de su fecha.
 
 ## El dashboard
 
-Tiene cinco páginas. Se cambia de una a otra con el menú de arriba.
+Tiene seis páginas. Cinco están en el menú de arriba. La del perfil propio se abre desde la portada.
 
 - **Radar.** La portada. Cada punto es una licitación: cuanto más cerca del
   centro, mejor encaja con el perfil. El sector es la tecnología y el tamaño es
   el importe. Elige el perfil de empresa a la izquierda.
+- **Tu propio perfil.** Debajo de los perfiles de ejemplo está "Crear mi
+  perfil". Elige países, tecnologías, tipos de trabajo e importes, y la página
+  recalcula el score en tu navegador, sin IA y sin servidor. El perfil se
+  guarda solo en ese navegador. Desde el formulario puedes descargarlo como
+  archivo `.toml`: guárdalo en la carpeta `profiles/` de tu carpeta de datos y
+  `radar export` también lo usa.
 - **Licitaciones.** La lista completa, con filtros por etiqueta, país,
-  tecnología y texto.
+  tecnología y texto. El botón "Exportar CSV" guarda la lista que ves, con sus
+  filtros.
 - **Ficha.** Al pulsar un punto o una fila se abre la licitación, con el motivo
   de cada punto del score.
 - **Mercado.** Qué se compra, dónde, cuándo cierra y de qué tamaño. Al pulsar
