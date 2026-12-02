@@ -387,3 +387,21 @@ actualiza al cerrar cada fase.
 - **Motivo.** La regla era activar v2 solo si no salía peor que v1. Con las mismas 60 licitaciones, v2 acierta la tecnología en 58 (v1: 55) y el alcance en 58 (v1: 54). Para el EPC marca las 4 licitaciones buenas y ninguna falsa alarma (v1: 3 buenas, 2 falsas alarmas, 1 perdida). v2 comete tres fallos, y dos son nuevos: las tarjetas de combustible salen como suministro de equipos, y un contrato mixto de alumbrado sale como compra de electricidad. Ninguno cambia una etiqueta "encaja". El prompt no se ajusta otra vez para ellos: cada ajuste contra la misma muestra hace la cifra menos creíble (decisión 61).
 - **Alternativa descartada.** Una cuarta ronda de ajustes hasta acertar los 60 casos. Daría un 100 % que no dice nada.
 - **Cuándo cambiaría.** Con un examen nuevo, de licitaciones que el prompt no ha visto. Si v2 sale ahí peor que v1, se vuelve a v1.
+
+## 65. El visitante escribe su propio perfil, y el score se calcula en su navegador
+
+- **Motivo.** El diseño separa lo caro de lo personal: la IA lee cada licitación una vez, para todos, y el score es una cuenta barata. La consecuencia lógica es que cualquier empresa vea su propio ranking, no solo los tres perfiles de ejemplo. La demo no tiene servidor, así que la cuenta se hace en el navegador. No gasta cuota de IA, no pide registro y sirve igual a un visitante que a mil. El perfil se guarda en el navegador (`localStorage`) y no se envía a ningún sitio.
+- **Alternativa descartada.** Un servidor que calcule el score: la demo dejaría de ser gratuita y habría algo que mantener y que atacar. O ejecutar Python en el navegador (Pyodide): unos 10 MB de descarga y cargar código de internet, contra dos decisiones del proyecto.
+- **Cuándo cambiaría.** Si el producto guarda perfiles para avisar por correo: entonces hace falta un servidor y una cuenta, y el perfil deja de vivir solo en el navegador.
+
+## 66. El score existe en dos sitios, y un test los compara caso por caso
+
+- **Motivo.** El cálculo de `radar/scoring/score.py` se repite en JavaScript dentro de la página (bloque `score-core`). Dos implementaciones se pueden separar sin que nadie lo note. Por eso `tests/test_score_js.py` saca el bloque de la página, lo ejecuta con Node y lo compara con Python en una rejilla de más de 4.000 licitaciones por perfil: la nota, la etiqueta, los motivos, el orden y los recuentos. Los pesos no se copian a mano: la página los lee de su bloque de datos fijos, y otro test los compara con `WEIGHTS`. Los tres perfiles de ejemplo siguen saliendo de Python.
+- **Alternativa descartada.** Confiar en que las dos versiones se mantienen iguales a mano. O mover todo el cálculo a la página y quitar el de Python: el CSV, la evaluación y la demo sin JavaScript dependen de Python.
+- **Cuándo cambiaría.** Si el cálculo crece tanto que mantenerlo dos veces cuesta más que un servidor.
+
+## 67. Todo lo que entra como perfil pasa por una sola función de limpieza
+
+- **Motivo.** El perfil propio llega de tres sitios: el formulario, el navegador (`localStorage`) y un enlace compartido. Un enlace lo puede escribir cualquiera. La función `cleanProfile` copia solo los campos conocidos, acepta solo tecnologías y alcances de las listas cerradas, limita longitudes e importes, y devuelve `null` si no hay un país principal. El texto se pinta siempre con `textContent`, así que un nombre con HTML se ve como texto. Un perfil que llega por enlace rellena el formulario, pero no se guarda solo: no pisa el perfil del visitante.
+- **Alternativa descartada.** Validar en cada sitio por separado.
+- **Cuándo cambiaría.** No previsto.

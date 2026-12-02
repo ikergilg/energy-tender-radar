@@ -28,6 +28,15 @@ def test_normalize_country_known():
     assert normalize_country("ESP") == "Spain"
     assert normalize_country("FRA") == "France"
 
+def test_normalize_country_outside_the_eu():
+    # TED tambien publica licitaciones de paises vecinos. El perfil propio de la pagina
+    # lista los paises por su nombre: un codigo suelto como "NOR" no se entiende.
+    assert normalize_country("NOR") == "Norway"
+    assert normalize_country("CHE") == "Switzerland"
+    assert normalize_country("MKD") == "North Macedonia"
+    assert normalize_country("MDA") == "Moldova"
+    assert normalize_country("ALB") == "Albania"
+
 def test_normalize_country_unknown():
     assert normalize_country("XYZ") == "XYZ"
     assert normalize_country("") == "Unknown"

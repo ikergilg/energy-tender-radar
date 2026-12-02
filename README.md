@@ -90,6 +90,27 @@ outside the profile, or the type of work is one the company does not do.
 The weights are a first proposal, not a measured truth. They live in one place
 (`radar/scoring/score.py`) so they are easy to change and test.
 
+### Your own profile, in the browser
+
+The demo does not stop at the three examples. Press **Create my profile**,
+choose your countries, technologies, types of work and contract size, and the
+page ranks every tender for your company.
+
+- The score is computed in your browser. No server, no LLM call, no key.
+- The profile is stored only in your browser. It is not sent anywhere.
+- You can copy a link that carries the profile, download it as a `.toml` file
+  for your own installation, and export the filtered list as CSV.
+
+This works because of the split above: the LLM reads each tender once, for
+everybody, and the score is cheap arithmetic that can be repeated for any
+company. The page repeats the scoring code in JavaScript, and a test runs both
+versions on more than 4,000 cases per profile and fails if one result differs.
+
+Limits: the facts come from the LLM, so a wrong fact gives a wrong score to
+everybody. The LLM reads the tenders of the example profiles' countries first,
+so other countries can show tenders as "pending". The lists are closed: a
+company outside these 11 technologies cannot describe itself well.
+
 ## Evaluation
 
 How often is the LLM right? The radar is measured on 60 tenders against
@@ -176,6 +197,8 @@ change. Some of them:
 
 - Facts from closed lists instead of a score given by the LLM.
 - The score is computed on read and never stored: it cannot go stale.
+- The score also runs in the browser for the visitor's own profile, and a test
+  compares it with the Python score case by case.
 - One page with no libraries and no `innerHTML`: tender text can never run as
   code.
 - Every extraction is saved as it is produced: a crash loses nothing.
@@ -200,7 +223,7 @@ change. Some of them:
 | `radar/processing/` | Cleaning, quality check, EUR conversion, SQLite |
 | `radar/ai_layer/` | Priority order, LLM extraction and validation |
 | `radar/scoring/` | Company profiles, score, radar |
-| `radar/dashboard/` | FastAPI API and a single web page with no libraries: radar, tender list, tender sheet, market and method views |
+| `radar/dashboard/` | FastAPI API and a single web page with no libraries: radar, tender list, tender sheet, own profile, market and method views |
 | `radar/evaluation/` | Sample, CPV baseline rule and metrics |
 | `radar/site.py` | Static site export |
 | `radar/cli.py` | The `radar` command |
