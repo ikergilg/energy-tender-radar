@@ -211,7 +211,9 @@ change. Some of them:
   step.
 - **Example profiles.** The three profiles are illustrative. No real company
   has validated them.
-- **Free LLM tier.** About 200 extractions per day. New tenders from the
+- **Free LLM tier.** About 120 extractions per day with the current prompt
+  (200,000 tokens per day, about 1,650 per tender). TED publishes about 47
+  new energy tenders every working day. New tenders from the
   profiles' countries go first.
 - **Small evaluation**, with a model as the reference. See above.
 

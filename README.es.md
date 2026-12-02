@@ -219,7 +219,9 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
   están ahí. Una fuente nacional es el siguiente paso.
 - **Perfiles de ejemplo.** Los tres perfiles son ilustrativos. Ninguna empresa
   real los ha validado.
-- **Cuota gratuita de IA.** Unas 200 extracciones al día. Van primero las
+- **Cuota gratuita de IA.** Unas 120 extracciones al día con el prompt actual
+  (200.000 tokens al día, unos 1.650 por licitación). TED publica unas 47
+  licitaciones de energía nuevas cada día laborable. Van primero las
   licitaciones nuevas de los países de los perfiles.
 - **Evaluación pequeña**, con un modelo como referencia. Ver arriba.
 
