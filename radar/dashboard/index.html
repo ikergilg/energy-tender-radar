@@ -378,7 +378,7 @@ main:focus { outline: none; }
 .verdict .actions { margin-top: 22px; }
 
 /* Condiciones del pliego (datos oficiales) y lectura de la IA. Solo PLACSP */
-.sheet .origin { margin: -2px 0 14px; font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 76ch; }
+.sheet .origin { margin: -2px 0 14px; font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 88ch; }
 .sheet h3 { margin: 22px 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
 .split { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; background: var(--line); }
 .split i { display: block; width: var(--w); background: var(--c); }
@@ -405,7 +405,7 @@ main:focus { outline: none; }
 .claim .src { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; color: var(--muted); }
 .claim .src a { color: var(--accent); }
 .claim .src a:hover { text-decoration: underline; }
-.reading-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 76ch; }
+.reading-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 88ch; }
 .reading-state { padding: 14px 16px; border: 1px dashed var(--line-strong); border-radius: var(--r-m); font-size: 14px; line-height: 1.5; color: var(--text-2); max-width: 62ch; }
 .row .sub b { font-weight: 500; color: var(--accent); }
 .check { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
@@ -655,11 +655,13 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "docPcap": "Pliego administrativo",
    "docPpt": "Pliego técnico",
    "readingTitle": "Lo que dice el pliego",
-   "readingOrigin": "Leído por una IA en el pliego administrativo. Cada dato lleva la frase del pliego, copiada tal cual, y su página. Compruébala antes de decidir.",
+   "readingOrigin": "Leído por una IA en el pliego administrativo y en su anexo, si la licitación lo publica. Cada dato lleva la frase del documento, copiada tal cual, y su página. Compruébala antes de decidir.",
    "factTurnover": "Volumen anual de negocio exigido",
    "factSimilar": "Trabajos similares exigidos",
    "factClassification": "Clasificación de contratista",
    "factVisit": "Visita a las instalaciones",
+   "factSolvency": "Solvencia",
+   "solvencyNotRequired": "No se exige en este contrato",
    "factOther": "Otro requisito",
    "timesValue": "{n} veces el valor estimado",
    "computed": "≈ {eur}, calculado con el importe oficial",
@@ -670,9 +672,11 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "visitMandatory": "Obligatoria",
    "visitOptional": "Voluntaria",
    "quotePage": "Página {n}",
+   "quotePageAnnex": "Anexo del pliego, página {n}",
    "openDoc": "Abrir el pliego",
+   "openAnnex": "Abrir el anexo",
    "readingMeta": "Leído el {date} con {model}. {pages} páginas.",
-   "readingDropped": "La IA dio {n} datos más que no se enseñan: su cita no estaba en el pliego.",
+   "readingDropped": "La IA dio {n} datos más que no se enseñan: no pasaron la comprobación.",
    "readingEmpty": "La IA leyó el pliego y no encontró en él requisitos claros de solvencia, clasificación ni visita.",
    "readingNoPassages": "El pliego no tiene apartados de solvencia, clasificación ni visita que se puedan localizar.",
    "readingNoText": "El pliego es un PDF escaneado: no tiene texto que se pueda leer.",
@@ -683,13 +687,14 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "pliegosTitle": "Leer el pliego, con la prueba al lado",
    "pliegosLead": "Las etiquetas dicen de qué va una licitación. Lo que decide si una empresa se puede presentar está en el pliego: 30 a 80 páginas en PDF.",
    "pliego1": "De PLACSP se guardan, sin IA, los datos que el organismo publica: criterios de adjudicación y sus pesos, garantías, duración y los enlaces a los pliegos.",
-   "pliego2": "Cada día una IA lee unos pocos pliegos administrativos. El código elige antes los párrafos de solvencia, clasificación y visita: la IA no ve el resto.",
-   "pliego3": "Un dato solo se enseña si la frase que cita la IA está en el pliego, habla de ese dato y lleva escrita la cifra. La frase que se enseña es la del pliego, no la de la IA.",
+   "pliego2": "Cada día una IA lee unos pocos pliegos administrativos y su anexo, si la licitación lo publica. El código elige antes los párrafos de solvencia, clasificación y visita: la IA no ve el resto.",
+   "pliego3": "Un dato solo se enseña si la frase que cita la IA está en el documento, habla de ese dato y lleva escrita la cifra. Un campo de formulario sin rellenar o una casilla sin marca no cuentan. La frase que se enseña es la del documento, no la de la IA.",
    "pliego4": "La IA no calcula. Si el pliego pide «una vez y media el valor estimado», la multiplicación la hace el código con el importe oficial.",
    "pliegoLimit1": "Solo hay pliegos de PLACSP. TED no publica el documento junto al anuncio.",
    "pliegoLimit2": "Un dato puede faltar: la comprobación tira lo dudoso. Nadie ha medido aún cuántos faltan.",
    "pliegoLimit3": "Los pliegos escaneados no se pueden leer. La ficha lo dice.",
    "pliegoLimit4": "En una licitación por lotes, la solvencia puede cambiar en cada lote. Aquí se lee una vez.",
+   "pliegoLimit5": "La IA no contesta siempre igual. Con el mismo pliego, un día puede dar un dato y otro día no. Lo que se enseña pasa siempre la misma comprobación.",
    "pliegoLimitsTitle": "Lo que la lectura no hace",
    "notFoundTitle": "Esta página no existe",
    "notFoundText": "Puede que la licitación ya haya cerrado.",
@@ -953,11 +958,13 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "docPcap": "Administrative specification",
    "docPpt": "Technical specification",
    "readingTitle": "What the specification says",
-   "readingOrigin": "Read by an AI in the administrative specification. Each fact carries the sentence from the document, copied as written, and its page. Check it before you decide.",
+   "readingOrigin": "Read by an AI in the administrative specification and in its annex, when the tender publishes one. Each fact carries the sentence from the document, copied as written, and its page. Check it before you decide.",
    "factTurnover": "Annual turnover required",
    "factSimilar": "Similar work required",
    "factClassification": "Contractor classification",
    "factVisit": "Site visit",
+   "factSolvency": "Solvency",
+   "solvencyNotRequired": "Not required for this contract",
    "factOther": "Other requirement",
    "timesValue": "{n} times the estimated value",
    "computed": "≈ {eur}, computed with the official amount",
@@ -968,9 +975,11 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "visitMandatory": "Mandatory",
    "visitOptional": "Optional",
    "quotePage": "Page {n}",
+   "quotePageAnnex": "Annex to the specification, page {n}",
    "openDoc": "Open the document",
+   "openAnnex": "Open the annex",
    "readingMeta": "Read on {date} with {model}. {pages} pages.",
-   "readingDropped": "The AI gave {n} more facts that are not shown: their quote was not in the document.",
+   "readingDropped": "The AI gave {n} more facts that are not shown: they did not pass the check.",
    "readingEmpty": "The AI read the document and found no clear solvency, classification or site-visit requirements in it.",
    "readingNoPassages": "The document has no solvency, classification or site-visit sections that can be located.",
    "readingNoText": "The document is a scanned PDF: it has no text to read.",
@@ -981,13 +990,14 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "pliegosTitle": "Reading the specification, with the proof next to it",
    "pliegosLead": "The labels say what a tender is about. What decides whether a company can bid is in the specification: 30 to 80 pages of PDF.",
    "pliego1": "From PLACSP the radar keeps, with no AI, the data the authority publishes: award criteria and their weights, guarantees, duration and the links to the documents.",
-   "pliego2": "Each day an AI reads a few administrative specifications. The code first picks the paragraphs on solvency, classification and site visit: the AI does not see the rest.",
-   "pliego3": "A fact is shown only if the sentence the AI quotes is in the document, is about that fact and has the figure written in it. The sentence shown is the document's, not the AI's.",
+   "pliego2": "Every day an AI reads a few administrative specifications and their annex, when the tender publishes one. The code first picks the paragraphs on solvency, classification and site visit: the AI sees nothing else.",
+   "pliego3": "A fact is shown only if the sentence the AI quotes is in the document, is about that fact and has the figure written in it. A blank form field or an unmarked checkbox does not count. The sentence shown is the document's, not the AI's.",
    "pliego4": "The AI does not compute. If the document asks for «one and a half times the estimated value», the code does the multiplication with the official amount.",
    "pliegoLimit1": "Only PLACSP has documents. TED does not publish the document with the notice.",
    "pliegoLimit2": "A fact can be missing: the check drops what is doubtful. Nobody has measured yet how many are missing.",
    "pliegoLimit3": "Scanned documents cannot be read. The tender page says so.",
    "pliegoLimit4": "In a tender with lots, solvency can change per lot. Here it is read once.",
+   "pliegoLimit5": "The AI does not always answer the same. With the same document it may give a fact one day and not the next. What is shown always passes the same check.",
    "pliegoLimitsTitle": "What the reading does not do",
    "notFoundTitle": "This page does not exist",
    "notFoundText": "The tender may have closed already.",
@@ -1251,11 +1261,13 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "docPcap": "Plec administratiu",
    "docPpt": "Plec tècnic",
    "readingTitle": "El que diu el plec",
-   "readingOrigin": "Llegit per una IA al plec administratiu. Cada dada porta la frase del plec, copiada tal qual, i la seva pàgina. Comprova-la abans de decidir.",
+   "readingOrigin": "Llegit per una IA al plec administratiu i al seu annex, si la licitació el publica. Cada dada porta la frase del document, copiada tal qual, i la seva pàgina. Comprova-la abans de decidir.",
    "factTurnover": "Volum anual de negoci exigit",
    "factSimilar": "Treballs similars exigits",
    "factClassification": "Classificació de contractista",
    "factVisit": "Visita a les instal·lacions",
+   "factSolvency": "Solvència",
+   "solvencyNotRequired": "No s'exigeix en aquest contracte",
    "factOther": "Un altre requisit",
    "timesValue": "{n} vegades el valor estimat",
    "computed": "≈ {eur}, calculat amb l'import oficial",
@@ -1266,9 +1278,11 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "visitMandatory": "Obligatòria",
    "visitOptional": "Voluntària",
    "quotePage": "Pàgina {n}",
+   "quotePageAnnex": "Annex del plec, pàgina {n}",
    "openDoc": "Obrir el plec",
+   "openAnnex": "Obrir l'annex",
    "readingMeta": "Llegit el {date} amb {model}. {pages} pàgines.",
-   "readingDropped": "La IA va donar {n} dades més que no s'ensenyen: la seva cita no era al plec.",
+   "readingDropped": "La IA va donar {n} dades més que no s'ensenyen: no van passar la comprovació.",
    "readingEmpty": "La IA va llegir el plec i no hi va trobar requisits clars de solvència, classificació ni visita.",
    "readingNoPassages": "El plec no té apartats de solvència, classificació ni visita que es puguin localitzar.",
    "readingNoText": "El plec és un PDF escanejat: no té text que es pugui llegir.",
@@ -1279,13 +1293,14 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "pliegosTitle": "Llegir el plec, amb la prova al costat",
    "pliegosLead": "Les etiquetes diuen de què va una licitació. El que decideix si una empresa s'hi pot presentar és al plec: de 30 a 80 pàgines en PDF.",
    "pliego1": "De PLACSP es guarden, sense IA, les dades que l'organisme publica: criteris d'adjudicació i els seus pesos, garanties, durada i els enllaços als plecs.",
-   "pliego2": "Cada dia una IA llegeix uns quants plecs administratius. El codi tria abans els paràgrafs de solvència, classificació i visita: la IA no veu la resta.",
-   "pliego3": "Una dada només s'ensenya si la frase que cita la IA és al plec, parla d'aquesta dada i porta escrita la xifra. La frase que s'ensenya és la del plec, no la de la IA.",
+   "pliego2": "Cada dia una IA llegeix uns quants plecs administratius i el seu annex, si la licitació el publica. El codi tria abans els paràgrafs de solvència, classificació i visita: la IA no veu la resta.",
+   "pliego3": "Una dada només s'ensenya si la frase que cita la IA és al document, parla d'aquesta dada i porta escrita la xifra. Un camp de formulari sense omplir o una casella sense marca no compten. La frase que s'ensenya és la del document, no la de la IA.",
    "pliego4": "La IA no calcula. Si el plec demana «una vegada i mitja el valor estimat», la multiplicació la fa el codi amb l'import oficial.",
    "pliegoLimit1": "Només hi ha plecs de PLACSP. TED no publica el document amb l'anunci.",
    "pliegoLimit2": "Una dada pot faltar: la comprovació llença el que és dubtós. Ningú no ha mesurat encara quantes en falten.",
    "pliegoLimit3": "Els plecs escanejats no es poden llegir. La fitxa ho diu.",
    "pliegoLimit4": "En una licitació per lots, la solvència pot canviar a cada lot. Aquí es llegeix una vegada.",
+   "pliegoLimit5": "La IA no contesta sempre igual. Amb el mateix plec, un dia pot donar una dada i un altre dia no. El que s'ensenya passa sempre la mateixa comprovació.",
    "pliegoLimitsTitle": "El que la lectura no fa",
    "notFoundTitle": "Aquesta pàgina no existeix",
    "notFoundText": "Pot ser que la licitació ja hagi tancat.",
@@ -2329,7 +2344,7 @@ const isNumber = (value) => typeof value === "number" && isFinite(value);
 const decimal = (n) => new Intl.NumberFormat(state.lang, { maximumFractionDigits: 2 }).format(n);
 const percentText = (n) => decimal(n) + " %";
 /* Un pliego esta leido cuando la IA lo leyo y al menos un dato paso la comprobacion */
-const READING_FACTS = ["annual_turnover", "similar_work", "classification", "site_visit", "other"];
+const READING_FACTS = ["no_solvency", "annual_turnover", "similar_work", "classification", "site_visit", "other"];
 function readingFacts(tender) {
   const reading = tender.pliego;
   if (!reading || reading.status !== "ok" || !reading.facts || typeof reading.facts !== "object") return null;
@@ -2426,15 +2441,21 @@ function readingSection(tender) {
   if (!facts) return stateBox("readingEmpty");
 
   const docUrl = safeUrl(reading.doc_url);
-  const claim = (key, value, extra, fact) => el("div", { class: "claim" }, [
-    el("div", { class: "k", text: t(key) }),
-    el("div", { class: "v" }, [el("span", { text: value }), extra && el("small", { text: extra })]),
-    fact.quote && el("blockquote", { text: fact.quote }),
-    el("div", { class: "src" }, [
-      isNumber(fact.page) && el("span", { text: t("quotePage", { n: fact.page }) }),
-      docUrl !== "#" && el("a", { href: docUrl, target: "_blank", rel: "noopener noreferrer", text: t("openDoc") + " \u2197" }),
-    ]),
-  ]);
+  const annexUrl = facts.annex && typeof facts.annex === "object" ? safeUrl(facts.annex.url) : "#";
+  const claim = (key, value, extra, fact) => {
+    /* Un dato que sale del anexo dice que es del anexo y enlaza al anexo */
+    const annex = fact.doc === "annex";
+    const url = annex ? annexUrl : docUrl;
+    return el("div", { class: "claim" }, [
+      el("div", { class: "k", text: t(key) }),
+      el("div", { class: "v" }, [el("span", { text: value }), extra && el("small", { text: extra })]),
+      fact.quote && el("blockquote", { text: fact.quote }),
+      el("div", { class: "src" }, [
+        isNumber(fact.page) && el("span", { text: t(annex ? "quotePageAnnex" : "quotePage", { n: fact.page }) }),
+        url !== "#" && el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: t(annex ? "openAnnex" : "openDoc") + " \u2197" }),
+      ]),
+    ]);
+  };
   /* Importe en euros si el pliego lo escribe. Si escribe un multiplo, el multiplo y la cuenta hecha por el codigo */
   const amount = (fact) => {
     if (isNumber(fact.eur)) return [money(fact.eur, "€"), null];
@@ -2444,6 +2465,9 @@ function readingSection(tender) {
     return [null, null];
   };
   const claims = [];
+  if (facts.no_solvency && facts.no_solvency.quote) {
+    claims.push(claim("factSolvency", t("solvencyNotRequired"), null, facts.no_solvency));
+  }
   const turnover = facts.annual_turnover;
   if (turnover) {
     const [value, extra] = amount(turnover);
@@ -2595,7 +2619,7 @@ function viewMethod() {
     el("p", { class: "page-lead", text: t("pliegosLead") }),
     el("div", { class: "duo" }, [
       el("section", { class: "glass card" }, [bullets(["pliego1", "pliego2", "pliego3", "pliego4"])]),
-      el("section", { class: "card" }, [el("h2", { text: t("pliegoLimitsTitle") }), bullets(["pliegoLimit1", "pliegoLimit2", "pliegoLimit3", "pliegoLimit4"])]),
+      el("section", { class: "card" }, [el("h2", { text: t("pliegoLimitsTitle") }), bullets(["pliegoLimit1", "pliegoLimit2", "pliegoLimit3", "pliegoLimit4", "pliegoLimit5"])]),
     ]),
 
     el("div", { class: "duo" }, [

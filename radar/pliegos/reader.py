@@ -52,7 +52,7 @@ Responde con un unico objeto JSON con exactamente estos campos. Cada campo es un
   {"required": true si es obligatoria, false si es voluntaria o sirve como alternativa, "codes": [{"group": "I", "subgroup": "9", "category": "3"}], "quote": "..."}
 - site_visit: la visita a las instalaciones antes de ofertar.
   {"status": "mandatory" o "optional", "quote": "..."}
-- other: lista de hasta 3 requisitos propios de este contrato que una empresa debe cumplir para presentarse: una habilitacion o autorizacion concreta (por ejemplo, empresa instaladora de baja tension), un certificado concreto (por ejemplo, ISO 9001), un seguro con su importe, o medios personales o materiales obligatorios.
+- other: lista de hasta 3 requisitos propios de este contrato que una empresa debe cumplir para presentarse: una habilitacion o autorizacion concreta (por ejemplo, empresa instaladora de baja tension), un certificado concreto (por ejemplo, ISO 9001) o un seguro con su importe.
   [{"text": "el requisito en una frase corta, en espanol", "quote": "..."}]
   No incluyas los requisitos generales que la ley pide en cualquier contrato: capacidad de obrar, no estar en prohibicion de contratar, estar al corriente con Hacienda y con la Seguridad Social, la declaracion responsable, la inscripcion en el registro de licitadores, ni una habilitacion "que en su caso sea exigible" sin decir cual. Si no hay requisitos propios, other es [].
 
@@ -70,8 +70,9 @@ _KEYWORDS = {
     "site_visit": re.compile(r"visita"),
     "no_solvency": re.compile(r"solv[eè]ncia"),
     # "Otro requisito" tiene que nombrar algo concreto: un seguro, una norma, un carne,
-    # medios adscritos o un registro de empresas del sector. Sin esto suele ser relleno.
-    "other": re.compile(r"\bseguro\b|\basseguran|p[oó]liza|p[oò]lissa|\biso\b|\bune\b|adscri"
+    # una empresa instaladora o un registro de empresas del sector. Sin esto suele ser
+    # relleno. "Adscribir medios" no entra: la frase no dice cuales, y a veces son ninguno.
+    "other": re.compile(r"\bseguro\b|\basseguran|p[oó]liza|p[oò]lissa|\biso\b|\bune\b"
                         r"|instal(?:·l)?ador|carn[eé]|\brea\b|empresas acreditadas"),
 }
 # Un formulario de casillas ("NO SÍ"): el texto del PDF no trae cual esta marcada
@@ -101,7 +102,7 @@ _GENERIC = re.compile(r"\ben su caso\b|\bprohibici[oó]n(?:es)?\b[^.]{0,60}\bcon
                       r"|\bmedios\b[^.]{0,40}\bsuficientes\b")
 _TIMES_PHRASES = {
     0.5: re.compile(r"la mitad"),
-    1.0: re.compile(r"\buna vez\b(?! y media)|igual(?: o superior)? al (?:valor|importe)"),
+    1.0: re.compile(r"\buna vez\b(?! y media)|igual(?: o superior)? al (?:valor|importe|presupuesto)"),
     1.5: re.compile(r"vez y media"),
     2.0: re.compile(r"dos veces|el doble"),
     3.0: re.compile(r"tres veces|el triple"),

@@ -144,6 +144,40 @@ Normas que cita la plataforma: Ley 37/2007, de 16 de noviembre, sobre
 reutilización de la información del sector público, y Real Decreto 1495/2011,
 de 24 de octubre.
 
+## Condiciones y pliegos: lo medido el 03/12/2026
+
+Muestra: 33 licitaciones abiertas del fichero `perfiles`, leídas el 03/12/2026.
+Es una muestra pequeña y de un solo día.
+
+| Dato en el fichero | Licitaciones que lo traen |
+|---|---|
+| Pliego administrativo (PCAP) con enlace | 33 de 33 (32 en PDF) |
+| Criterios de adjudicación | 30 de 33 |
+| Pesos de los criterios que suman 100 | 29 de 33 |
+| Clasificación de contratista | 2 de 33 |
+| Umbral de solvencia como cifra | 3 de unas 17 que describen la solvencia |
+
+Conclusión: el fichero trae casi siempre el documento y los criterios. La
+cifra de solvencia casi nunca llega como dato. Está en el pliego. Por eso el
+radar lee el pliego con IA y no se queda en el fichero.
+
+Los pliegos administrativos vistos tienen de 28 a 78 páginas y de 19.000 a
+52.000 tokens. No caben enteros en una llamada de la cuota gratuita de Groq
+(8.000 tokens por minuto). El radar elige los apartados de solvencia,
+clasificación y visita, hasta 12.000 caracteres, y manda solo eso.
+
+El fichero `agregadas` (plataformas autonómicas) trae menos campos. Sus
+licitaciones salen con menos condiciones, o sin ellas.
+
+Muchos pliegos son un modelo general y dejan las cifras en un anexo aparte. De
+38 licitaciones abiertas con pliego, 3 publicaban un anexo con un nombre
+reconocible ("ANEXO I PCAP", "ANEXOS_PCAP"). El radar lee ese anexo detrás del
+pliego.
+
+La descarga es lenta desde un ordenador de casa: unos 360 KB por segundo. Diez
+ficheros de `perfiles` tardaron entre 3 y 7 minutos. La primera ejecución con
+la ventana de 30 días tarda bastante más que las siguientes.
+
 ## Lo que no se pudo confirmar
 
 - **El lote del 01/12 de `perfiles`.** El 02/12 a las 20:20 el fichero seguía

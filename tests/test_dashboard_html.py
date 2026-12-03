@@ -275,3 +275,23 @@ def test_keys_built_for_the_terms_exist_in_every_language():
 
 def test_method_page_explains_the_reading_and_its_limits():
     assert 't("pliegosTitle")' in HTML and 't("pliegoLimitsTitle")' in HTML
+
+
+def test_the_sheet_says_when_the_pliego_asks_for_no_solvency():
+    assert "facts.no_solvency" in HTML and '"no_solvency"' in HTML
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert ui["factSolvency"] and ui["solvencyNotRequired"], lang
+
+
+def test_a_fact_from_the_annex_names_the_annex_and_links_to_it():
+    assert 'fact.doc === "annex"' in HTML and "safeUrl(facts.annex.url)" in HTML
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert "{n}" in ui["quotePageAnnex"] and ui["openAnnex"], lang
+
+
+def test_method_page_says_the_ai_does_not_always_answer_the_same():
+    assert '"pliegoLimit5"' in HTML
+    for lang in LANGUAGES:
+        assert i18n()[lang]["ui"]["pliegoLimit5"], lang

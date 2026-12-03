@@ -507,3 +507,102 @@ actualiza al cerrar cada fase.
 - **Motivo.** Arregla el fallo de la decisión 83. Antes, un importe fuera del rango solo dejaba de sumar 15 puntos, y una obra de 37.000 EUR llegaba a 85, "encaja", para un perfil que busca 300.000 EUR o más. Ahora hay dos escalones. Fuera del rango por poco: 0 puntos, como antes. Muy fuera, que es menos de la mitad del mínimo o más del doble del máximo: resta 20. Sin el importe, lo máximo es 85, así que una licitación muy fuera del rango nunca pasa de 65, "a revisar". No se descarta: el importe de una licitación es una estimación y a veces suma varios lotes, y perder una oportunidad cuesta más que revisar una de más. La resta nunca deja el total por debajo de 0, y la suma de los motivos sigue siendo la nota. El cálculo está en Python y en la página, y el test de paridad compara los dos. Con los datos del 2026-12-03, el perfil EPC pasa de 10 licitaciones "encaja" a 6.
 - **Alternativa descartada.** Descartar la licitación, como con el país o el alcance excluido: un importe mal informado la escondería. Subir el peso del importe y bajar los demás: cambia todas las notas y sigue sin impedir el "encaja". Dejar la nota igual y cambiar solo la etiqueta: una nota de 85 con la etiqueta "a revisar" no se entiende.
 - **Cuándo cambiaría.** El factor 2 y los 20 puntos son una propuesta, como los demás pesos. Con un examen nuevo, o con la opinión de una empresa real, se ajustan. Esta regla se escribió mirando los casos del examen 2: ese examen no sirve para medirla.
+
+## 85. Primero se lee el pliego; la comparación de la IA con una búsqueda por palabras queda pendiente
+
+- **Motivo.** La pregunta de partida fue si el radar es algo más que un filtro. Hoy, casi no: la IA pone dos etiquetas, y el examen ya la compara con una regla sin IA que mira el código CPV (decisión 45). Lo que un filtro no puede hacer es leer el pliego: 30 a 80 páginas en PDF donde está lo que decide si una empresa se puede presentar. Se construyó eso primero. Una medida más de las etiquetas no cambia lo que el radar hace por quien lo usa.
+- **Alternativa descartada.** Medir antes las etiquetas contra una búsqueda por palabras en el título, y decidir después. Se descartó como primer paso, no para siempre: la medida sigue pendiente.
+- **Cuándo cambiaría.** Si esa medida dice que las palabras aciertan lo mismo que la IA, las etiquetas se pueden poner sin IA y toda la cuota va a los pliegos.
+
+## 86. Las condiciones que PLACSP publica como datos se guardan sin IA
+
+- **Motivo.** Cada anuncio de PLACSP lleva, además del título y el importe, lo que el organismo escribió en el formulario: criterios de adjudicación con su peso, solvencia, garantías, duración, lotes y los enlaces a los pliegos. El radar lo tiraba. Son campos con nombre: leerlos es traducir, no interpretar, y no gasta cuota. En 33 anuncios abiertos de energía del 2026-12-03, los 33 traen el enlace al pliego administrativo (32 en PDF) y 30 traen los criterios de adjudicación; en 29, los pesos suman 100.
+- **Alternativa descartada.** Sacar estos datos del PDF con IA: más caro y menos fiable que leer un campo.
+- **Cuándo cambiaría.** Si PLACSP cambia el formato. El fichero de plataformas agregadas trae menos campos: sus licitaciones salen con menos condiciones o sin ellas.
+- **Límite.** Es lo que el organismo escribió en el formulario, no el pliego. De unos 17 anuncios con solvencia, solo 3 dan un umbral; los demás remiten a una cláusula. En una licitación por lotes los criterios van en cada lote: se enseñan los del primero y la página lo dice.
+
+## 87. La IA lee solo los párrafos del pliego que el código elige
+
+- **Motivo.** Un pliego administrativo tiene de 19.000 a 52.000 tokens (5 pliegos reales, de 28 a 78 páginas). La cuota gratuita admite 8.000 por minuto. El código busca las palabras de solvencia, clasificación, visita y habilitación, en castellano, catalán y gallego, y envía hasta 12.000 caracteres alrededor. Si no cabe todo, entran primero los párrafos con una cifra o un grupo de clasificación: el texto general de la ley repite las mismas palabras sin dar ningún número. Una lectura cuesta unos 4.500 tokens, como tres licitaciones de etiquetas.
+- **Alternativa descartada.** Enviar el pliego entero en varias llamadas: diez veces más cuota por pliego. Buscar las cifras con expresiones regulares y sin IA: las encuentra, pero no distingue el requisito de este contrato del texto de la ley que el pliego copia.
+- **Cuándo cambiaría.** Con una cuota mayor se puede enviar más texto. Si un requisito está en un apartado sin esas palabras, no se encuentra: es un límite conocido.
+
+## 88. Un dato del pliego solo se guarda si su cita está en el documento
+
+- **Motivo.** Es la misma idea que "la IA extrae, el código decide", aplicada a un texto largo: la IA propone y el código comprueba. Un dato pasa tres filtros. La frase que cita la IA tiene que estar en el pliego, con casi todas sus palabras, en el mismo orden y juntas. La frase tiene que hablar de ese dato. Y la cifra tiene que estar escrita en la frase. Lo que no pasa se tira y se cuenta. La cita que se guarda y se enseña es el texto del pliego, con su página, no el texto de la IA. Así, un dato inventado no llega a la página: como mucho, falta. Y quien lee puede abrir el PDF en esa página y comprobarlo en un minuto.
+- **Alternativa descartada.** Exigir que la cita sea idéntica letra por letra: en la primera prueba real tiró datos verdaderos, porque la IA cambia un guion o se salta unas palabras. Fiarse de la IA sin cita: un requisito de solvencia inventado puede costar una oferta.
+- **Cuándo cambiaría.** No previsto. Los umbrales de parecido (85 % de las palabras) se ajustarían con más casos reales.
+- **Límite.** La comprobación prueba que la frase está en el pliego. No prueba que la IA la haya entendido bien. La prueba real encontró dos casos y cada uno tiene ya su regla y su test: la IA tomó el tope que marca la ley ("no excederá de una vez y media") por el requisito, y tomó el título de un apartado por un requisito.
+
+## 89. La IA no calcula: la multiplicación la hace el código
+
+- **Motivo.** Muchos pliegos piden la solvencia como un múltiplo: "una vez y media el valor estimado". La IA devuelve el múltiplo, que está escrito en la cita, y el código lo multiplica por el importe oficial de la licitación. La página enseña el resultado con el signo "≈" y dice que es un cálculo: el pliego puede usar otra base, por ejemplo el valor de un lote o de una anualidad. Si el pliego escribe el importe en euros, se enseña ese y no se calcula nada.
+- **Alternativa descartada.** Pedir a la IA el importe ya calculado: es una cifra que no está en el pliego y que nadie puede comprobar con la cita.
+- **Cuándo cambiaría.** No previsto.
+
+## 90. Los pliegos se leen antes que las etiquetas, pocos al día y primero los que mejor encajan
+
+- **Motivo.** La cuota diaria de IA es una sola, y hay cientos de licitaciones esperando etiquetas: si las etiquetas fueran primero, no se leería ningún pliego. Cada ejecución lee 5 como máximo (`--max-pliegos`), unos 22.000 tokens de 200.000. Van primero las licitaciones con mejor nota para cualquiera de los perfiles y, con la misma nota, las de plazo más próximo. Cada lectura se guarda en cuanto llega.
+- **Alternativa descartada.** Leer el pliego cuando alguien abre la ficha: la demo es una web estática, sin servidor y sin clave en el navegador. Leer todos: la cuota gratuita no llega.
+- **Cuándo cambiaría.** Con una cuota de pago se leen todos los pliegos de PLACSP el día que se publican.
+- **Límite.** Un visitante con un perfil propio puede ver arriba una licitación cuyo pliego aún no se ha leído: el orden de lectura sale de los tres perfiles de ejemplo. La ficha lo dice.
+
+## 91. El pliego se descarga solo de los servidores de la plataforma, y solo se saca texto
+
+- **Motivo.** La dirección del pliego viene dentro de un dato publicado por terceros. La descarga acepta solo https y solo los dominios de la Plataforma de Contratación, también después de una redirección, con un tope de 15 MB. Del PDF solo se extrae texto, en memoria: no se abre, no se ejecuta y no se guarda en disco. En la página, los enlaces a los documentos pasan el mismo filtro de https que el resto.
+- **Alternativa descartada.** Seguir cualquier dirección: un anuncio manipulado podría hacer que la tarea diaria pidiera una dirección interna o descargara un fichero enorme.
+- **Cuándo cambiaría.** Si se añaden pliegos de plataformas autonómicas, cada dominio entra en la lista a mano.
+
+## 92. Un pliego que no se puede leer se anota con su motivo; un fallo pasajero no se anota
+
+- **Motivo.** Hay cuatro resultados que se guardan: leído, sin apartados que buscar, PDF escaneado sin texto y documento que no es un PDF. Los tres últimos no llaman a la IA y no se reintentan: mañana seguirán igual. La ficha enseña cada uno con su frase, porque un pliego escaneado no puede parecer un pliego sin requisitos. Un fallo de descarga o de la IA no guarda nada, y esa licitación se intenta otra vez en la ejecución siguiente. Cinco descargas fallidas en una ejecución paran la tanda: la plataforma está caída.
+- **Alternativa descartada.** Leer los escaneados con OCR: otra dependencia pesada y textos con erratas que romperían la comprobación de citas.
+- **Cuándo cambiaría.** Si los escaneados resultan ser muchos, se mide cuántos y se decide.
+
+## 93. La fecha de descarga de PLACSP cambia de clave para releer el mes una vez
+
+- **Motivo.** PLACSP se descarga por fechas: solo lo nuevo desde la última vez. Las licitaciones guardadas antes de leer las condiciones no las tenían, y nunca las tendrían. La clave de esa fecha en la base cambia de nombre (`placsp_since2:`): la fecha antigua deja de usarse y la primera ejecución lee otra vez la ventana de 30 días, una sola vez. Las filas que ya estaban reciben sus condiciones y no pierden sus etiquetas.
+- **Alternativa descartada.** Una orden aparte para rellenar: un paso manual más, que la demo en línea no puede dar. Borrar las filas de PLACSP: se perderían sus etiquetas y la cuota que costaron.
+- **Cuándo cambiaría.** La próxima vez que el conector lea un campo nuevo, el número de la clave sube otra vez.
+- **Límite.** Una licitación publicada hace más de 30 días y sin cambios desde entonces se queda sin condiciones hasta que cierre.
+
+## 94. Las condiciones y las lecturas viajan en la copia de estado de la demo
+
+- **Motivo.** La demo en línea reconstruye su base cada día desde un archivo. Si las lecturas no viajaran en él, cada día se leerían otra vez los mismos pliegos. Al cargar el archivo solo se aceptan lecturas de sus propias licitaciones, con un estado conocido y con la forma esperada: el archivo sale de una rama pública.
+- **Alternativa descartada.** Guardar las lecturas en otro archivo: dos archivos de estado que pueden quedar desparejados.
+- **Cuándo cambiaría.** Si el archivo de estado crece demasiado, las lecturas de licitaciones cerradas ya no viajan (hoy ya es así: solo viajan las abiertas).
+
+## 95. Una frase general de la ley no cuenta como requisito del contrato
+
+- **Motivo.** En la primera prueba con pliegos reales, la IA dio como "otro requisito" frases que copian la ley y valen para cualquier contrato: "la habilitación que, en su caso, sea exigible", no estar en prohibición de contratar, tener capacidad de obrar. La cita era real y pasaba la comprobación, pero no decía nada de este contrato. El código descarta esas frases por su texto y las cuenta entre los datos descartados. "En su caso" es la marca más clara: el propio pliego no dice que se exija aquí.
+- **Alternativa descartada.** Pedirlo solo en el prompt: la IA lo cumpliría casi siempre, y "casi siempre" no se puede probar con un test.
+- **Cuándo cambiaría.** Si aparecen otras frases de relleno, se añaden a la regla con su prueba.
+- **Límite.** La regla puede descartar un requisito real escrito con "en su caso". Se prefiere que falte un dato a enseñar relleno: el pliego está a un clic.
+
+## 96. El anexo del pliego se lee a continuación del pliego
+
+- **Motivo.** En la prueba con cinco pliegos reales, dos eran un modelo general: "la solvencia será la que señale el Anexo I". Las cifras estaban en otro documento de la misma licitación ("ANEXO I PCAP", "ANEXOS_PCAP"). Sin el anexo, la lectura salía casi vacía justo en lo que importa. La tanda busca un documento con ese nombre, lo descarga con el mismo filtro que el pliego y pasa sus páginas al lector detrás de las del pliego. Un dato que sale del anexo lo dice y enlaza al anexo.
+- **Alternativa descartada.** Leer todos los documentos de la licitación: la mayoría son modelos de oferta y declaraciones, y gastarían descarga y cuota.
+- **Cuándo cambiaría.** Si el anexo se llama de muchas formas distintas, la lista de nombres crece con casos reales.
+- **Límite.** El anexo se reconoce por su nombre. De 38 licitaciones con pliego, 3 tenían un anexo reconocible. Un anexo que no se puede descargar o leer no para la lectura del pliego.
+
+## 97. "No se exige solvencia" es un dato, y el código comprueba que la ley lo permite
+
+- **Motivo.** El pliego de una instalación fotovoltaica de 78.000 € decía "SOLVENCIA: No se exige, al utilizarse el procedimiento abierto supersimplificado". Para una empresa pequeña es el dato más útil del pliego, y el radar no sabía decirlo: solo sabía cifras. La IA lo propone con su frase. El código lo acepta si la frase habla de solvencia, dice que no se exige en presente, y el valor estimado de la licitación está por debajo de 80.000 €. Ese es el umbral más alto del artículo 159.6 de la Ley 9/2017 (texto consolidado del BOE, consultado el 03/12/2026): obras de menos de 80.000 € y suministros y servicios de menos de 60.000 €.
+- **Alternativa descartada.** Aceptar la frase sin mirar el importe: un pliego modelo copia la regla ("se eximirá a los licitadores") aunque el contrato vaya por otro procedimiento.
+- **Cuándo cambiaría.** Si la ley cambia el umbral, cambia una constante.
+- **Límite.** Si el pliego da además una cifra de solvencia comprobada, gana la cifra y este dato se tira.
+
+## 98. Un formulario sin responder no es un dato
+
+- **Motivo.** Muchos pliegos y anexos son formularios. Tres casos reales dieron datos falsos o vacíos: "La asistencia a la visita es obligatoria: NO SÍ" (el texto del PDF no trae la casilla marcada), "seguro por importe mínimo de ______ €" (una opción del modelo sin rellenar) e "Indicar en caso afirmativo" (la instrucción, no la respuesta). El código tira una cita que lleva un par SÍ/NO, que va seguida de un campo en blanco o que es una instrucción.
+- **Alternativa descartada.** Leer las casillas con visión por computador: otra dependencia y otro modelo, para un caso que hoy se resuelve tirando el dato.
+- **Cuándo cambiaría.** Si aparecen otras formas de campo en blanco, se añaden con su prueba.
+- **Límite.** Una casilla marcada con un dibujo, sin "SÍ" ni "NO" escritos, no se detecta. En la prueba quedó un dato así: una norma ISO 14001 en una lista de opciones.
+
+## 99. "Otro requisito" tiene que nombrar algo concreto
+
+- **Motivo.** En la primera lectura real, 4 de los 6 "otros requisitos" eran generales, relleno o estaban mal: registros generales, "estar legalmente habilitado", un alta en la plataforma, un "compromiso de adscribir medios" que el propio pliego dejaba en "no se establecen". Ahora la cita tiene que nombrar un seguro, una póliza, una norma ISO o UNE, una empresa instaladora, un carné o el registro de empresas acreditadas. Con esa regla, la segunda lectura dio tres: una norma ISO y dos habilitaciones de empresa instaladora (RITE y baja tensión).
+- **Alternativa descartada.** Quitar "otro requisito": las habilitaciones de empresa instaladora son, para una empresa de energía, de lo más útil del pliego.
+- **Cuándo cambiaría.** Si falta un tipo de requisito concreto y frecuente, entra en la lista con su prueba.
+- **Límite.** Un requisito real escrito con otras palabras no se enseña. Se prefiere que falte.

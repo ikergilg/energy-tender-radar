@@ -11,6 +11,10 @@ Plataforma de Contratación del Sector Público, para las licitaciones española
 que no llegan a TED por tamaño. Una IA lee cada una y extrae dos hechos. Después, código normal da a cada licitación un score de 0 a 100 para
 un perfil de empresa, con un motivo por cada punto.
 
+En las licitaciones españolas el radar va un paso más allá: [lee el pliego](#leer-el-pliego).
+Dice qué solvencia pide, si exige clasificación y si hay visita obligatoria,
+y enseña al lado la frase del pliego y su página.
+
 **Demo en línea:** https://ikergilg.github.io/energy-tender-radar/ (se actualiza cada día)
 · [English version](README.md)
 
@@ -37,6 +41,10 @@ flowchart LR
     CLEAN --> DB[(SQLite)]
     DB --> LLM[La IA extrae<br/>tecnología y alcance]
     LLM --> DB
+    PLACSP -. enlace al pliego .-> PDF[Pliego en PDF]
+    PDF --> READ[La IA lee los párrafos<br/>de solvencia]
+    READ --> CHECK[El código comprueba<br/>cada cita en el PDF]
+    CHECK --> DB
     DB --> SCORE[Score 0-100<br/>por perfil de empresa]
     SCORE --> WEB[Dashboard<br/>local o web estática]
     SCORE --> CSV[CSV para Power BI]
@@ -56,7 +64,7 @@ Sin instalar Python, con Docker:
 `radar demo` no necesita clave ni descarga: el paquete incluye licitaciones
 reales ya extraídas. Para trabajar con datos propios:
 
-    radar run        # descarga, limpia, guarda y extrae hechos con IA
+    radar run        # descarga, limpia, guarda, lee pliegos y extrae hechos con IA
     radar serve      # dashboard con tus datos
     radar export     # CSV para Power BI, con el score de un perfil
 
@@ -122,6 +130,122 @@ malo a todos. La IA lee primero las licitaciones de los países de los perfiles
 de ejemplo, y en otros países puede haber licitaciones "pendientes". Las
 listas son cerradas: una empresa de fuera de estas 11 tecnologías no se
 describe bien.
+
+## Leer el pliego
+
+Las etiquetas dicen de qué va una licitación. Lo que decide si una empresa se
+puede presentar está en el pliego: de 30 a 80 páginas en PDF. En las
+licitaciones de PLACSP, la ficha enseña dos cosas más.
+
+**Condiciones del pliego, sin IA.** PLACSP publica con cada anuncio los datos
+que el organismo escribió en el formulario: criterios de adjudicación y sus
+pesos, solvencia, garantías, duración, lotes y los enlaces a los pliegos. El
+radar los guarda tal cual. Son campos con nombre: no hay nada que interpretar.
+
+**Lo que dice el pliego, leído por IA y comprobado por código.** Cada día el
+radar descarga unos pocos pliegos administrativos. Muchos pliegos son un modelo
+general y dejan las cifras del contrato en un anexo ("Anexo I", "cuadro de
+características"). Si la licitación publica ese anexo, el radar lo lee también.
+Una IA busca seis cosas: el volumen anual de negocio exigido, los trabajos
+similares exigidos, si el pliego dice que no se exige solvencia, la
+clasificación de contratista, la visita a las instalaciones y otros requisitos
+concretos (un seguro, una norma ISO, una habilitación de empresa instaladora).
+
+![Ficha de una licitación real: el volumen de negocio exigido y las habilitaciones de empresa instaladora, cada dato con su frase, su página y el enlace al anexo](docs/img/pliego.jpg)
+
+La regla es la del resto del proyecto, aplicada a un texto largo: la IA
+propone y el código comprueba.
+
+1. El código elige los párrafos de solvencia, clasificación y visita. La IA no
+   ve el resto del documento: un pliego entero no cabe en la cuota gratuita.
+2. La IA devuelve cada dato con la frase del documento que lo dice.
+3. El código busca esa frase en el PDF. Un dato se guarda solo si la frase
+   está en el documento, habla de ese dato y lleva escrita la cifra. Lo demás
+   se tira y se cuenta.
+4. La ficha enseña el dato con la frase tal como está en el documento, su
+   página y un enlace al PDF. Comprobarlo cuesta un minuto.
+
+El código tira también lo que parece un dato y no lo es:
+
+- **Un formulario sin responder.** "La visita es obligatoria: NO SÍ" no dice
+  qué casilla está marcada. "Seguro por importe mínimo de ______ €" es una
+  opción del modelo que el organismo no rellenó.
+- **Una frase general de la ley.** "La habilitación que, en su caso, sea
+  exigible" vale para cualquier contrato y no dice nada de este.
+- **"No se exige solvencia" en un contrato grande.** La ley solo lo permite
+  por debajo de 80.000 € de valor estimado en obras (Ley 9/2017, art. 159.6,
+  texto consolidado del BOE). Con más importe, la frase es del modelo.
+
+La IA no calcula. Si el pliego pide "una vez y media el valor estimado", la
+multiplicación la hace el código con el importe oficial, y la ficha la marca
+con "≈".
+
+Un dato inventado no llega a la página: como mucho, falta.
+
+### Prueba con pliegos reales
+
+El 3 de diciembre de 2026 el radar leyó los pliegos de las cinco licitaciones
+de energía abiertas de PLACSP que mejor encajaban con los perfiles de ejemplo.
+Después se comprobó a mano cada dato contra su frase y su documento.
+
+| | Primera lectura | Con las reglas de hoy |
+|---|---|---|
+| Datos enseñados | 12 | 9 |
+| Correctos | 7 | 8 |
+| Sin poder confirmar | 1 | 1 |
+| Incorrectos | 2 | 0 |
+| Relleno (frases generales) | 2 | 0 |
+| Pliegos con algún dato | 4 de 5 | 5 de 5 |
+| Datos que dio la IA y el código tiró | 4 | 10 |
+
+Lo que enseñó la primera lectura, y lo que se cambió:
+
+- Un dato incorrecto era una visita "obligatoria" leída en un formulario de
+  casillas. Ahora esa cita no vale.
+- El otro era un "compromiso de adscribir medios". En el pliego, la frase
+  siguiente decía que no se establece ninguno. Ahora esa frase no cuenta.
+- El relleno eran frases generales de la ley. Ahora "otro requisito" tiene que
+  nombrar algo concreto.
+- Dos pliegos dejaban las cifras en un anexo aparte. Ahora el anexo se lee: de
+  ahí salen el volumen de negocio y las habilitaciones de la imagen.
+- Un pliego de una instalación fotovoltaica de 78.000 € decía "No se exige
+  solvencia". El radar no sabía decirlo. Ahora lo dice, con su frase.
+
+El dato sin confirmar es una norma ISO 14001. La frase está en el pliego, pero
+está en una lista de opciones, y el texto del PDF no dice si está marcada.
+
+Esta prueba es pequeña y tiene límites claros: son cinco pliegos de un solo
+día, y quien comprobó los datos es quien hizo el programa, no una persona
+experta en contratación. No mide los datos que faltan. No es un examen como
+los de la sección siguiente.
+
+Límites de la lectura:
+
+- **Solo PLACSP.** TED no publica el documento junto al anuncio. El fichero de
+  plataformas autonómicas agregadas trae menos datos: sus licitaciones salen
+  con menos condiciones o sin ellas.
+- **Pocos pliegos al día.** Con la cuota gratuita se leen 5 por ejecución,
+  primero los de las licitaciones que mejor encajan con algún perfil de
+  ejemplo. La ficha dice si un pliego aún no se ha leído.
+- **Un dato puede faltar.** La comprobación tira lo dudoso, y un requisito
+  escrito en un apartado sin las palabras que se buscan no se encuentra.
+  Nadie ha medido aún cuántos faltan.
+- **La IA no contesta siempre igual.** Con el mismo pliego, una lectura dio el
+  importe de obras similares y otra no. Lo que se enseña pasa siempre la misma
+  comprobación.
+- **Una casilla marcada con un dibujo no se ve.** El texto de un PDF no trae
+  la marca. El código tira los formularios que reconoce, pero no todos.
+- **El anexo se reconoce por su nombre.** Si el documento con las cifras se
+  llama de otra forma, no se lee. De 38 licitaciones con pliego, 3 tenían un
+  anexo con un nombre reconocible.
+- **La cita prueba que la frase está en el documento, no que la IA la haya
+  entendido.** Por eso la frase va siempre al lado del dato.
+- **Los pliegos escaneados no se pueden leer.** La ficha lo dice.
+- **Una lectura por licitación.** En una licitación por lotes, la solvencia
+  puede cambiar en cada lote.
+- **El formulario no es el pliego.** Las condiciones oficiales son lo que el
+  organismo escribió en el anuncio. El documento que obliga es el pliego. En
+  la prueba, un anuncio describía la solvencia y su pliego decía que no se exige.
 
 ## Evaluación
 
@@ -253,7 +377,7 @@ rutas relativas `.json` en los dos sitios.
 
 ## Decisiones de diseño
 
-[docs/decisiones.md](docs/decisiones.md) recoge casi 80 decisiones. Cada una tiene
+[docs/decisiones.md](docs/decisiones.md) recoge más de 90 decisiones. Cada una tiene
 su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 
 - Hechos de listas cerradas en vez de un score opinado por la IA.
@@ -267,6 +391,10 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
   misma licitación. Fiarse de la marca "enviada a TED" perdía 2 de 5
   licitaciones reales en una comprobación.
 - Los importes se pasan a euros con los tipos de referencia del BCE.
+- Un dato leído en un pliego solo se guarda si su cita está en el documento, y
+  la cita que se enseña es la del pliego, no la de la IA.
+- El pliego se descarga solo de los servidores de la plataforma, por https y
+  con un tope de tamaño. Del PDF solo se saca texto.
 
 ## Límites reconocidos
 
@@ -288,7 +416,8 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
   (200.000 tokens al día, unos 1.650 por licitación). TED publica unas 47
   licitaciones de energía nuevas cada día laborable, y PLACSP añade unas 10.
   Van primero las licitaciones nuevas de los países de los perfiles, y las dos
-  fuentes se turnan: ninguna se queda con toda la cuota.
+  fuentes se turnan: ninguna se queda con toda la cuota. Los 5 pliegos de
+  cada día gastan unos 22.000 tokens, lo mismo que unas 13 licitaciones.
 - **Evaluación pequeña**, con un modelo como referencia. Ver arriba.
 
 ## Estructura
@@ -298,13 +427,14 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 | `radar/ingestion/` | Descargas de TED y de PLACSP, con reintentos y límites de tamaño |
 | `radar/processing/` | Limpieza, control de calidad, euros, duplicados entre fuentes y base de datos SQLite |
 | `radar/ai_layer/` | Orden de prioridad, extracción con IA y validación |
+| `radar/pliegos/` | Descarga del pliego, texto del PDF, lectura con IA y comprobación de cada cita |
 | `radar/scoring/` | Perfiles de empresa, score y lectura del radar |
 | `radar/dashboard/` | API con FastAPI y una página web sin librerías: radar, lista, ficha, perfil propio, mercado y método |
 | `radar/evaluation/` | Muestra, regla CPV de referencia y métricas |
 | `radar/site.py` | Exportación a web estática |
 | `radar/cli.py` | La orden `radar` |
 | `sql/consultas.sql` | Consultas de análisis sobre la base de datos |
-| `tests/` | Unos 500 tests automáticos. No salen a la red: una protección bloquea cualquier petición |
+| `tests/` | Más de 700 tests automáticos. No salen a la red: una protección bloquea cualquier petición |
 
 ## Tests
 

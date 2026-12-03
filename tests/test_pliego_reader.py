@@ -362,6 +362,9 @@ def test_a_sentence_with_si_no_in_running_text_is_kept():
     "habilitantes que resulten preceptivas para el ejercicio profesional.",
     "Para ello, con carácter previo a la presentación de una oferta, deberán estar dados de alta en la "
     "Plataforma de licitación electrónica.",
+    # En el pliego real, detras de esta frase venia "MEDIOS MATERIALES No se establecen"
+    "La empresa licitadora deberá comprometerse a adscribir a la ejecución del contrato los medios materiales "
+    "siguientes y los medios personales que se señalan.",
 ])
 def test_a_requirement_that_names_nothing_concrete_is_dropped(sentence):
     item = {"text": "Requisito vago", "quote": sentence}
@@ -371,12 +374,10 @@ def test_a_requirement_that_names_nothing_concrete_is_dropped(sentence):
 
 @pytest.mark.parametrize("sentence", [
     "Disponer de la Norma Internacional EN ISO 14001, u otra norma equivalente, para la gestión ambiental.",
-    "La empresa licitadora deberá comprometerse a adscribir a la ejecución del contrato los medios materiales "
-    "siguientes y los medios personales que se señalan.",
     "Póliza de responsabilidad civil por riesgos profesionales de cuantía igual o superior a 251.000 euros.",
     "El personal deberá tener el carné de instalador de baja tensión en vigor durante el contrato.",
 ])
-def test_a_requirement_that_names_an_insurance_a_norm_or_means_is_kept(sentence):
+def test_a_requirement_that_names_an_insurance_a_norm_or_a_licence_is_kept(sentence):
     item = {"text": "Requisito concreto", "quote": sentence}
     facts = check({"other": [item]}, pages=[sentence])
     assert len(facts["other"]) == 1 and facts["dropped"] == 0
@@ -476,3 +477,12 @@ def test_enough_means_without_saying_which_is_the_general_rule():
                 "los medios personales o materiales suficientes.")
     facts = check({"other": [{"text": "Adscripción de medios", "quote": sentence}]}, pages=[sentence])
     assert "other" not in facts and facts["dropped"] == 1
+
+
+def test_equal_or_above_the_base_budget_is_once_the_contract_value():
+    """Visto en un pliego real: "igual o superior al presupuesto base de licitación"."""
+    page = ("Volumen anual de negocios. El año de mayor volumen de estos tres años deberá ser igual o superior "
+            "al presupuesto base de licitación, IVA excluido, del lote al que licite.")
+    fact = {"eur": None, "times_contract_value": 1.0, "quote": page}
+    facts = check({"annual_turnover": fact}, pages=[page])
+    assert facts["annual_turnover"]["times"] == 1.0 and facts["annual_turnover"]["computed_eur"] == 300000.0
