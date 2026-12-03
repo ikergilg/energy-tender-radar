@@ -300,3 +300,33 @@ def test_a_request_too_large_for_the_plan_is_retried_once_with_half_the_text(mon
     assert result["status"] == "ok" and len(client.calls) == 2
     first, second = (call["messages"][1]["content"] for call in client.calls)
     assert len(second) < len(first)
+
+
+# --- Frases generales de la ley: no son un requisito de este contrato ---
+
+@pytest.mark.parametrize("sentence", [
+    # Vistas en la primera prueba con pliegos reales
+    "Asimismo, los empresarios deberán contar con la habilitación empresarial o profesional que, en su caso, "
+    "sea exigible para la realización de la actividad o prestación que constituya el objeto del contrato.",
+    "Podrán contratar las personas que no se encuentren incursas en las prohibiciones e incompatibilidades para "
+    "contratar con la Administración establecidas en el artículo 71 de la LCSP.",
+    "Solo podrán contratar con el sector público las personas naturales o jurídicas que tengan plena capacidad "
+    "de obrar y acrediten su solvencia económica y financiera.",
+])
+def test_a_general_sentence_of_the_law_is_not_another_requirement(sentence):
+    item = {"text": "Requisito general", "quote": sentence}
+    facts = check({"other": [item]}, pages=[sentence])
+    assert "other" not in facts and facts["dropped"] == 1
+
+
+@pytest.mark.parametrize("sentence", [
+    "El adjudicatario deberá disponer de un seguro de responsabilidad civil por importe mínimo de 600.000 euros "
+    "durante toda la ejecución del contrato.",
+    "Las empresas licitadoras deberán estar inscritas en el Registro de Empresas Acreditadas (REA) del sector "
+    "de la construcción.",
+])
+def test_a_requirement_of_this_contract_is_kept(sentence):
+    item = {"text": "Requisito propio", "quote": sentence}
+    facts = check({"other": [item]}, pages=[sentence])
+    # La cita guardada va de la primera palabra a la ultima: el punto final no entra
+    assert facts["other"][0]["quote"] == sentence.rstrip(".") and facts["dropped"] == 0

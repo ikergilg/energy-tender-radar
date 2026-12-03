@@ -68,7 +68,7 @@ def build_parser() -> argparse.ArgumentParser:
                      help="maximo de licitaciones a enviar a la IA")
     run.add_argument("--max-pliegos", type=int, default=5,
                      help="maximo de pliegos de PLACSP que lee la IA (uno gasta la cuota de "
-                          "unas ocho licitaciones); 0 = no leer ninguno")
+                          "unas tres licitaciones); 0 = no leer ninguno")
     run.add_argument("--placsp-days", type=int, default=30,
                      help="dias hacia atras que se descargan de PLACSP la primera vez "
                           "(despues solo lo nuevo); 0 = no descargar PLACSP")

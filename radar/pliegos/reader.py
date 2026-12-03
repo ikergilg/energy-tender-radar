@@ -70,6 +70,9 @@ _NUMBER = re.compile(r"\d[\d.,]*")
 # La ley pone un tope a la solvencia que se puede pedir ("no excedera de una vez y
 # media el valor estimado"). Esa frase esta en muchos pliegos y no es el requisito.
 _CEILING = re.compile(r"no exceder|no podr[aá]n? exceder|no podr[aá]n? ser superior|no superar[aá]")
+# Frases que copian la ley y valen para cualquier contrato. La IA las da a veces
+# como "otro requisito". "En su caso" es la marca: el pliego no dice que se exija aqui.
+_GENERIC = re.compile(r"\ben su caso\b|\bprohibici[oó]n(?:es)?\b[^.]{0,60}\bcontratar\b|\bcapacidad de obrar\b")
 _TIMES_PHRASES = {
     0.5: re.compile(r"la mitad"),
     1.0: re.compile(r"\buna vez\b(?! y media)|igual(?: o superior)? al (?:valor|importe)"),
@@ -253,7 +256,8 @@ def validate_reading(data, pages: list[str], tender: dict) -> dict:
     for item in raw if isinstance(raw, list) else []:
         text = one_line(item.get("text") or "") if isinstance(item, dict) and isinstance(item.get("text"), str) else ""
         checked = _checked_quote(item.get("quote"), "other", pages) if text else None
-        if checked is None or len(checked[0].split()) < MIN_OTHER_WORDS:
+        if (checked is None or len(checked[0].split()) < MIN_OTHER_WORDS
+                or _GENERIC.search(normalize(checked[0]))):
             dropped += 1
         elif len(other) < MAX_OTHER:
             other.append({"text": text[:MAX_TEXT_CHARS], "quote": checked[0], "page": checked[1]})

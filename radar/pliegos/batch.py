@@ -1,7 +1,7 @@
 """
 La tanda diaria de lectura de pliegos.
 
-Cada ejecucion lee unos pocos: un pliego gasta la cuota de unas ocho
+Cada ejecucion lee unos pocos: un pliego gasta la cuota de unas tres
 extracciones de etiquetas. Van primero las licitaciones que mejor encajan
 con algun perfil de empresa.
 
