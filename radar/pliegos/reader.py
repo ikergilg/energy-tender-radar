@@ -45,6 +45,9 @@ Responde con un unico objeto JSON con exactamente estos campos. Cada campo es un
   Si el pliego da un importe en euros, ponlo en eur. Si lo da como multiplo del valor estimado del contrato ("una vez y media el valor estimado" es 1.5; "el 70 % del valor estimado" es 0.7), ponlo en times_contract_value. Si da las dos cosas, pon las dos. No multipliques: si solo da el multiplo, eur es null.
 - similar_work: el importe minimo de obras, servicios o suministros similares que se exige haber hecho (solvencia tecnica).
   {"eur": numero o null, "times_contract_value": numero o null, "years": numero de anos del periodo o null, "quote": "..."}
+- no_solvency: solo si el pliego dice de forma expresa que en este contrato no se exige acreditar la solvencia (pasa en el procedimiento abierto simplificado abreviado, tambien llamado supersimplificado).
+  {"quote": "..."}
+  El quote tiene que incluir la palabra solvencia y las palabras que dicen que no se exige. Si el pliego exige solvencia, o solo copia la regla general de la ley ("se eximira a los licitadores"), no_solvency es null.
 - classification: la clasificacion de contratista.
   {"required": true si es obligatoria, false si es voluntaria o sirve como alternativa, "codes": [{"group": "I", "subgroup": "9", "category": "3"}], "quote": "..."}
 - site_visit: la visita a las instalaciones antes de ofertar.
@@ -65,7 +68,21 @@ _KEYWORDS = {
     "similar_work": re.compile(r"obra|obres|servici|servei|suministr|subministr|trabaj|traball|treball|solv[eè]ncia t"),
     "classification": re.compile(r"clas{1,2}ificaci|grup"),
     "site_visit": re.compile(r"visita"),
+    "no_solvency": re.compile(r"solv[eè]ncia"),
+    # "Otro requisito" tiene que nombrar algo concreto: un seguro, una norma, un carne,
+    # medios adscritos o un registro de empresas del sector. Sin esto suele ser relleno.
+    "other": re.compile(r"\bseguro\b|\basseguran|p[oó]liza|p[oò]lissa|\biso\b|\bune\b|adscri"
+                        r"|instal(?:·l)?ador|carn[eé]|\brea\b|empresas acreditadas"),
 }
+# Un formulario de casillas ("NO SÍ"): el texto del PDF no trae cual esta marcada
+_CHECKBOX = re.compile(r"\bNO\s+S[IÍ]\b|\bS[IÍ]\s+NO\b")
+# Ley 9/2017, art. 159.6 (texto consolidado del BOE): el procedimiento que exime de
+# acreditar la solvencia solo vale por debajo de 80.000 euros de valor estimado en
+# obras (60.000 en suministros y servicios). Se usa el umbral mas alto.
+NO_SOLVENCY_LIMIT_EUR = 80_000
+# El pliego lo dice de este contrato y en presente. "Se eximira" es la copia de la ley.
+_NOT_REQUIRED = re.compile(r"no se exig|no se requier|no procede|no es exigible|no resulta exigible"
+                           r"|no es necesari|no s'exigeix|\bexent[oa]s?\b|\beximid[oa]s?\b")
 _NUMBER = re.compile(r"\d[\d.,]*")
 # La ley pone un tope a la solvencia que se puede pedir ("no excedera de una vez y
 # media el valor estimado"). Esa frase esta en muchos pliegos y no es el requisito.
@@ -132,6 +149,8 @@ def _checked_quote(raw, key: str, pages: list[str]) -> tuple[str, int] | None:
     if located is None:
         return None
     page, quote = located
+    if _CHECKBOX.search(quote):
+        return None
     keyword = _KEYWORDS.get(key)
     if keyword and not keyword.search(normalize(quote)):
         return None
@@ -228,6 +247,17 @@ def validate_reading(data, pages: list[str], tender: dict) -> dict:
         if key == "similar_work":
             amount["years"] = _years(raw.get("years"), checked[0])
         facts[key] = {**amount, "quote": checked[0], "page": checked[1]}
+
+    raw = data.get("no_solvency")
+    if raw is not None:
+        checked = _checked_quote(raw.get("quote"), "no_solvency", pages) if isinstance(raw, dict) else None
+        budget = tender.get("budget_eur")
+        if (checked and _NOT_REQUIRED.search(normalize(checked[0]))
+                and _is_number(budget) and budget < NO_SOLVENCY_LIMIT_EUR
+                and "annual_turnover" not in facts and "similar_work" not in facts):
+            facts["no_solvency"] = {"quote": checked[0], "page": checked[1]}
+        else:
+            dropped += 1
 
     raw = data.get("classification")
     if raw is not None:

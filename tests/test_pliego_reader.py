@@ -330,3 +330,99 @@ def test_a_requirement_of_this_contract_is_kept(sentence):
     facts = check({"other": [item]}, pages=[sentence])
     # La cita guardada va de la primera palabra a la ultima: el punto final no entra
     assert facts["other"][0]["quote"] == sentence.rstrip(".") and facts["dropped"] == 0
+
+
+# --- Un formulario de casillas no dice que casilla esta marcada ---
+
+def test_a_yes_no_form_is_not_read_as_an_answer():
+    """Visto en un pliego real: "La asistencia a la visita es obligatoria: NO SÍ". El texto no trae la marca."""
+    page = ("VISITA AL LUGAR DE EJECUCIÓN DEL CONTRATO. La asistencia a la visita es obligatoria: NO SÍ "
+            "Los licitadores podrán visitar el lugar de ejecución del contrato.")
+    visit = {"status": "mandatory", "quote": "La asistencia a la visita es obligatoria: NO SÍ"}
+    facts = check({"site_visit": visit}, pages=[page])
+    assert "site_visit" not in facts and facts["dropped"] == 1
+
+
+def test_a_sentence_with_si_no_in_running_text_is_kept():
+    page = "Será obligatoria la visita a las instalaciones, y si no se hace la oferta queda excluida."
+    visit = {"status": "mandatory", "quote": "Será obligatoria la visita a las instalaciones, y si no se hace la oferta"}
+    facts = check({"site_visit": visit}, pages=[page])
+    assert facts["site_visit"]["status"] == "mandatory" and facts["dropped"] == 0
+
+
+# --- "Otro requisito" tiene que nombrar algo concreto ---
+
+@pytest.mark.parametrize("sentence", [
+    # Vistas en la prueba con cinco pliegos de energia
+    "Es obligatoria la inscripción de las empresas licitadoras en el Registro Oficial de Empresas Licitadoras "
+    "y Empresas Clasificadas del Sector Público o registro autonómico equivalente.",
+    "La empresa licitadora deberá acreditar estar legalmente habilitado para realizar la correspondiente "
+    "actividad, por disponer de las correspondientes autorizaciones o habilitaciones empresariales.",
+    "HABILITACIÓN EMPRESARIAL No procede, sin perjuicio de que cuenten con las autorizaciones administrativas "
+    "habilitantes que resulten preceptivas para el ejercicio profesional.",
+    "Para ello, con carácter previo a la presentación de una oferta, deberán estar dados de alta en la "
+    "Plataforma de licitación electrónica.",
+])
+def test_a_requirement_that_names_nothing_concrete_is_dropped(sentence):
+    item = {"text": "Requisito vago", "quote": sentence}
+    facts = check({"other": [item]}, pages=[sentence])
+    assert "other" not in facts and facts["dropped"] == 1
+
+
+@pytest.mark.parametrize("sentence", [
+    "Disponer de la Norma Internacional EN ISO 14001, u otra norma equivalente, para la gestión ambiental.",
+    "La empresa licitadora deberá comprometerse a adscribir a la ejecución del contrato los medios materiales "
+    "siguientes y los medios personales que se señalan.",
+    "Póliza de responsabilidad civil por riesgos profesionales de cuantía igual o superior a 251.000 euros.",
+    "El personal deberá tener el carné de instalador de baja tensión en vigor durante el contrato.",
+])
+def test_a_requirement_that_names_an_insurance_a_norm_or_means_is_kept(sentence):
+    item = {"text": "Requisito concreto", "quote": sentence}
+    facts = check({"other": [item]}, pages=[sentence])
+    assert len(facts["other"]) == 1 and facts["dropped"] == 0
+
+
+# --- El pliego dice que no se exige solvencia ---
+
+SMALL = {"id": "PLACSP-2", "title": "Instalación fotovoltaica", "budget_eur": 78223.7}
+NO_SOLVENCY_PAGE = ("10. SOLVENCIA ECONÓMICA, FINANCIERA Y TÉCNICA No se exige, al utilizarse el procedimiento "
+                    "abierto supersimplificado (artículo 159.6 b LCSP). 11. HABILITACIÓN EMPRESARIAL No procede.")
+NO_SOLVENCY = {"quote": "SOLVENCIA ECONÓMICA, FINANCIERA Y TÉCNICA No se exige, al utilizarse el procedimiento "
+                        "abierto supersimplificado"}
+
+
+def test_a_pliego_that_says_solvency_is_not_required_is_noted_with_its_quote():
+    facts = check({"no_solvency": NO_SOLVENCY}, tender=SMALL, pages=[NO_SOLVENCY_PAGE])
+    assert facts["no_solvency"] == {"quote": NO_SOLVENCY["quote"], "page": 1} and facts["dropped"] == 0
+
+
+def test_the_general_rule_of_the_law_is_not_this_contract():
+    """El articulo 159.6 b copiado en un pliego modelo: "Se eximirá". No dice que este contrato vaya por ahi."""
+    page = "b) Se eximirá a los licitadores de la acreditación de la solvencia económica y financiera y técnica."
+    facts = check({"no_solvency": {"quote": page.rstrip(".")}}, tender=SMALL, pages=[page])
+    assert "no_solvency" not in facts and facts["dropped"] == 1
+
+
+@pytest.mark.parametrize("budget", [285889.16, 80000.0, None])
+def test_no_solvency_needs_a_contract_under_the_limit_of_the_law(budget):
+    """Ley 9/2017, art. 159.6: solo por debajo de 80.000 euros de valor estimado. Con mas, la frase es del modelo."""
+    tender = {**SMALL, "budget_eur": budget}
+    facts = check({"no_solvency": NO_SOLVENCY}, tender=tender, pages=[NO_SOLVENCY_PAGE])
+    assert "no_solvency" not in facts and facts["dropped"] == 1
+
+
+def test_no_solvency_and_a_required_turnover_cannot_both_be_true():
+    pages = [NO_SOLVENCY_PAGE, PAGE_2]
+    facts = check({"no_solvency": NO_SOLVENCY, "annual_turnover": TURNOVER}, tender=SMALL, pages=pages)
+    assert "no_solvency" not in facts and facts["annual_turnover"]["eur"] == 450000.0
+    assert facts["dropped"] == 1
+
+
+def test_no_solvency_needs_a_quote_about_solvency_that_says_no():
+    page = "La solvencia económica se acreditará con el volumen anual de negocios del licitador."
+    facts = check({"no_solvency": {"quote": page.rstrip(".")}}, tender=SMALL, pages=[page])
+    assert "no_solvency" not in facts and facts["dropped"] == 1
+
+
+def test_the_prompt_asks_for_the_no_solvency_case():
+    assert "no_solvency" in reader.SYSTEM_PROMPT

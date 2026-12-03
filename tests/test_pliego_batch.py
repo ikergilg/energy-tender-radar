@@ -8,7 +8,7 @@ import pytest
 import radar.processing.database as db
 from pdf_helper import make_pdf
 from radar.ai_layer.extractor import PROMPT_VERSION, DailyQuotaExceeded
-from radar.pliegos.batch import pcap_document, pliego_candidates, read_batch
+from radar.pliegos.batch import annex_document, pcap_document, pliego_candidates, read_batch
 from radar.pliegos.fetch import DownloadError
 from radar.pliegos.reader import PLIEGO_PROMPT_VERSION
 from radar.scoring.profiles import load_profiles
@@ -253,3 +253,94 @@ def test_without_a_key_nothing_is_downloaded(monkeypatch):
     seen = []
     rows, errors = read_batch(candidates(), max_items=5, download=downloader(seen=seen), read=reader())
     assert rows == [] and seen == [] and errors == []
+
+
+# --- El anexo del pliego: muchos pliegos dejan alli las cifras ---
+
+def annex_url(tender_id):
+    return PCAP.format(tender_id + "-anexo")
+
+
+def terms_with_annex(tender_id, name="ANEXO I PCAP firmado.pdf", url=None):
+    terms = terms_with(tender_id)
+    terms["documents"].append({"kind": "other", "name": "Anexo II_Modelo oferta economica.pdf",
+                               "url": PCAP.format(tender_id + "-modelo")})
+    terms["documents"].append({"kind": "other", "name": name, "url": url or annex_url(tender_id)})
+    return terms
+
+
+@pytest.mark.parametrize("name", [
+    "ANEXO I PCAP firmado.pdf", "ANEXOS_PCAP_AS_OBRAS SEVILLA ESTE_f.pdf", "Anexo 1.pdf",
+    "Cuadro de caracteristicas.pdf", "CUADRO-RESUMEN del contrato.PDF",
+])
+def test_the_annex_of_the_pliego_is_found_by_its_name(name):
+    document = annex_document(terms_with_annex("A", name=name))
+    assert document["name"] == name and document["url"] == annex_url("A")
+
+
+@pytest.mark.parametrize("name", [
+    "Anexo II_Modelo oferta economica.pdf", "Anexo V Subcontratacion.pdf", "Anexo IV compromiso de UTE.pdf",
+    "E_20261758_ANEXO 2_E_2026143_Documento_3.pdf", "Anexo I.docx", "Declaracion responsable.pdf", None,
+])
+def test_other_documents_are_not_the_annex(name):
+    assert annex_document(terms_with_annex("A", name=name)) is None
+
+
+def test_an_annex_on_another_server_is_not_read():
+    assert annex_document(terms_with_annex("A", url="https://example.com/anexo.pdf")) is None
+
+
+def test_a_candidate_carries_its_annex():
+    add_tender("PLACSP-1", terms=terms_with_annex("PLACSP-1"))
+    add_tender("PLACSP-2")
+    rows = {row["id"]: row for row in candidates()}
+    assert rows["PLACSP-1"]["annex"]["url"] == annex_url("PLACSP-1")
+    assert rows["PLACSP-2"]["annex"] is None
+
+
+ANNEX_FACTS = {"status": "ok", "facts": {
+    "annual_turnover": {"eur": 150000.0, "times": None, "quote": "en el anexo", "page": 3},
+    "site_visit": {"status": "optional", "quote": "en el pliego", "page": 2},
+    "other": [{"text": "Seguro", "quote": "en el anexo", "page": 4}],
+    "dropped": 0,
+}}
+
+
+def test_the_annex_is_read_after_the_pliego_and_its_facts_say_where_they_come_from():
+    add_tender("PLACSP-1", terms=terms_with_annex("PLACSP-1"))
+    seen = []
+    annex = make_pdf([TEXT_PAGE, "Pagina 2 del anexo"])
+    rows, errors = run(download=downloader({annex_url("PLACSP-1"): annex}),
+                       read=reader({"PLACSP-1": ANNEX_FACTS}, seen=seen))
+    assert errors == [] and seen == [("PLACSP-1", 4)]
+    row = rows[0]
+    assert row["pages"] == 2 and row["doc_url"] == PCAP.format("PLACSP-1")
+    facts = row["facts"]
+    assert facts["annual_turnover"]["page"] == 1 and facts["annual_turnover"]["doc"] == "annex"
+    assert facts["other"][0]["page"] == 2 and facts["other"][0]["doc"] == "annex"
+    assert facts["site_visit"]["page"] == 2 and "doc" not in facts["site_visit"]
+    assert facts["annex"] == {"name": "ANEXO I PCAP firmado.pdf", "url": annex_url("PLACSP-1")}
+    assert facts["dropped"] == 0
+
+
+def test_without_facts_from_the_annex_the_reading_does_not_name_it():
+    add_tender("PLACSP-1", terms=terms_with_annex("PLACSP-1"))
+    only_pliego = {"status": "ok", "facts": {"site_visit": {"status": "optional", "quote": "x", "page": 1}}}
+    rows, _ = run(read=reader({"PLACSP-1": only_pliego}))
+    assert "annex" not in rows[0]["facts"] and "doc" not in rows[0]["facts"]["site_visit"]
+
+
+@pytest.mark.parametrize("answer", [DownloadError("404"), b"PK un zip", make_pdf(["", ""])])
+def test_an_annex_that_cannot_be_read_does_not_stop_the_reading_of_the_pliego(answer):
+    add_tender("PLACSP-1", terms=terms_with_annex("PLACSP-1"))
+    seen = []
+    rows, errors = run(download=downloader({annex_url("PLACSP-1"): answer}), read=reader(seen=seen))
+    assert errors == [] and seen == [("PLACSP-1", 2)]
+    assert rows[0]["status"] == "ok"
+
+
+def test_the_annex_of_a_scanned_pliego_is_not_downloaded():
+    add_tender("PLACSP-1", terms=terms_with_annex("PLACSP-1"))
+    urls = []
+    rows, _ = run(download=downloader({PCAP.format("PLACSP-1"): make_pdf([""])}, seen=urls))
+    assert rows[0]["status"] == "no_text" and urls == [PCAP.format("PLACSP-1")]

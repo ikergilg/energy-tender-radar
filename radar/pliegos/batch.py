@@ -12,8 +12,14 @@ Que se guarda en cada caso:
   - "unreadable": el documento no es un PDF, esta roto o es demasiado largo.
 Los tres ultimos no llaman a la IA. Un fallo de descarga o de la IA no
 guarda nada: esa licitacion se intenta otra vez en la ejecucion siguiente.
+
+Muchos pliegos son un modelo general y dejan las cifras de este contrato en
+un anexo aparte ("Anexo I", "cuadro de caracteristicas"). Si la licitacion lo
+publica, se lee a continuacion del pliego. Un dato que sale del anexo lleva
+"doc": "annex" y su pagina dentro del anexo.
 """
 import json
+import re
 import time
 from collections.abc import Callable, Iterable
 from datetime import datetime, timezone
@@ -50,6 +56,33 @@ def pcap_document(terms) -> dict | None:
     return None
 
 
+# El documento con las cifras del contrato: "Anexo I", "Anexos PCAP", "cuadro de
+# caracteristicas"... "Anexo II" y siguientes son modelos de oferta y declaraciones.
+_ANNEX_NAME = re.compile(
+    r"\banexos? (?:i|1|unico|único)\b|\banexos?\b.*\bpcap\b|\bpcap\b.*\banexos?\b"
+    r"|\bcuadro (?:de )?(?:caracter[ií]sticas|resumen)\b|\bcar[aá]tula\b"
+)
+
+
+def annex_document(terms) -> dict | None:
+    """
+    El anexo del pliego administrativo, o None si la licitacion no publica
+    uno en PDF y en la plataforma. Se reconoce por el nombre del documento.
+    """
+    documents = terms.get("documents") if isinstance(terms, dict) else None
+    if not isinstance(documents, list):
+        return None
+    for document in documents:
+        if not isinstance(document, dict) or document.get("kind") != "other":
+            continue
+        name = document.get("name")
+        if not isinstance(name, str) or not name.lower().endswith(".pdf") or not allowed(document.get("url")):
+            continue
+        if _ANNEX_NAME.search(re.sub(r"[_\-.]+", " ", name.lower())):
+            return document
+    return None
+
+
 def _terms(raw) -> dict:
     try:
         terms = json.loads(raw) if isinstance(raw, str) and raw else raw
@@ -73,12 +106,13 @@ def pliego_candidates(today: str, profiles: Iterable[Profile]) -> list[dict]:
     for tender in open_tenders_with_extraction(PROMPT_VERSION, today):
         if tender.get("source") != PLACSP or tender["id"] in done:
             continue
-        document = pcap_document(_terms(tender.get("terms")))
+        terms = _terms(tender.get("terms"))
+        document = pcap_document(terms)
         if document is None:
             continue
         scores = [score_tender(tender, profile, today)["score"] for profile in profiles]
         best = max((score for score in scores if score is not None), default=-1)
-        rows.append({**tender, "pcap": document, "best_score": best})
+        rows.append({**tender, "pcap": document, "annex": annex_document(terms), "best_score": best})
     rows.sort(key=lambda row: (-row["best_score"], row.get("deadline") or "9999", row["id"]))
     return rows
 
@@ -96,6 +130,41 @@ def _row(tender: dict, status: str, pages: int | None, facts: dict) -> dict:
         "facts": facts,
         "read_at": datetime.now(timezone.utc).isoformat(),
     }
+
+
+def _annex_pages(tender: dict, download: Callable[[str], bytes]) -> list[str]:
+    """El texto del anexo, o [] si no hay anexo o no se puede leer. No para la lectura del pliego."""
+    annex = tender.get("annex")
+    if not annex:
+        return []
+    try:
+        pages = pdf_pages(download(annex["url"]))
+    except (DownloadError, ValueError) as error:
+        logger.info(f"Anexo del pliego sin leer ({tender['id']}): {error}")
+        return []
+    return pages if has_text(pages) else []
+
+
+def _with_annex(facts: dict, pliego_pages: int, annex: dict | None) -> dict:
+    """
+    El lector numera las paginas del pliego y del anexo seguidas. Aqui cada
+    dato del anexo recibe su pagina dentro del anexo y la marca "doc": "annex".
+    """
+    used = False
+
+    def place(fact):
+        nonlocal used
+        page = fact.get("page") if isinstance(fact, dict) else None
+        if isinstance(page, int) and page > pliego_pages:
+            used = True
+            return {**fact, "page": page - pliego_pages, "doc": "annex"}
+        return fact
+
+    placed = {key: [place(item) for item in value] if isinstance(value, list) else place(value)
+              for key, value in facts.items()}
+    if used and annex:
+        placed["annex"] = {"name": annex.get("name"), "url": annex.get("url")}
+    return placed
 
 
 def read_batch(
@@ -153,10 +222,12 @@ def read_batch(
             keep(_row(tender, "no_text", len(pages), {}))
             continue
 
-        logger.info(f"Leyendo pliego [{calls + 1}/{max_items}], {len(pages)} paginas: {title}")
+        annex_pages = _annex_pages(tender, download)
+        logger.info(f"Leyendo pliego [{calls + 1}/{max_items}], {len(pages)} paginas"
+                    f"{f' y {len(annex_pages)} de anexo' if annex_pages else ''}: {title}")
         calls += 1
         try:
-            reading = read(tender, pages, client)
+            reading = read(tender, pages + annex_pages, client)
         except DailyQuotaExceeded as error:
             logger.error(f"Cuota diaria de Groq agotada al leer pliegos: {error}")
             errors.append("Cuota diaria de Groq agotada: quedan pliegos sin leer")
@@ -164,7 +235,8 @@ def read_batch(
         if reading is None:
             failed_reads += 1
         else:
-            keep(_row(tender, reading["status"], len(pages), reading.get("facts") or {}))
+            facts = _with_annex(reading.get("facts") or {}, len(pages), tender.get("annex"))
+            keep(_row(tender, reading["status"], len(pages), facts))
         time.sleep(delay_seconds)
 
     if failed_downloads:
