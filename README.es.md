@@ -122,13 +122,67 @@ describe bien.
 
 ## Evaluación
 
-¿Cuántas veces acierta la IA? Se mide con 60 licitaciones y unas respuestas de
-referencia. Al lado va una regla sin IA, que solo mira el código CPV: si
-acertara lo mismo, la IA sobraría.
+¿Cuántas veces acierta la IA? Se mide con unas respuestas de referencia. Al
+lado va una regla sin IA, que solo mira el código CPV: si acertara lo mismo,
+la IA sobraría.
 
-El examen se hizo dos veces con las mismas 60 licitaciones: primero con el
-prompt v1 y después con el prompt v2, que se escribió para corregir los fallos
-de v1.
+Hay dos exámenes, de 60 licitaciones cada uno.
+
+### Examen 2: licitaciones que el prompt no ha visto
+
+El prompt v2 se ajustó con las licitaciones del examen 1, así que esa cifra
+era optimista. El examen 2 usa otras 60 licitaciones: 40 de TED y 20 de
+PLACSP, la fuente española. Ninguna se usó para escribir el prompt.
+
+| Medida | IA, prompt v2 | Regla CPV |
+| --- | --- | --- |
+| Tecnología correcta | 97 % (58 de 60) | 77 % (44 de 60) |
+| Alcance correcto | 98 % (59 de 60) | 84 % (50 de 60) |
+
+La IA, por fuente de datos:
+
+| Fuente | Tecnología correcta | Alcance correcto |
+| --- | --- | --- |
+| TED | 97 % (39 de 40) | 97 % (39 de 40) |
+| PLACSP | 97 % (19 de 20) | 100 % (20 de 20) |
+
+Lo que dice el examen 2:
+
+- **Los hechos aguantan con licitaciones nuevas.** La IA no lee PLACSP peor
+  que TED, aunque PLACSP le da poco más que un título.
+- **La etiqueta "encaja" falló para el EPC fotovoltaico, y la causa es el
+  score, no la IA.** El radar marcó 5 licitaciones como "encaja". La
+  referencia acepta 1. Tres de las cuatro falsas alarmas son instalaciones
+  solares pequeñas, de 37.000 a 78.000 EUR, para una empresa que busca
+  300.000 EUR o más. El tamaño del contrato vale 15 puntos de 100, y una
+  licitación muy por debajo del mínimo llega igual a "encaja". TED nunca lo
+  enseñó, porque sus licitaciones son grandes. Es lo siguiente que hay que
+  arreglar.
+- La IA cometió tres fallos. Unas obras de "energía renovable" en un
+  polideportivo salieron como fotovoltaica, y los códigos CPV dicen
+  climatización: es la cuarta falsa alarma. El Bio GNC para vehículos salió
+  como combustible, y las definiciones dicen gas. Unos suministros para obras
+  que un ayuntamiento hace con medios propios salieron como obra.
+
+Límites del examen 2:
+
+- Solo usa licitaciones que la IA ya había leído con el prompt v2: 133 de
+  unas 330 abiertas en los cuatro países. La tarea diaria lee primero las más
+  nuevas, así que la muestra se inclina hacia las recientes.
+- La referencia la puso un segundo modelo, el mismo asistente que escribió el
+  prompt. Discrepó del radar en 4 licitaciones, y en 1 cambió su propia
+  respuesta después de ver la del radar.
+- Solo 1 licitación encaja de verdad. El dato es "1 de 5"; un porcentaje
+  sobre eso dice poco.
+- En la referencia, una licitación con un importe muy fuera del rango del
+  perfil no encaja. Esa regla es de quien etiquetó, y nadie con experiencia
+  en licitaciones la ha revisado.
+
+### Examen 1: el prompt v1 contra el prompt v2
+
+El primer examen se hizo dos veces con las mismas 60 licitaciones de TED: con
+el prompt v1, y con el prompt v2, que se escribió para corregir los fallos de
+v1.
 
 | Medida | IA, prompt v2 | IA, prompt v1 | Regla CPV |
 | --- | --- | --- | --- |
@@ -140,19 +194,17 @@ de v1.
 Precisión: de lo que el radar marca, cuánto es bueno. Cobertura: de lo bueno,
 cuánto marca el radar.
 
-**La columna de v2 es optimista.** El prompt v2 se escribió después de ver los
-fallos de v1 en esta misma muestra, y se ajustó tres veces contra ella. La
-columna dice que los fallos conocidos están corregidos. No dice cuánto acierta
-v2 con licitaciones nuevas. Para eso hace falta una muestra nueva con su
-propia referencia: es el siguiente paso.
+**La columna de v2 del examen 1 es optimista.** El prompt v2 se escribió
+después de ver los fallos de v1 en esa misma muestra, y se ajustó tres veces
+contra ella. Dice que los fallos conocidos están corregidos. La cifra de la
+que fiarse es la del examen 2.
 
-Lo que dice la tabla:
+Lo que dice el examen 1:
 
 - La IA lee mejor que el código CPV. La diferencia es grande en tecnología.
 - **Donde la IA no aporta, se dice.** Para la comercializadora, la regla CPV
   marca casi lo mismo que la IA: comprar electricidad o gas tiene un código
-  CPV claro. Para el EPC y la ingeniería no: de lo que marca la regla CPV,
-  3 de cada 4 o más son falsas alarmas.
+  CPV claro. Para el EPC y la ingeniería no.
 - Medir encontró problemas reales. Con el prompt v1, 2 de las 5 licitaciones
   marcadas como "encaja" para el EPC eran falsas alarmas.
 
@@ -165,31 +217,19 @@ Lo que cambió el prompt v2, después del examen de v1:
    Un EPC no puede ofertar ahí. Hay un valor nuevo de alcance, `support`, y
    los tres perfiles de ejemplo lo descartan.
 
-Fallos que v2 todavía comete (3 de 60 licitaciones). Los dos últimos son
-nuevos: v1 los acertaba.
+En el examen 1, v2 todavía comete tres fallos, y dos son nuevos: un lote que
+mezcla neumáticos y productos petrolíferos sale como combustible, las tarjetas
+de combustible salen como suministro de equipos, y un contrato de alumbrado
+público sale como compra de electricidad. Además, v2 pide las respuestas con
+temperatura 0 y v1 no: parte de la diferencia entre los dos puede venir de
+ahí.
 
-1. Un lote que mezcla neumáticos, mangueras, aceites y productos petrolíferos
-   sale como combustible.
-2. Las tarjetas de combustible salen como suministro de equipos. Son una
-   compra de combustible.
-3. Un contrato de alumbrado público que mezcla suministro eléctrico, obra y
-   mantenimiento sale como compra de electricidad y obra. La referencia dice
-   mantenimiento de red.
+**En los dos exámenes** la referencia la puso un modelo, no una persona. Las
+tablas miden el acuerdo con ese modelo, no la verdad.
 
-Ninguno de los tres cambia una etiqueta "encaja" en ninguno de los tres
-perfiles.
-
-**Límites.** La referencia la puso un segundo modelo, más capaz, que no veía
-las respuestas del radar. No la puso una persona, y nadie con experiencia en
-licitaciones la ha revisado. La tabla mide el acuerdo con ese modelo, no la
-verdad. Son 60 casos, y solo 4 encajan con el EPC: un caso cambia mucho esos
-porcentajes. El valor `support` se mide con 2 casos, los dos del mismo
-organismo. Además, v2 pide las respuestas con temperatura 0 y v1 no: parte de
-la diferencia entre los dos puede venir de ahí.
-
-El método completo, la muestra y cada etiqueta: [evaluation/LEEME.md](evaluation/LEEME.md).
-La tabla completa: [evaluation/resultados.md](evaluation/resultados.md). El examen
-de v1, tal como se publicó: [evaluation/v1/](evaluation/v1/).
+El método completo, las muestras y cada etiqueta: [evaluation/LEEME.md](evaluation/LEEME.md).
+Las tablas completas: [examen 2](evaluation/examen2/resultados.md),
+[examen 1 con v2](evaluation/resultados.md) y [examen 1 con v1](evaluation/v1/resultados.md).
 Un test falla si estos números dejan de salir de los archivos.
 
 ## Demo en línea

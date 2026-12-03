@@ -477,3 +477,27 @@ actualiza al cerrar cada fase.
 - **Motivo.** Con dos fuentes es más fácil que un test olvide sustituir un conector. `tests/conftest.py` bloquea cualquier petición de `requests`: el test falla con un mensaje claro en vez de llamar a TED o a PLACSP. Los tests de PLACSP leen entradas reales recortadas, guardadas en `tests/fixtures/placsp/`.
 - **Alternativa descartada.** Confiar en que cada test pone su conector falso.
 - **Cuándo cambiaría.** No previsto.
+
+## 80. El examen 2 usa licitaciones que el prompt no ha visto, y sus cifras sustituyen a las del examen 1
+
+- **Motivo.** La decisión 61 dejó dicho que la cifra de v2 era optimista hasta tener un examen con licitaciones nuevas. El examen 2 son 60 licitaciones que no estaban en el examen 1: 40 de TED y 20 de PLACSP. La IA acierta la tecnología en 58 y el alcance en 59. La página "Método" y la tabla principal del README enseñan ahora estas cifras. El examen 1 se queda como historia de v1 contra v2. La orden `radar label-sheet` tiene una opción nueva, `--exclude-from`, para que un examen no repita las licitaciones de otro.
+- **Alternativa descartada.** Seguir publicando el 96 % del examen 1 con su aviso. O repetir el examen 1 con más ajustes.
+- **Cuándo cambiaría.** Con un examen más grande, o con una referencia revisada por una persona con experiencia en licitaciones.
+
+## 81. El examen 2 no gasta cuota: usa las lecturas que la tarea diaria ya ha hecho
+
+- **Motivo.** La cuota gratuita da para unas 120 lecturas al día y la demo tiene cientos pendientes. El examen toma su muestra de las licitaciones que ya tienen lectura con el prompt v2, restauradas del estado publicado de la demo. El coste es un sesgo conocido: la población son 133 licitaciones, las más recientes, y no todas las abiertas. Se dice junto a la tabla.
+- **Alternativa descartada.** Leer para el examen licitaciones elegidas al azar entre todas las abiertas: gasta medio día de cuota y retrasa la demo.
+- **Cuándo cambiaría.** Cuando la demo esté al día con v2: entonces la población es todo lo abierto y el sesgo desaparece.
+
+## 82. La evaluación separa el acierto por fuente de datos
+
+- **Motivo.** TED y PLACSP dan a la IA textos distintos: PLACSP no trae descripción. Un acierto global puede esconder que una fuente va peor. La muestra guarda la fuente de cada licitación, y el informe añade una tabla por fuente cuando hay más de una. En el examen 2 no hay diferencia: 97 % en tecnología con las dos.
+- **Alternativa descartada.** Un examen aparte para cada fuente: dos muestras pequeñas dicen menos que una.
+- **Cuándo cambiaría.** No previsto.
+
+## 83. Fallo conocido: el score deja como "encaja" licitaciones muy por debajo del tamaño que busca el perfil
+
+- **Motivo.** El examen 2 lo encontró al entrar PLACSP, que trae licitaciones pequeñas. El importe vale 15 puntos de 100. Una instalación fotovoltaica de 37.000 EUR en España suma 85 puntos para un perfil que busca 300.000 EUR o más, y 70 ya es "encaja". De las 5 licitaciones que el radar marcó para el EPC, la referencia acepta 1. Se publica como fallo conocido antes de arreglarlo: cambiar el score a la vista de este examen y volver a medir con él repetiría el error de la decisión 61.
+- **Alternativa descartada.** Cambiar los pesos sin decir nada y publicar una precisión mejor.
+- **Cuándo cambiaría.** Es el siguiente arreglo. La opción que se propone: un importe conocido muy fuera del rango deja la licitación como mucho en "a revisar".
