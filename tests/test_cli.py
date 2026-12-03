@@ -8,8 +8,8 @@ import radar.cli as cli
 
 
 def fake_run(calls, status):
-    def run_pipeline(max_pages, max_ai_items, placsp_days):
-        calls.update(pages=max_pages, ai=max_ai_items, placsp_days=placsp_days)
+    def run_pipeline(max_pages, max_ai_items, placsp_days, max_pliegos):
+        calls.update(pages=max_pages, ai=max_ai_items, placsp_days=placsp_days, pliegos=max_pliegos)
         return {"status": status}
     return run_pipeline
 
@@ -17,15 +17,15 @@ def fake_run(calls, status):
 def test_run_passes_options(monkeypatch):
     calls = {}
     monkeypatch.setattr(cli, "run_pipeline", fake_run(calls, "success"))
-    assert cli.main(["run", "--pages", "1", "--max-ai", "0", "--placsp-days", "0"]) == 0
-    assert calls == {"pages": 1, "ai": 0, "placsp_days": 0}
+    assert cli.main(["run", "--pages", "1", "--max-ai", "0", "--placsp-days", "0", "--max-pliegos", "2"]) == 0
+    assert calls == {"pages": 1, "ai": 0, "placsp_days": 0, "pliegos": 2}
 
 
 def test_run_defaults(monkeypatch):
     calls = {}
     monkeypatch.setattr(cli, "run_pipeline", fake_run(calls, "partial"))
     assert cli.main(["run"]) == 0
-    assert calls == {"pages": 20, "ai": 100, "placsp_days": 30}
+    assert calls == {"pages": 20, "ai": 100, "placsp_days": 30, "pliegos": 5}
 
 
 def test_failed_run_returns_1(monkeypatch):

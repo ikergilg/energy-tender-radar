@@ -176,6 +176,8 @@ def clean_tender(raw: dict, rates: dict[str, float] | None = None) -> dict:
         "currency": currency,
         "budget_eur": to_eur(budget, currency, rates or {}),
         "description": raw.get("description", ""),
+        # Condiciones del pliego (solo PLACSP). Si no vienen o no son un objeto, vacio
+        "terms": raw["terms"] if isinstance(raw.get("terms"), dict) else {},
     }
 
 

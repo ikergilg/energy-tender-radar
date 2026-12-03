@@ -33,12 +33,19 @@ from datetime import datetime, timedelta, timezone
 from loguru import logger
 
 from radar.ingestion.base_fetcher import BaseFetcher
+from radar.ingestion.placsp_terms import read_terms
 
 SOURCE = "PLACSP"
 
 # Clave, en la tabla meta, de la fecha hasta la que se descargo cada fichero
-# oficial: "placsp_since:perfiles", "placsp_since:agregadas"
-WATERMARK_PREFIX = "placsp_since:"
+# oficial: "placsp_since2:perfiles", "placsp_since2:agregadas"
+#
+# La clave se llamaba "placsp_since:". Cambio de nombre cuando el conector
+# empezo a leer las condiciones del pliego: las filas ya guardadas no las
+# tenian, y PLACSP solo da lo nuevo desde la ultima fecha. Con el nombre
+# nuevo, la fecha antigua no se usa y la primera ejecucion baja otra vez la
+# ventana entera, una sola vez.
+WATERMARK_PREFIX = "placsp_since2:"
 
 ATOM = "{http://www.w3.org/2005/Atom}"
 TOMBSTONE = "{http://purl.org/atompub/tombstones/1.0}"
@@ -190,6 +197,9 @@ def _to_tender(entry, folder, tender_id: str, updated: str, cpv_codes: list[str]
         "budget": budget,
         "currency": currency,
         "description": ("Lotes: " + "; ".join(lots)) if lots else "",
+        # Condiciones del pliego publicadas como datos: criterios, solvencia,
+        # garantias y enlaces a los PDF (placsp_terms.py)
+        "terms": read_terms(folder),
     }
 
 

@@ -22,6 +22,8 @@ NEW_COLUMNS = {
     "budget_eur": "REAL",
     # Identificador del procedimiento en TED: une una fila de PLACSP con la de TED
     "procedure_id": "TEXT",
+    # Condiciones del pliego que PLACSP publica como datos, en JSON (placsp_terms.py)
+    "terms": "TEXT",
 }
 
 
@@ -77,10 +79,29 @@ def init_database() -> None:
             notice_type        TEXT,
             contract_nature    TEXT,
             budget_eur         REAL,
-            procedure_id       TEXT
+            procedure_id       TEXT,
+            terms              TEXT
         )
     """)
     _migrate_tenders(conn)
+
+    # Lo que la IA lee en el PDF del pliego. Va aparte de extractions: es otro
+    # documento, otro prompt y otro ritmo (solo las licitaciones que encajan).
+    # Cada dato de facts lleva la cita literal del pliego y su pagina.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS pliego_readings (
+            tender_id      TEXT NOT NULL,
+            prompt_version TEXT NOT NULL,
+            model          TEXT,
+            status         TEXT,
+            doc_name       TEXT,
+            doc_url        TEXT,
+            pages          INTEGER,
+            facts          TEXT,
+            read_at        TEXT,
+            PRIMARY KEY (tender_id, prompt_version)
+        )
+    """)
 
     # Lo que la IA extrae de cada licitacion, separado de lo que viene de TED.
     # La clave incluye la version del prompt: se puede repetir la extraccion
@@ -204,6 +225,8 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
     for t in tenders:
         budget = t.get("budget")
         currency = t.get("currency") or None
+        # Unas condiciones vacias se guardan como NULL: asi no borran las que ya habia
+        terms = json.dumps(t["terms"], ensure_ascii=False) if t.get("terms") else None
 
         existing = conn.execute(
             "SELECT id FROM tenders WHERE id = ?", (t.get("id"),)
@@ -224,7 +247,8 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                     notice_type     = COALESCE(NULLIF(?, ''), notice_type),
                     contract_nature = COALESCE(NULLIF(?, ''), contract_nature),
                     budget_eur      = COALESCE(?, budget_eur),
-                    procedure_id    = COALESCE(NULLIF(?, ''), procedure_id)
+                    procedure_id    = COALESCE(NULLIF(?, ''), procedure_id),
+                    terms           = COALESCE(?, terms)
                 WHERE id = ?
             """, (
                 t.get("link", ""),
@@ -237,6 +261,7 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 t.get("contract_nature"),
                 t.get("budget_eur"),
                 t.get("procedure_id"),
+                terms,
                 t.get("id"),
             ))
             updated_count += 1
@@ -267,6 +292,7 @@ def insert_tenders(tenders: list[dict]) -> tuple[int, int]:
                 "contract_nature": t.get("contract_nature") or None,
                 "budget_eur": t.get("budget_eur"),
                 "procedure_id": t.get("procedure_id") or None,
+                "terms": terms,
             }
             conn.execute(
                 f"INSERT INTO tenders ({', '.join(row)}) "
@@ -429,6 +455,63 @@ def save_extractions(rows: list[dict]) -> int:
     conn.commit()
     conn.close()
     return len(rows)
+
+
+PLIEGO_COLUMNS = (
+    "tender_id", "prompt_version", "model", "status", "doc_name", "doc_url", "pages", "facts", "read_at",
+)
+
+
+def save_pliego_readings(rows: list[dict]) -> int:
+    """
+    Guarda lecturas de pliegos. facts es un objeto y se guarda como JSON. Una
+    lectura con la misma licitacion y la misma version de prompt sustituye a
+    la anterior. Devuelve cuantas guarda.
+    """
+    conn = get_connection()
+    conn.executemany(
+        f"INSERT OR REPLACE INTO pliego_readings ({', '.join(PLIEGO_COLUMNS)}) "
+        f"VALUES ({', '.join('?' * len(PLIEGO_COLUMNS))})",
+        [[json.dumps(row.get("facts") or {}, ensure_ascii=False) if column == "facts" else row.get(column)
+          for column in PLIEGO_COLUMNS] for row in rows],
+    )
+    conn.commit()
+    conn.close()
+    return len(rows)
+
+
+def pliego_readings() -> list[dict]:
+    """Todas las lecturas de pliegos, con facts ya como objeto. Un JSON roto da {}."""
+    conn = get_connection()
+    rows = [dict(row) for row in conn.execute("SELECT * FROM pliego_readings ORDER BY tender_id, read_at")]
+    conn.close()
+    for row in rows:
+        try:
+            facts = json.loads(row["facts"] or "{}")
+        except ValueError:
+            facts = {}
+        row["facts"] = facts if isinstance(facts, dict) else {}
+    return rows
+
+
+def latest_pliego_readings() -> dict[str, dict]:
+    """La lectura mas reciente de cada licitacion, por id."""
+    latest: dict[str, dict] = {}
+    for row in pliego_readings():
+        current = latest.get(row["tender_id"])
+        if current is None or (row["read_at"] or "") >= (current["read_at"] or ""):
+            latest[row["tender_id"]] = row
+    return latest
+
+
+def tenders_with_pliego_reading(prompt_version: str) -> set[str]:
+    """Ids de las licitaciones cuyo pliego ya se leyo con esa version del prompt."""
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT tender_id FROM pliego_readings WHERE prompt_version = ?", (prompt_version,)
+    ).fetchall()
+    conn.close()
+    return {row["tender_id"] for row in rows}
 
 
 def extractions_for(prompt_version: str) -> list[dict]:

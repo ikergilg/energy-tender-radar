@@ -12,6 +12,11 @@ extracts two facts. Plain code then
 gives each tender a score from 0 to 100 for a company profile, with one reason
 per point.
 
+For Spanish tenders the radar goes one step further: it [reads the tender
+specification](#reading-the-specification). It says what solvency is asked,
+whether a contractor classification is required and whether a site visit is
+mandatory, and shows the sentence from the document and its page next to it.
+
 **Live demo:** https://ikergilg.github.io/energy-tender-radar/ (updated daily)
 · [Versión en español](README.es.md)
 
@@ -38,6 +43,10 @@ flowchart LR
     CLEAN --> DB[(SQLite)]
     DB --> LLM[LLM extracts<br/>technology + scope]
     LLM --> DB
+    PLACSP -. link to the document .-> PDF[Specification PDF]
+    PDF --> READ[LLM reads the<br/>solvency paragraphs]
+    READ --> CHECK[Code checks every<br/>quote against the PDF]
+    CHECK --> DB
     DB --> SCORE[Score 0-100<br/>per company profile]
     SCORE --> WEB[Dashboard<br/>local or static site]
     SCORE --> CSV[CSV for Power BI]
@@ -57,7 +66,7 @@ With Docker, without installing Python:
 `radar demo` needs no API key and downloads nothing: the package includes real
 tenders that are already extracted. To work with your own data:
 
-    radar run        # download, clean, store, and extract facts with the LLM
+    radar run        # download, clean, store, read specifications and extract facts with the LLM
     radar serve      # dashboard with your data
     radar export     # CSV for Power BI, with the score of one profile
 
@@ -120,6 +129,124 @@ Limits: the facts come from the LLM, so a wrong fact gives a wrong score to
 everybody. The LLM reads the tenders of the example profiles' countries first,
 so other countries can show tenders as "pending". The lists are closed: a
 company outside these 11 technologies cannot describe itself well.
+
+## Reading the specification
+
+The labels say what a tender is about. What decides whether a company can bid
+is in the tender specification (the *pliego*): 30 to 80 pages of PDF. For
+PLACSP tenders, the tender sheet shows two more things.
+
+**Tender conditions, with no LLM.** With every notice, PLACSP publishes the
+data the authority typed into the form: award criteria and their weights,
+solvency, guarantees, duration, lots and the links to the documents. The radar
+stores them as they are. They are named fields: there is nothing to interpret.
+
+**What the specification says, read by an LLM and checked by code.** Every day
+the radar downloads a few administrative specifications. Many of them are a
+general template and leave the figures of the contract in an annex ("Anexo I",
+"cuadro de características"). When the tender publishes that annex, the radar
+reads it too. An LLM looks for six things: the annual turnover required, the
+similar work required, whether the document says that no solvency is required,
+the contractor classification, the site visit and other concrete requirements
+(an insurance policy, an ISO standard, an installer registration).
+
+![Sheet of a real tender: the turnover required and the installer registrations, each fact with its sentence, its page and the link to the annex](docs/img/pliego.jpg)
+
+The rule is the same as in the rest of the project, applied to a long text:
+the LLM proposes and the code checks.
+
+1. Code picks the paragraphs on solvency, classification and site visit. The
+   LLM does not see the rest of the document: a whole specification does not
+   fit in the free tier.
+2. The LLM returns each fact with the sentence from the document that says it.
+3. Code looks for that sentence in the PDF. A fact is stored only if the
+   sentence is in the document, is about that fact and has the figure written
+   in it. Everything else is dropped and counted.
+4. The sheet shows the fact with the sentence as written in the document, its
+   page and a link to the PDF. Checking it takes a minute.
+
+Code also drops what looks like a fact and is not one:
+
+- **A form with no answer.** "The visit is mandatory: NO YES" does not say
+  which box is ticked. "Insurance for a minimum of ______ €" is an option of
+  the template that the authority did not fill in.
+- **A general sentence of the law.** "The licence that may be required, if
+  any" applies to every contract and says nothing about this one.
+- **"No solvency required" in a large contract.** The law allows it only below
+  80,000 € of estimated value for works (Spanish Act 9/2017, art. 159.6,
+  consolidated text in the BOE). Above that, the sentence belongs to the template.
+
+The LLM does no arithmetic. If the document asks for "one and a half times the
+estimated value", code does the multiplication with the official amount, and
+the sheet marks it with "≈".
+
+A made-up fact does not reach the page: at worst, a fact is missing.
+
+### Test with real documents
+
+On 3 December 2026 the radar read the specifications of the five open PLACSP
+energy tenders that best fitted the example profiles. Then every fact was
+checked by hand against its sentence and its document.
+
+| | First reading | With today's rules |
+|---|---|---|
+| Facts shown | 12 | 9 |
+| Correct | 7 | 8 |
+| Could not be confirmed | 1 | 1 |
+| Wrong | 2 | 0 |
+| Filler (general sentences) | 2 | 0 |
+| Documents with at least one fact | 4 of 5 | 5 of 5 |
+| Facts the LLM gave and code dropped | 4 | 10 |
+
+What the first reading showed, and what changed:
+
+- One wrong fact was a "mandatory" site visit read from a checkbox form. That
+  quote is no longer accepted.
+- The other was a "commitment to assign means". In the document, the next
+  sentence said that none are set. That sentence no longer counts.
+- The filler was general sentences of the law. Now "other requirement" must
+  name something concrete.
+- Two specifications left the figures in a separate annex. The annex is now
+  read: the turnover and the installer registrations in the image come from it.
+- The specification of a 78,000 € photovoltaic installation said "No solvency
+  is required". The radar could not say so. Now it does, with its sentence.
+
+The fact that could not be confirmed is an ISO 14001 standard. The sentence is
+in the document, but it sits in a list of options, and the text of the PDF
+does not say whether it is ticked.
+
+This test is small and its limits are clear: five documents from a single day,
+checked by the author of the program, not by a procurement expert. It does not
+measure missing facts. It is not an exam like the ones in the next section.
+
+Limits of the reading:
+
+- **PLACSP only.** TED does not publish the document with the notice. The file
+  of aggregated regional platforms carries less data: its tenders show fewer
+  conditions or none.
+- **A few documents a day.** On the free tier the radar reads 5 per run, first
+  those of the tenders that best fit an example profile. The sheet says when a
+  document has not been read yet.
+- **A fact can be missing.** The check drops what is doubtful, and a
+  requirement written in a section without the words the code looks for is not
+  found. Nobody has measured yet how many are missing.
+- **The LLM does not always answer the same.** With the same document, one
+  reading gave the amount of similar work and another did not. What is shown
+  always passes the same check.
+- **A box ticked with a drawing cannot be seen.** The text of a PDF does not
+  carry the mark. Code drops the forms it recognises, but not all of them.
+- **The annex is recognised by its name.** If the document with the figures
+  has another name, it is not read. Of 38 tenders with a specification, 3 had
+  an annex with a recognisable name.
+- **The quote proves that the sentence is in the document, not that the LLM
+  understood it.** That is why the sentence is always next to the fact.
+- **Scanned documents cannot be read.** The sheet says so.
+- **One reading per tender.** In a tender with lots, solvency can change from
+  lot to lot.
+- **The form is not the specification.** The official conditions are what the
+  authority typed into the notice. The binding document is the specification.
+  In the test, one notice described the solvency and its specification said
+  that none is required.
 
 ## Evaluation
 
@@ -244,7 +371,7 @@ relative `.json` paths in both places.
 
 ## Design decisions
 
-[docs/decisiones.md](docs/decisiones.md) lists almost 80 decisions (in Spanish). Each
+[docs/decisiones.md](docs/decisiones.md) lists more than 90 decisions (in Spanish). Each
 one has its reason, the alternative that was rejected, and when it would
 change. Some of them:
 
@@ -258,6 +385,10 @@ change. Some of them:
 - A PLACSP row is hidden as a duplicate only when TED really gave the same
   tender. Trusting the "sent to TED" mark lost 2 of 5 real tenders in a check.
 - Amounts are converted to EUR with ECB reference rates.
+- A fact read in a specification is stored only if its quote is in the
+  document, and the quote shown is the document's text, not the LLM's.
+- The specification is downloaded only from the platform's servers, over https
+  and with a size limit. Only text is taken from the PDF.
 
 ## Known limits
 
@@ -279,7 +410,8 @@ change. Some of them:
   (200,000 tokens per day, about 1,650 per tender). TED publishes about 47
   new energy tenders every working day, and PLACSP adds about 10 more. New
   tenders from the profiles' countries go first, and the two sources take
-  turns, so neither one uses the whole quota.
+  turns, so neither one uses the whole quota. The 5 specifications read each
+  day use about 22,000 tokens, the same as about 13 tenders.
 - **Small evaluation**, with a model as the reference. See above.
 
 ## Project layout
@@ -289,13 +421,14 @@ change. Some of them:
 | `radar/ingestion/` | TED and PLACSP downloads, with retries and size limits |
 | `radar/processing/` | Cleaning, quality check, EUR conversion, duplicates between sources, SQLite |
 | `radar/ai_layer/` | Priority order, LLM extraction and validation |
+| `radar/pliegos/` | Specification download, PDF text, LLM reading and the check of every quote |
 | `radar/scoring/` | Company profiles, score, radar |
 | `radar/dashboard/` | FastAPI API and a single web page with no libraries: radar, tender list, tender sheet, own profile, market and method views |
 | `radar/evaluation/` | Sample, CPV baseline rule and metrics |
 | `radar/site.py` | Static site export |
 | `radar/cli.py` | The `radar` command |
 | `sql/consultas.sql` | Analysis queries on the database |
-| `tests/` | About 500 automated tests. They never use the network: a guard blocks any request |
+| `tests/` | More than 700 automated tests. They never use the network: a guard blocks any request |
 
 ## Tests
 

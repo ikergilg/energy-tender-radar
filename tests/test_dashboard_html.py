@@ -233,3 +233,65 @@ def test_placsp_titles_are_never_split_like_ted_titles():
     """TED escribe 'Pais - categoria - objeto'. Un titulo de PLACSP con rayas es un titulo entero."""
     assert re.search(r'function titleParts\(tender\) \{\s*const parts = titleOf\(tender\)\.split\(DASH\);\s*'
                      r'if \(tender\.source === "PLACSP" \|\| parts\.length < 3\)', HTML)
+
+
+# --- Pliegos: condiciones oficiales y lectura de la IA ---
+
+def test_tender_sheet_shows_the_official_terms_and_the_ai_reading():
+    assert "function termsSection(" in HTML and "function readingSection(" in HTML
+    assert "...readingSection(tender)" in HTML and "...termsSection(tender)" in HTML
+
+
+def test_every_reading_status_has_its_own_message():
+    """Un pliego escaneado o sin leer no puede parecer un pliego sin requisitos."""
+    from radar.demo import READING_STATUS
+    for status in READING_STATUS:
+        assert f'"{status}"' in HTML, status
+    for key in ("readingPending", "readingNoText", "readingUnreadable", "readingNoPassages", "readingEmpty"):
+        assert f'"{key}"' in HTML, key
+
+
+def test_document_links_from_the_data_go_through_safe_url():
+    assert "safeUrl(reading.doc_url)" in HTML and "safeUrl(doc.url)" in HTML
+
+
+def test_the_page_says_which_part_is_official_data_and_which_part_is_ai():
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert "PLACSP" in ui["termsOrigin"], lang
+        assert re.search(r"\bIA\b|\bAI\b", ui["readingOrigin"]), lang
+        # La cuenta que hace el codigo no es una cifra del pliego: se marca como aproximada
+        assert ui["computed"].startswith("≈"), lang
+
+
+def test_keys_built_for_the_terms_exist_in_every_language():
+    built = {"awardPrice", "awardAuto", "awardJudgement", "unitMON", "unitDAY", "unitANN",
+             "guaranteeFinal", "guaranteeProvisional", "guaranteeSpecial", "solvEconomic", "solvTechnical",
+             "visitMandatory", "visitOptional", "pliego1", "pliego2", "pliego3", "pliego4",
+             "pliegoLimit1", "pliegoLimit2", "pliegoLimit3", "pliegoLimit4"}
+    for lang in LANGUAGES:
+        assert built <= set(i18n()[lang]["ui"]), lang
+
+
+def test_method_page_explains_the_reading_and_its_limits():
+    assert 't("pliegosTitle")' in HTML and 't("pliegoLimitsTitle")' in HTML
+
+
+def test_the_sheet_says_when_the_pliego_asks_for_no_solvency():
+    assert "facts.no_solvency" in HTML and '"no_solvency"' in HTML
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert ui["factSolvency"] and ui["solvencyNotRequired"], lang
+
+
+def test_a_fact_from_the_annex_names_the_annex_and_links_to_it():
+    assert 'fact.doc === "annex"' in HTML and "safeUrl(facts.annex.url)" in HTML
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert "{n}" in ui["quotePageAnnex"] and ui["openAnnex"], lang
+
+
+def test_method_page_says_the_ai_does_not_always_answer_the_same():
+    assert '"pliegoLimit5"' in HTML
+    for lang in LANGUAGES:
+        assert i18n()[lang]["ui"]["pliegoLimit5"], lang

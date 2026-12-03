@@ -37,10 +37,24 @@ Tiene seis páginas. Cinco están en el menú de arriba. La del perfil propio se
   `radar export` también lo usa.
 - **Licitaciones.** La lista completa, con filtros por etiqueta, país,
   tecnología y texto. El botón "Exportar CSV" guarda la lista que ves, con sus
-  filtros.
+  filtros. Las licitaciones con el pliego ya leído llevan la marca "pliego
+  leído", y la casilla "Con pliego leído" deja solo esas.
 - **Ficha.** Al pulsar un punto o una fila se abre la licitación, con el motivo
   de cada punto del score. La ficha dice de qué fuente viene (TED o PLACSP) y
-  el botón lleva a la plataforma de esa fuente.
+  el botón lleva a la plataforma de esa fuente. En las licitaciones de PLACSP
+  la ficha tiene dos partes más:
+  - **Lo que dice el pliego.** Lo que una IA ha leído en el pliego
+    administrativo: volumen de negocio exigido, trabajos similares,
+    clasificación, visita y otros requisitos. Cada dato lleva la frase del
+    pliego, su página y un enlace al documento. Comprueba la frase antes de
+    decidir. Si el pliego aún no se ha leído, o es un escaneado, la ficha lo dice.
+    Si la licitación publica el anexo del pliego ("Anexo I", "cuadro de
+    características"), la IA lo lee también, y el dato dice "Anexo del pliego"
+    y enlaza al anexo. Si el pliego dice que no se exige solvencia, la ficha
+    lo enseña como un dato más, con su frase.
+  - **Condiciones del pliego.** Datos oficiales que el organismo publica con
+    el anuncio, sin IA: criterios de adjudicación y sus pesos, solvencia,
+    garantías, duración, lotes y los enlaces a los pliegos.
 - **Mercado.** Qué se compra, dónde, cuándo cierra y de qué tamaño. Al pulsar
   una barra se abre la lista con ese filtro.
 - **Método.** Cómo funciona el radar, cuánto acierta la IA y qué fallos tiene.
@@ -57,7 +71,9 @@ el tema claro u oscuro.
    2. Limpia los datos, comprueba su calidad y calcula el importe en euros.
    3. Guarda en la base de datos, cierra las licitaciones de PLACSP que ya no
       están en plazo y oculta las que están también en TED.
-   4. Extrae con IA los hechos de las que aún no los tienen, por orden de
+   4. Lee con IA unos pocos pliegos de PLACSP (5 por defecto), primero los
+      de las licitaciones que mejor encajan con algún perfil.
+   5. Extrae con IA los hechos de las que aún no los tienen, por orden de
       prioridad y con la cuota repartida por turnos entre las dos fuentes.
 
 La primera descarga de PLACSP lee 30 días: unos 170 ficheros y unos 2 GB. En
@@ -72,6 +88,7 @@ Si ya hay una ejecución en marcha, no se lanza otra.
 | --- | --- |
 | `radar run` | Ejecuta el pipeline completo. |
 | `radar run --pages 2 --max-ai 20` | Menos páginas de TED (100 licitaciones cada una; por defecto 20) y menos extracciones. |
+| `radar run --max-pliegos 10` | Pliegos de PLACSP que lee la IA en esa ejecución (por defecto 5). Un pliego gasta la cuota de unas tres licitaciones. Con `0` no se lee ninguno. |
 | `radar run --placsp-days 7` | Días de PLACSP que se leen la primera vez (por defecto 30). Con `0` no se descarga PLACSP. |
 | `radar serve` | Arranca el dashboard. `--port` cambia el puerto. |
 | `radar demo` | Arranca el dashboard. Si la base está vacía, carga los datos de demostración. |

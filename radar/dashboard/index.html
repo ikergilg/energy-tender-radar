@@ -377,6 +377,40 @@ main:focus { outline: none; }
 .verdict .total { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-weight: 600; }
 .verdict .actions { margin-top: 22px; }
 
+/* Condiciones del pliego (datos oficiales) y lectura de la IA. Solo PLACSP */
+.sheet .origin { margin: -2px 0 14px; font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 88ch; }
+.sheet h3 { margin: 22px 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+.split { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; background: var(--line); }
+.split i { display: block; width: var(--w); background: var(--c); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 10px; font-size: 13.5px; color: var(--text-2); }
+.legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 2px; background: var(--c); }
+.kind-price { --c: var(--accent); }
+.kind-auto { --c: var(--accent-line); }
+.kind-judgement { --c: var(--muted); }
+.lines { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.lines li { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.lines li .num { flex: none; color: var(--text); font-weight: 500; }
+.lines li small { display: block; margin-bottom: 2px; font-size: 12px; color: var(--muted); }
+.facts.four { margin-top: 18px; }
+.docs { display: flex; flex-wrap: wrap; gap: 8px; }
+.docs a { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 6px 12px; font-size: 13.5px; color: var(--text); border: 1px solid var(--line-strong); border-radius: 999px; transition: border-color 200ms var(--ease), background 200ms var(--ease); }
+.docs a:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+.docs a span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.claims { display: grid; gap: 12px; }
+.claim { padding: 16px 18px 14px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); }
+.claim .k { font-size: 12px; color: var(--muted); }
+.claim .v { margin-top: 4px; font-family: var(--display); font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; }
+.claim .v small { display: block; margin-top: 2px; font-family: var(--sans); font-size: 13.5px; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
+.claim blockquote { margin: 12px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--accent-line); font-size: 14px; line-height: 1.55; color: var(--text-2); overflow-wrap: anywhere; }
+.claim .src { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; color: var(--muted); }
+.claim .src a { color: var(--accent); }
+.claim .src a:hover { text-decoration: underline; }
+.reading-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 88ch; }
+.reading-state { padding: 14px 16px; border: 1px dashed var(--line-strong); border-radius: var(--r-m); font-size: 14px; line-height: 1.5; color: var(--text-2); max-width: 62ch; }
+.row .sub b { font-weight: 500; color: var(--accent); }
+.check { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.check input { accent-color: var(--accent); }
+
 .state { padding: 72px 20px; text-align: center; color: var(--muted); }
 .state strong { display: block; margin-bottom: 8px; font-family: var(--display); font-size: 20px; color: var(--text); letter-spacing: -0.02em; }
 .state p { margin: 6px 0; }
@@ -597,6 +631,71 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "deadline": "Plazo",
    "openTed": "Ver en TED",
    "openPlacsp": "Ver en la plataforma de contratación",
+   "termsTitle": "Condiciones del pliego",
+   "termsOrigin": "Datos oficiales de PLACSP: lo que el organismo escribió en el anuncio. Sin IA. El documento que obliga es el pliego.",
+   "awardTitle": "Cómo se adjudica",
+   "awardPrice": "Precio",
+   "awardAuto": "Otros criterios con fórmula",
+   "awardJudgement": "Juicio de valor",
+   "perLot": "Hay {n} lotes. Los criterios son los del primer lote.",
+   "solvencyTitle": "Solvencia que pide el anuncio",
+   "solvEconomic": "Económica",
+   "solvTechnical": "Técnica",
+   "threshold": "Umbral: {n}",
+   "duration": "Duración",
+   "unitMON": "{n} meses",
+   "unitDAY": "{n} días",
+   "unitANN": "{n} años",
+   "lots": "Lotes",
+   "guaranteeFinal": "Garantía definitiva",
+   "guaranteeProvisional": "Garantía provisional",
+   "guaranteeSpecial": "Garantía especial",
+   "classification": "Clasificación",
+   "docsTitle": "Documentos",
+   "docPcap": "Pliego administrativo",
+   "docPpt": "Pliego técnico",
+   "readingTitle": "Lo que dice el pliego",
+   "readingOrigin": "Leído por una IA en el pliego administrativo y en su anexo, si la licitación lo publica. Cada dato lleva la frase del documento, copiada tal cual, y su página. Compruébala antes de decidir.",
+   "factTurnover": "Volumen anual de negocio exigido",
+   "factSimilar": "Trabajos similares exigidos",
+   "factClassification": "Clasificación de contratista",
+   "factVisit": "Visita a las instalaciones",
+   "factSolvency": "Solvencia",
+   "solvencyNotRequired": "No se exige en este contrato",
+   "factOther": "Otro requisito",
+   "timesValue": "{n} veces el valor estimado",
+   "computed": "≈ {eur}, calculado con el importe oficial",
+   "inYears": "en los últimos {n} años",
+   "classRequired": "Se exige",
+   "classNotRequired": "No se exige",
+   "classOptional": "Se cita en el pliego",
+   "visitMandatory": "Obligatoria",
+   "visitOptional": "Voluntaria",
+   "quotePage": "Página {n}",
+   "quotePageAnnex": "Anexo del pliego, página {n}",
+   "openDoc": "Abrir el pliego",
+   "openAnnex": "Abrir el anexo",
+   "readingMeta": "Leído el {date} con {model}. {pages} páginas.",
+   "readingDropped": "La IA dio {n} datos más que no se enseñan: no pasaron la comprobación.",
+   "readingEmpty": "La IA leyó el pliego y no encontró en él requisitos claros de solvencia, clasificación ni visita.",
+   "readingNoPassages": "El pliego no tiene apartados de solvencia, clasificación ni visita que se puedan localizar.",
+   "readingNoText": "El pliego es un PDF escaneado: no tiene texto que se pueda leer.",
+   "readingUnreadable": "El pliego no es un PDF o no se puede abrir.",
+   "readingPending": "Este pliego aún no se ha leído. El radar lee unos pocos cada día, primero los de las licitaciones que mejor encajan.",
+   "pliegoRead": "pliego leído",
+   "onlyRead": "Con pliego leído",
+   "pliegosTitle": "Leer el pliego, con la prueba al lado",
+   "pliegosLead": "Las etiquetas dicen de qué va una licitación. Lo que decide si una empresa se puede presentar está en el pliego: 30 a 80 páginas en PDF.",
+   "pliego1": "De PLACSP se guardan, sin IA, los datos que el organismo publica: criterios de adjudicación y sus pesos, garantías, duración y los enlaces a los pliegos.",
+   "pliego2": "Cada día una IA lee unos pocos pliegos administrativos y su anexo, si la licitación lo publica. El código elige antes los párrafos de solvencia, clasificación y visita: la IA no ve el resto.",
+   "pliego3": "Un dato solo se enseña si la frase que cita la IA está en el documento, habla de ese dato y lleva escrita la cifra. Un campo de formulario sin rellenar o una casilla sin marca no cuentan. La frase que se enseña es la del documento, no la de la IA.",
+   "pliego4": "La IA no calcula. Si el pliego pide «una vez y media el valor estimado», la multiplicación la hace el código con el importe oficial.",
+   "pliegoLimit1": "Solo hay pliegos de PLACSP. TED no publica el documento junto al anuncio.",
+   "pliegoLimit2": "Un dato puede faltar: la comprobación tira lo dudoso. Nadie ha medido aún cuántos faltan.",
+   "pliegoLimit3": "Los pliegos escaneados no se pueden leer. La ficha lo dice.",
+   "pliegoLimit4": "En una licitación por lotes, la solvencia puede cambiar en cada lote. Aquí se lee una vez.",
+   "pliegoLimit5": "La IA no contesta siempre igual. Con el mismo pliego, un día puede dar un dato y otro día no. Lo que se enseña pasa siempre la misma comprobación.",
+   "pliegoLimitsTitle": "Lo que la lectura no hace",
    "notFoundTitle": "Esta página no existe",
    "notFoundText": "Puede que la licitación ya haya cerrado.",
    "goHome": "Ir al radar",
@@ -835,6 +934,71 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "deadline": "Deadline",
    "openTed": "Open on TED",
    "openPlacsp": "Open on the procurement platform",
+   "termsTitle": "Tender conditions",
+   "termsOrigin": "Official PLACSP data: what the authority wrote in the notice. No AI. The binding document is the tender specification.",
+   "awardTitle": "How it is awarded",
+   "awardPrice": "Price",
+   "awardAuto": "Other formula criteria",
+   "awardJudgement": "Value judgement",
+   "perLot": "There are {n} lots. The criteria are those of the first lot.",
+   "solvencyTitle": "Solvency asked in the notice",
+   "solvEconomic": "Economic",
+   "solvTechnical": "Technical",
+   "threshold": "Threshold: {n}",
+   "duration": "Duration",
+   "unitMON": "{n} months",
+   "unitDAY": "{n} days",
+   "unitANN": "{n} years",
+   "lots": "Lots",
+   "guaranteeFinal": "Final guarantee",
+   "guaranteeProvisional": "Provisional guarantee",
+   "guaranteeSpecial": "Special guarantee",
+   "classification": "Classification",
+   "docsTitle": "Documents",
+   "docPcap": "Administrative specification",
+   "docPpt": "Technical specification",
+   "readingTitle": "What the specification says",
+   "readingOrigin": "Read by an AI in the administrative specification and in its annex, when the tender publishes one. Each fact carries the sentence from the document, copied as written, and its page. Check it before you decide.",
+   "factTurnover": "Annual turnover required",
+   "factSimilar": "Similar work required",
+   "factClassification": "Contractor classification",
+   "factVisit": "Site visit",
+   "factSolvency": "Solvency",
+   "solvencyNotRequired": "Not required for this contract",
+   "factOther": "Other requirement",
+   "timesValue": "{n} times the estimated value",
+   "computed": "≈ {eur}, computed with the official amount",
+   "inYears": "in the last {n} years",
+   "classRequired": "Required",
+   "classNotRequired": "Not required",
+   "classOptional": "Mentioned in the document",
+   "visitMandatory": "Mandatory",
+   "visitOptional": "Optional",
+   "quotePage": "Page {n}",
+   "quotePageAnnex": "Annex to the specification, page {n}",
+   "openDoc": "Open the document",
+   "openAnnex": "Open the annex",
+   "readingMeta": "Read on {date} with {model}. {pages} pages.",
+   "readingDropped": "The AI gave {n} more facts that are not shown: they did not pass the check.",
+   "readingEmpty": "The AI read the document and found no clear solvency, classification or site-visit requirements in it.",
+   "readingNoPassages": "The document has no solvency, classification or site-visit sections that can be located.",
+   "readingNoText": "The document is a scanned PDF: it has no text to read.",
+   "readingUnreadable": "The document is not a PDF or cannot be opened.",
+   "readingPending": "This document has not been read yet. The radar reads a few each day, starting with the tenders that fit best.",
+   "pliegoRead": "document read",
+   "onlyRead": "Document read",
+   "pliegosTitle": "Reading the specification, with the proof next to it",
+   "pliegosLead": "The labels say what a tender is about. What decides whether a company can bid is in the specification: 30 to 80 pages of PDF.",
+   "pliego1": "From PLACSP the radar keeps, with no AI, the data the authority publishes: award criteria and their weights, guarantees, duration and the links to the documents.",
+   "pliego2": "Every day an AI reads a few administrative specifications and their annex, when the tender publishes one. The code first picks the paragraphs on solvency, classification and site visit: the AI sees nothing else.",
+   "pliego3": "A fact is shown only if the sentence the AI quotes is in the document, is about that fact and has the figure written in it. A blank form field or an unmarked checkbox does not count. The sentence shown is the document's, not the AI's.",
+   "pliego4": "The AI does not compute. If the document asks for «one and a half times the estimated value», the code does the multiplication with the official amount.",
+   "pliegoLimit1": "Only PLACSP has documents. TED does not publish the document with the notice.",
+   "pliegoLimit2": "A fact can be missing: the check drops what is doubtful. Nobody has measured yet how many are missing.",
+   "pliegoLimit3": "Scanned documents cannot be read. The tender page says so.",
+   "pliegoLimit4": "In a tender with lots, solvency can change per lot. Here it is read once.",
+   "pliegoLimit5": "The AI does not always answer the same. With the same document it may give a fact one day and not the next. What is shown always passes the same check.",
+   "pliegoLimitsTitle": "What the reading does not do",
    "notFoundTitle": "This page does not exist",
    "notFoundText": "The tender may have closed already.",
    "goHome": "Go to the radar",
@@ -1073,6 +1237,71 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "deadline": "Termini",
    "openTed": "Veure a TED",
    "openPlacsp": "Veure a la plataforma de contractació",
+   "termsTitle": "Condicions del plec",
+   "termsOrigin": "Dades oficials de PLACSP: el que l'organisme va escriure a l'anunci. Sense IA. El document que obliga és el plec.",
+   "awardTitle": "Com s'adjudica",
+   "awardPrice": "Preu",
+   "awardAuto": "Altres criteris amb fórmula",
+   "awardJudgement": "Judici de valor",
+   "perLot": "Hi ha {n} lots. Els criteris són els del primer lot.",
+   "solvencyTitle": "Solvència que demana l'anunci",
+   "solvEconomic": "Econòmica",
+   "solvTechnical": "Tècnica",
+   "threshold": "Llindar: {n}",
+   "duration": "Durada",
+   "unitMON": "{n} mesos",
+   "unitDAY": "{n} dies",
+   "unitANN": "{n} anys",
+   "lots": "Lots",
+   "guaranteeFinal": "Garantia definitiva",
+   "guaranteeProvisional": "Garantia provisional",
+   "guaranteeSpecial": "Garantia especial",
+   "classification": "Classificació",
+   "docsTitle": "Documents",
+   "docPcap": "Plec administratiu",
+   "docPpt": "Plec tècnic",
+   "readingTitle": "El que diu el plec",
+   "readingOrigin": "Llegit per una IA al plec administratiu i al seu annex, si la licitació el publica. Cada dada porta la frase del document, copiada tal qual, i la seva pàgina. Comprova-la abans de decidir.",
+   "factTurnover": "Volum anual de negoci exigit",
+   "factSimilar": "Treballs similars exigits",
+   "factClassification": "Classificació de contractista",
+   "factVisit": "Visita a les instal·lacions",
+   "factSolvency": "Solvència",
+   "solvencyNotRequired": "No s'exigeix en aquest contracte",
+   "factOther": "Un altre requisit",
+   "timesValue": "{n} vegades el valor estimat",
+   "computed": "≈ {eur}, calculat amb l'import oficial",
+   "inYears": "en els últims {n} anys",
+   "classRequired": "S'exigeix",
+   "classNotRequired": "No s'exigeix",
+   "classOptional": "Se cita al plec",
+   "visitMandatory": "Obligatòria",
+   "visitOptional": "Voluntària",
+   "quotePage": "Pàgina {n}",
+   "quotePageAnnex": "Annex del plec, pàgina {n}",
+   "openDoc": "Obrir el plec",
+   "openAnnex": "Obrir l'annex",
+   "readingMeta": "Llegit el {date} amb {model}. {pages} pàgines.",
+   "readingDropped": "La IA va donar {n} dades més que no s'ensenyen: no van passar la comprovació.",
+   "readingEmpty": "La IA va llegir el plec i no hi va trobar requisits clars de solvència, classificació ni visita.",
+   "readingNoPassages": "El plec no té apartats de solvència, classificació ni visita que es puguin localitzar.",
+   "readingNoText": "El plec és un PDF escanejat: no té text que es pugui llegir.",
+   "readingUnreadable": "El plec no és un PDF o no es pot obrir.",
+   "readingPending": "Aquest plec encara no s'ha llegit. El radar en llegeix uns quants cada dia, primer els de les licitacions que encaixen millor.",
+   "pliegoRead": "plec llegit",
+   "onlyRead": "Amb plec llegit",
+   "pliegosTitle": "Llegir el plec, amb la prova al costat",
+   "pliegosLead": "Les etiquetes diuen de què va una licitació. El que decideix si una empresa s'hi pot presentar és al plec: de 30 a 80 pàgines en PDF.",
+   "pliego1": "De PLACSP es guarden, sense IA, les dades que l'organisme publica: criteris d'adjudicació i els seus pesos, garanties, durada i els enllaços als plecs.",
+   "pliego2": "Cada dia una IA llegeix uns quants plecs administratius i el seu annex, si la licitació el publica. El codi tria abans els paràgrafs de solvència, classificació i visita: la IA no veu la resta.",
+   "pliego3": "Una dada només s'ensenya si la frase que cita la IA és al document, parla d'aquesta dada i porta escrita la xifra. Un camp de formulari sense omplir o una casella sense marca no compten. La frase que s'ensenya és la del document, no la de la IA.",
+   "pliego4": "La IA no calcula. Si el plec demana «una vegada i mitja el valor estimat», la multiplicació la fa el codi amb l'import oficial.",
+   "pliegoLimit1": "Només hi ha plecs de PLACSP. TED no publica el document amb l'anunci.",
+   "pliegoLimit2": "Una dada pot faltar: la comprovació llença el que és dubtós. Ningú no ha mesurat encara quantes en falten.",
+   "pliegoLimit3": "Els plecs escanejats no es poden llegir. La fitxa ho diu.",
+   "pliegoLimit4": "En una licitació per lots, la solvència pot canviar a cada lot. Aquí es llegeix una vegada.",
+   "pliegoLimit5": "La IA no contesta sempre igual. Amb el mateix plec, un dia pot donar una dada i un altre dia no. El que s'ensenya passa sempre la mateixa comprovació.",
+   "pliegoLimitsTitle": "El que la lectura no fa",
    "notFoundTitle": "Aquesta pàgina no existeix",
    "notFoundText": "Pot ser que la licitació ja hagi tancat.",
    "goHome": "Ves al radar",
@@ -1471,7 +1700,7 @@ const state = {
   draft: null,     /* el perfil que se esta editando en el formulario */
   radar: null,
   status: null,
-  filters: { label: "relevant", country: "", technology: "", source: "", q: "" },
+  filters: { label: "relevant", country: "", technology: "", source: "", q: "", read: false },
   shown: PAGE,
   loading: true,
   error: false,
@@ -1705,7 +1934,10 @@ function tenderRow(tender, index) {
     scoreRing(tender, 46, Math.min(index, 12)),
     el("div", {}, [
       el("div", { class: "title", text: titleParts(tender).main }),
-      el("div", { class: "sub", text: [tender.country, tender.authority, sourceShort(tender.source)].filter(Boolean).join(" · ") }),
+      el("div", { class: "sub" }, [
+        readingFacts(tender) && el("b", { text: t("pliegoRead") + " · " }),
+        el("span", { text: [tender.country, tender.authority, sourceShort(tender.source)].filter(Boolean).join(" · ") }),
+      ]),
     ]),
     el("div", { class: "tags" }, [
       el("span", { text: tender.technology ? techText(tender.technology) : labelText(tender.label) }),
@@ -1953,13 +2185,14 @@ function viewHome() {
 }
 
 function visibleTenders() {
-  const { label, country, technology, source, q } = state.filters;
+  const { label, country, technology, source, q, read } = state.filters;
   const needle = q.trim().toLowerCase();
   return state.radar.tenders.filter((x) => {
     if (label === "relevant" ? !RELEVANT.includes(x.label) : (label !== "all" && x.label !== label)) return false;
     if (country && x.country !== country) return false;
     if (technology && x.technology !== technology) return false;
     if (source && x.source !== source) return false;
+    if (read && !readingFacts(x)) return false;
     if (needle) {
       const haystack = (titleOf(x) + " " + (x.title || "") + " " + (x.authority || "")).toLowerCase();
       if (!haystack.includes(needle)) return false;
@@ -2018,6 +2251,12 @@ function viewList() {
     select("technology", [["", t("allTechnologies")]].concat(uniq("technology").map((x) => [x, techText(x)]))),
     /* TED es la fuente europea; PLACSP, la espanola. El filtro solo sale si hay mas de una. */
     uniq("source").length > 1 && select("source", [["", t("allSources")]].concat(uniq("source").map((x) => [x, sourceShort(x)]))),
+    /* El filtro solo sale si hay algun pliego leido */
+    all.some(readingFacts) && el("label", { class: "check" }, [
+      el("input", { type: "checkbox", checked: Boolean(state.filters.read),
+                    onchange: (event) => { state.filters.read = event.target.checked; state.shown = PAGE; paint(); } }),
+      el("span", { text: t("onlyRead") }),
+    ]),
     el("input", { type: "search", placeholder: t("search"), "aria-label": t("search"), value: state.filters.q, autocomplete: "off", oninput: set("q") }),
     count,
     el("button", { class: "btn small", type: "button", text: t("exportCsv"), onclick: exportCsv }),
@@ -2090,10 +2329,181 @@ function viewTender(id) {
           fact("authority", tender.authority),
           fact("source", sourceText(tender.source)),
         ]),
+        ...readingSection(tender),
+        ...termsSection(tender),
       ]),
       verdict,
     ]),
   ];
+}
+
+/* --- Pliego: condiciones oficiales y lectura de la IA. Solo las licitaciones de PLACSP las llevan --- */
+
+const listOf = (value) => (Array.isArray(value) ? value : []);
+const isNumber = (value) => typeof value === "number" && isFinite(value);
+const decimal = (n) => new Intl.NumberFormat(state.lang, { maximumFractionDigits: 2 }).format(n);
+const percentText = (n) => decimal(n) + " %";
+/* Un pliego esta leido cuando la IA lo leyo y al menos un dato paso la comprobacion */
+const READING_FACTS = ["no_solvency", "annual_turnover", "similar_work", "classification", "site_visit", "other"];
+function readingFacts(tender) {
+  const reading = tender.pliego;
+  if (!reading || reading.status !== "ok" || !reading.facts || typeof reading.facts !== "object") return null;
+  return READING_FACTS.some((key) => reading.facts[key]) ? reading.facts : null;
+}
+function pcapOf(tender) {
+  return listOf(tender.terms && tender.terms.documents).find((doc) => doc && doc.kind === "pcap") || null;
+}
+
+/* Lo que el organismo escribio en el anuncio. Son datos: aqui no hay IA. */
+function termsSection(tender) {
+  const terms = tender.terms;
+  if (!terms || typeof terms !== "object") return [];
+  const parts = [];
+
+  const award = listOf(terms.award).filter((c) => c && isNumber(c.weight) && c.weight > 0);
+  if (award.length) {
+    const kinds = [["price", "awardPrice"], ["auto", "awardAuto"], ["judgement", "awardJudgement"]];
+    const sum = (kind) => award.filter((c) => c.kind === kind).reduce((total, c) => total + c.weight, 0);
+    const total = award.reduce((all, c) => all + c.weight, 0);
+    const shares = kinds.map(([kind, key]) => ({ kind, key, weight: sum(kind) })).filter((share) => share.weight > 0);
+    parts.push(el("h3", { text: t("awardTitle") }));
+    /* La barra solo tiene sentido si los pesos son un reparto de 100 */
+    if (Math.abs(total - 100) < 0.5) {
+      parts.push(el("div", { class: "split", role: "img", "aria-label": shares.map((s) => t(s.key) + " " + percentText(s.weight)).join(", ") },
+        shares.map((s) => el("i", { class: "kind-" + s.kind, style: { "--w": s.weight + "%" } }))));
+      parts.push(el("div", { class: "legend" }, shares.map((s) => el("span", { class: "kind-" + s.kind, text: t(s.key) + " " + percentText(s.weight) }))));
+    }
+    parts.push(el("ul", { class: "lines" }, award.map((c) => el("li", {}, [
+      el("span", { text: c.text || t(c.kind === "price" ? "awardPrice" : c.kind === "judgement" ? "awardJudgement" : "awardAuto") }),
+      el("span", { class: "num", text: Math.abs(total - 100) < 0.5 ? percentText(c.weight) : decimal(c.weight) }),
+    ]))));
+    if (terms.per_lot && isNumber(terms.lots)) parts.push(el("p", { class: "reading-note", text: t("perLot", { n: terms.lots }) }));
+  }
+
+  const solvency = listOf(terms.solvency).filter((c) => c && (c.text || isNumber(c.threshold)));
+  if (solvency.length) {
+    parts.push(el("h3", { text: t("solvencyTitle") }));
+    parts.push(el("ul", { class: "lines" }, solvency.map((c) => el("li", {}, [
+      el("span", {}, [el("small", { text: t(c.kind === "economic" ? "solvEconomic" : "solvTechnical") }), el("span", { text: c.text || "" })]),
+      isNumber(c.threshold) && el("span", { class: "num", text: t("threshold", { n: decimal(c.threshold) }) }),
+    ]))));
+  }
+
+  const cells = [];
+  const cell = (key, value) => cells.push(el("div", {}, [el("dt", { text: t(key) }), el("dd", { text: value })]));
+  const duration = terms.duration;
+  if (duration && isNumber(duration.value)) {
+    const unitKey = { MON: "unitMON", DAY: "unitDAY", ANN: "unitANN" }[duration.unit];
+    cell("duration", unitKey ? t(unitKey, { n: decimal(duration.value) }) : decimal(duration.value) + " " + (duration.unit || ""));
+  }
+  if (isNumber(terms.lots)) cell("lots", integer(terms.lots));
+  const guaranteeKeys = { final: "guaranteeFinal", provisional: "guaranteeProvisional", special: "guaranteeSpecial" };
+  for (const g of listOf(terms.guarantees)) {
+    if (!g || !guaranteeKeys[g.kind]) continue;
+    const value = isNumber(g.rate) ? percentText(g.rate) : isNumber(g.amount) ? money(g.amount, "€") : null;
+    if (value) cell(guaranteeKeys[g.kind], value);
+  }
+  const codes = listOf(terms.classification).filter((code) => typeof code === "string");
+  if (codes.length) cell("classification", codes.join(", "));
+  if (cells.length) parts.push(el("dl", { class: "facts four" }, cells));
+
+  const documents = listOf(terms.documents).filter((doc) => doc && /^https:\/\//.test(doc.url || ""));
+  if (documents.length) {
+    parts.push(el("h3", { text: t("docsTitle") }));
+    parts.push(el("div", { class: "docs" }, documents.map((doc) => el("a", { href: safeUrl(doc.url), target: "_blank", rel: "noopener noreferrer" }, [
+      el("span", { text: doc.kind === "pcap" ? t("docPcap") : doc.kind === "ppt" ? t("docPpt") : (doc.name || t("docsTitle")) }),
+      el("span", { class: "arrow", "aria-hidden": "true", text: "\u2197" }),
+    ]))));
+  }
+
+  if (!parts.length) return [];
+  return [
+    el("h2", { class: "rise", style: { "--i": 4 }, text: t("termsTitle") }),
+    el("p", { class: "origin rise", style: { "--i": 4 }, text: t("termsOrigin") }),
+    el("div", { class: "rise", style: { "--i": 4 } }, parts),
+  ];
+}
+
+/* Lo que la IA leyo en el pliego. Cada dato va con la frase del pliego y su pagina. */
+function readingSection(tender) {
+  const reading = tender.pliego;
+  const pcap = pcapOf(tender);
+  if (!reading && !pcap) return [];
+  const head = [
+    el("h2", { class: "rise", style: { "--i": 5 }, text: t("readingTitle") }),
+  ];
+  const stateBox = (key) => head.concat([el("p", { class: "reading-state rise", style: { "--i": 5 }, text: t(key) })]);
+  if (!reading) return stateBox("readingPending");
+  if (reading.status === "no_text") return stateBox("readingNoText");
+  if (reading.status === "unreadable") return stateBox("readingUnreadable");
+  if (reading.status === "no_passages") return stateBox("readingNoPassages");
+  const facts = readingFacts(tender);
+  if (!facts) return stateBox("readingEmpty");
+
+  const docUrl = safeUrl(reading.doc_url);
+  const annexUrl = facts.annex && typeof facts.annex === "object" ? safeUrl(facts.annex.url) : "#";
+  const claim = (key, value, extra, fact) => {
+    /* Un dato que sale del anexo dice que es del anexo y enlaza al anexo */
+    const annex = fact.doc === "annex";
+    const url = annex ? annexUrl : docUrl;
+    return el("div", { class: "claim" }, [
+      el("div", { class: "k", text: t(key) }),
+      el("div", { class: "v" }, [el("span", { text: value }), extra && el("small", { text: extra })]),
+      fact.quote && el("blockquote", { text: fact.quote }),
+      el("div", { class: "src" }, [
+        isNumber(fact.page) && el("span", { text: t(annex ? "quotePageAnnex" : "quotePage", { n: fact.page }) }),
+        url !== "#" && el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: t(annex ? "openAnnex" : "openDoc") + " \u2197" }),
+      ]),
+    ]);
+  };
+  /* Importe en euros si el pliego lo escribe. Si escribe un multiplo, el multiplo y la cuenta hecha por el codigo */
+  const amount = (fact) => {
+    if (isNumber(fact.eur)) return [money(fact.eur, "€"), null];
+    if (isNumber(fact.times)) {
+      return [t("timesValue", { n: decimal(fact.times) }), isNumber(fact.computed_eur) ? t("computed", { eur: money(fact.computed_eur, "€") }) : null];
+    }
+    return [null, null];
+  };
+  const claims = [];
+  if (facts.no_solvency && facts.no_solvency.quote) {
+    claims.push(claim("factSolvency", t("solvencyNotRequired"), null, facts.no_solvency));
+  }
+  const turnover = facts.annual_turnover;
+  if (turnover) {
+    const [value, extra] = amount(turnover);
+    if (value) claims.push(claim("factTurnover", value, extra, turnover));
+  }
+  const similar = facts.similar_work;
+  if (similar) {
+    const [value, extra] = amount(similar);
+    const years = isNumber(similar.years) ? t("inYears", { n: similar.years }) : null;
+    if (value) claims.push(claim("factSimilar", value, [extra, years].filter(Boolean).join(" · ") || null, similar));
+  }
+  const classification = facts.classification;
+  if (classification) {
+    const codes = listOf(classification.codes).filter((code) => code && code.group && code.subgroup)
+      .map((code) => [code.group, code.subgroup, code.category].filter(Boolean).join("-")).join(", ");
+    const status = classification.required === true ? t("classRequired") : classification.required === false ? t("classNotRequired") : t("classOptional");
+    claims.push(claim("factClassification", codes ? status + ": " + codes : status, null, classification));
+  }
+  const visit = facts.site_visit;
+  if (visit && (visit.status === "mandatory" || visit.status === "optional")) {
+    claims.push(claim("factVisit", t(visit.status === "mandatory" ? "visitMandatory" : "visitOptional"), null, visit));
+  }
+  for (const other of listOf(facts.other)) {
+    if (other && other.text) claims.push(claim("factOther", other.text, null, other));
+  }
+
+  const notes = [];
+  if (reading.read_at) {
+    notes.push(t("readingMeta", { date: dateText(reading.read_at), model: reading.model || "IA", pages: isNumber(reading.pages) ? reading.pages : "-" }));
+  }
+  if (isNumber(facts.dropped) && facts.dropped > 0) notes.push(t("readingDropped", { n: facts.dropped }));
+  return head.concat([
+    el("p", { class: "origin rise", style: { "--i": 5 }, text: t("readingOrigin") }),
+    el("div", { class: "claims rise", style: { "--i": 5 } }, claims),
+    notes.length > 0 && el("p", { class: "reading-note rise", style: { "--i": 5 }, text: notes.join(" ") }),
+  ]);
 }
 
 /* --- Mercado: que compra hoy el sector publico --- */
@@ -2108,7 +2518,7 @@ function viewMarket() {
   };
   /* Al pulsar una barra se abre la lista con ese filtro puesto */
   const openList = (changes) => () => {
-    state.filters = Object.assign({ label: "all", country: "", technology: "", q: "" }, changes);
+    state.filters = Object.assign({ label: "all", country: "", technology: "", q: "", read: false }, changes);
     state.shown = PAGE;
     location.hash = "#/licitaciones";
   };
@@ -2203,6 +2613,13 @@ function viewMethod() {
         el("p", { class: "note", text: t("evalLead", { n: exam.sample }) }),
         el("div", { class: "versus" }, [versus("technology"), versus("scope")]),
       ]),
+    ]),
+
+    el("div", { class: "section-head" }, [el("h2", { text: t("pliegosTitle") })]),
+    el("p", { class: "page-lead", text: t("pliegosLead") }),
+    el("div", { class: "duo" }, [
+      el("section", { class: "glass card" }, [bullets(["pliego1", "pliego2", "pliego3", "pliego4"])]),
+      el("section", { class: "card" }, [el("h2", { text: t("pliegoLimitsTitle") }), bullets(["pliegoLimit1", "pliegoLimit2", "pliegoLimit3", "pliegoLimit4", "pliegoLimit5"])]),
     ]),
 
     el("div", { class: "duo" }, [

@@ -2,7 +2,7 @@
 Punto de entrada unico del proyecto.
 
     radar demo       arranca el dashboard con datos de demostracion
-    radar run        descarga, limpia, guarda y extrae hechos con IA
+    radar run        descarga, limpia, guarda, lee pliegos y extrae hechos con IA
     radar serve      arranca el dashboard
     radar export     escribe el CSV para Power BI
     radar snapshot   guarda la base actual como datos de demostracion
@@ -66,6 +66,9 @@ def build_parser() -> argparse.ArgumentParser:
                      help="paginas de TED a descargar, 100 licitaciones cada una")
     run.add_argument("--max-ai", type=int, default=100,
                      help="maximo de licitaciones a enviar a la IA")
+    run.add_argument("--max-pliegos", type=int, default=5,
+                     help="maximo de pliegos de PLACSP que lee la IA (uno gasta la cuota de "
+                          "unas tres licitaciones); 0 = no leer ninguno")
     run.add_argument("--placsp-days", type=int, default=30,
                      help="dias hacia atras que se descargan de PLACSP la primera vez "
                           "(despues solo lo nuevo); 0 = no descargar PLACSP")
@@ -237,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "run":
         stats = run_pipeline(max_pages=args.pages, max_ai_items=args.max_ai,
-                             placsp_days=args.placsp_days)
+                             placsp_days=args.placsp_days, max_pliegos=args.max_pliegos)
         # partial y skipped no son un fallo: los datos estan guardados o ya habia otra ejecucion
         return 1 if stats.get("status") == "failed" else 0
 
