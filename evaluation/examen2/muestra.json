@@ -1,0 +1,1394 @@
+{
+ "sample_date": "2026-12-03",
+ "profile": "epc_fotovoltaico",
+ "seed": 2026,
+ "prompt_version": "v2",
+ "population": 133,
+ "excluded": 24,
+ "tenders": [
+  {
+   "id": "796460-2026",
+   "title": "Spain – Electricity – Suministro de energía eléctrica período 2027-2028, en las instalaciones de la Mancomunidad de los Canales del Taibilla (Varios)",
+   "description": "El objeto del presente contrato es el de tramitar y llevar a cabo el suministro de energía eléctrica período 2027-2028, en las instalaciones de la Mancomunidad de los Canales del Taibilla.",
+   "country": "Spain",
+   "authority": "Comité Ejecutivo de la Mancomunidad de los Canales del Taibilla",
+   "deadline": "2026-12-15",
+   "budget_eur": 123516720.3,
+   "cpv_codes": [
+    "09310000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/796460-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "electricity_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "797783-2026",
+   "title": "Spain – Electrical services – Servicio de mantenimiento preventivo y correctivo en instalaciones eléctricas y servicios de extracción e introducción de bombas en sondeos gestionados por Aguasvira",
+   "description": "El mantenimiento de los elementos eléctricos de media y baja tensión en aceptables condiciones de funcionamiento y seguridad obliga a la realización de tareas preventivas que los conserven en condiciones similares a las de su entrega. Además estos equipos e instalaciones eléctricas cuando dejan de funcionar por diferentes motivos requiere de trabajos de mantenimiento correctivo, con el propósito de mantener su correcta operativa y cumplir con el objeto para el que han sido diseñados. Servicios de extracción e introducción de bombas en sondeos.",
+   "country": "Spain",
+   "authority": "Dirección Gerente de Aguas Vega Sierra Elvira, S.A.",
+   "deadline": "2026-12-16",
+   "budget_eur": 313212.0,
+   "cpv_codes": [
+    "71314100",
+    "45315500",
+    "45315600",
+    "50000000",
+    "50500000"
+   ],
+   "contract_nature": "services",
+   "link": "https://ted.europa.eu/en/notice/-/detail/797783-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "grid",
+    "scope": "maintenance"
+   }
+  },
+  {
+   "id": "803895-2026",
+   "title": "Portugal – Fuels – AQUISIÇÃO DE GASÓLEO A GRANEL E GASOLINA PARA O ANO DE 2027",
+   "description": "AQUISIÇÃO DE GASÓLEO A GRANEL E GASOLINA PARA O ANO DE 2027",
+   "country": "Portugal",
+   "authority": "Teramb-Empresa Municipal de Gestão e Valorização Ambiental da Ilha Terceira, EM",
+   "deadline": "2026-12-17",
+   "budget_eur": 361821.0,
+   "cpv_codes": [
+    "09100000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/803895-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "804641-2026",
+   "title": "France – Siteworks – ACCORD CADRE A BON DE COMMANDE ET MARCHES SUSBSEQUENT DE TRAVAUX POUR LE PATRIMOINE BATI DE LA VILLE",
+   "description": "ACCORD CADRE A BON DE COMMANDE ET MARCHES SUSBSEQUENT DE TRAVAUX POUR LE PATRIMOINE BATI DE LA VILLE",
+   "country": "France",
+   "authority": "Commune de Grigny",
+   "deadline": "2027-01-11",
+   "budget_eur": 6680000.0,
+   "cpv_codes": [
+    "45113000",
+    "45223220",
+    "45330000",
+    "09310000",
+    "45421000",
+    "45261210",
+    "45410000",
+    "44316500"
+   ],
+   "contract_nature": "works",
+   "link": "https://ted.europa.eu/en/notice/-/detail/804641-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "other",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "804817-2026",
+   "title": "France – Gas oils – Fourniture et livraison de gazole non routier",
+   "description": "Le présent marché est passé sous la forme d'un accord-cadre et concerne la fourniture et la livraison de gazole non routier sur les sites de transfert ou de traitement de déchets. Le démarrage est prévu en février 2027. Il s'agit d'un accord cadre à bons de commande sans minimum et avec un seuil quantitatif maximum annuel de 120 000 litres.",
+   "country": "France",
+   "authority": "trigone : Syndicat Mixte Départemental de Traitement des Ordures Ménagères et Assimilées du Gers (32)",
+   "deadline": "2026-12-18",
+   "budget_eur": null,
+   "cpv_codes": [
+    "09134000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/804817-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "805265-2026",
+   "title": "Italy – Electricity – FORNITURA DI ENERGIA ELETTRICA E DEI SERVIZI ANNESSI PER LE UNITÀ DI CONSUMO (POD) DI ATAC CIVITANOVA S.P.A UNIPERSONALE – PERIODO 01/02/2027 – 31/01/2029 (24 MESI)",
+   "description": "Procedura aperta nei Settori Speciali, ai sensi degli artt. 33, 71, 141 e 155 del D.Lgs. 36/2023, per l'affidamento a misura della fornitura di energia elettrica indicizzata al PUN (PUNh/PUNf) con aggiudicazione mediante asta elettronica al prezzo più basso",
+   "country": "Italy",
+   "authority": "ATAC CIVITANOVA SPA UNIPERSONALE",
+   "deadline": "2026-12-14",
+   "budget_eur": 3252761.0,
+   "cpv_codes": [
+    "09310000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/805265-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "electricity_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "805560-2026",
+   "title": "France – Electricity, heating, solar and nuclear energy – ACCORD CADRE 1-2026 - Acheminement et fourniture d’électricité Marché de Fournitures Courantes et Services - BORNE IRVE",
+   "description": "Le présent accord-cadre multi attributaire et les marchés subséquents afférents mono-attributaires ont pour objet l'acheminement et la fourniture d'électricité pour les bornes IRVE du groupement de commandes coordonné par le SDEF : - la fourniture en électricité des points de livraison dont la liste est présentée en annexe; - toutes prestations définies au présent CCP et tous services associés à la fourniture d'électricité ; - l'accès aux réseaux publics de transport et de distribution et leurs utilisations (dans le cadre d?un contrat unique) ; - les prestations annexes aux missions des Gestionnaires de Réseaux de Distribution (GRD) rassemblées dans les catalogues de prestations de chaque GRD. Groupement de commandes dont les membres, prenant part à cette consultation, sont listés en annexe 1 de l'acte d'engagement de l'accord-cadre et dont le coordonnateur est le Syndicat Départemental d'Energie et d'Equipement du Finistère (SDEF)",
+   "country": "France",
+   "authority": "Syndicat Départemental d'Energie du Finistère",
+   "deadline": "2026-12-18",
+   "budget_eur": null,
+   "cpv_codes": [
+    "09300000",
+    "09310000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/805560-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "electricity_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "806862-2026",
+   "title": "France – Gas oils – Achat de carburants pour la ville d'Annonay, le C.C.A.S. d'Annonay, Annonay Rhône agglo et le C.I.A.S. d'Annonay Rhône Agglo (Groupement de commandes)",
+   "description": "L'accord-cadre sera exécuté par l'émission de bons de commande. Les prestations sont réglées par des prix unitaires. Les montants estimatifs sont indicatifs et comprennent la totalité des périodes de reconduction. Durée de l'accord-cadre : deux ans reconductible 1 fois deux ans Montant maximum pour la période initiale : 365 000 euros HT. Montant maximum identique pour la période de reconduction",
+   "country": "France",
+   "authority": "Commune d'Annonay",
+   "deadline": "2026-12-18",
+   "budget_eur": 560000.0,
+   "cpv_codes": [
+    "09134000",
+    "30163100"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/806862-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "807016-2026",
+   "title": "France – Natural gas – Fourniture et acheminement de gaz naturel pour les bâtiments communaux",
+   "description": "Le marché a pour objet la fourniture et l'acheminement de gaz naturel aux points de livraison de la Ville de Gandrange dans le cadre d'un contrat unique : le titulaire assure, vis-à-vis de la Ville, l'accès et l'utilisation des réseaux de transport et de distribution, ainsi que les conditions standards de livraison.",
+   "country": "France",
+   "authority": "Mairie de Gandrange",
+   "deadline": "2026-12-17",
+   "budget_eur": null,
+   "cpv_codes": [
+    "09123000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/807016-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "gas_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "812520-2026",
+   "title": "France – Electrical-system repair services – Maintenance des équipements et des systèmes électriques du tunnel du Fréjus (MT1)",
+   "description": "Le marché (accord-cadre) porte sur les prestations suivantes : - Lot 1 (M1L1) : Maintenance courants forts Haute Tension (HT) - Lot 2 (M1L2) : Maintenance des équipements basse tension, d'éclairage et de signalisation (BT-ECL-SIG) - Lot 3 (M1L3) : Maintenance alimentation sans interruption (ASI) Chaque lot donnera lieu à un accord-cadre mono-attributaire à bons de commande avec fixation d'un montant annuel minimum et d'un montant annuel maximum conformément aux articles R. 2162-1 à R. 2162-6 et aux articles R. 2162-13 et R. 2162-14 du code de la commande publique. La description des prestations et leurs spécifications particulières sont indiquées dans le cahier des Clauses Techniques Particulières de chaque lot",
+   "country": "France",
+   "authority": "GEIE GEF",
+   "deadline": "2027-01-08",
+   "budget_eur": null,
+   "cpv_codes": [
+    "50116100",
+    "50324100",
+    "45315400",
+    "45315600"
+   ],
+   "contract_nature": "services",
+   "link": "https://ted.europa.eu/en/notice/-/detail/812520-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "grid",
+    "scope": "maintenance"
+   }
+  },
+  {
+   "id": "813327-2026",
+   "title": "Spain – Electricity – Suministro eléctrico 100% procedente de fuentes renovables (E-FER) para todos los puntos de consumo de la Universitat Jaume I de Castelló.",
+   "description": "Suministros y servicios cuyo valor estimado sea desde 221.000 euros",
+   "country": "Spain",
+   "authority": "Rectorado de la Universidad Jaume I",
+   "deadline": "2026-12-09",
+   "budget_eur": 8267614.41,
+   "cpv_codes": [
+    "09310000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/813327-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "electricity_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "814830-2026",
+   "title": "France – Structural shell work – TRAVAUX R+1C CIRCUIT D'URGENCE BLOC OBSTETRIQUE",
+   "description": "Le contrat comporte des tranches optionnelles définies au cahier des charges. Chaque lot fera l'objet d'une attribution séparée. Les prestations sont réglées par des prix forfaitaires",
+   "country": "France",
+   "authority": "CENTRE HOSPITALIER D'AUCH",
+   "deadline": "2026-12-11",
+   "budget_eur": null,
+   "cpv_codes": [
+    "45223220",
+    "44111400",
+    "45330000",
+    "09310000"
+   ],
+   "contract_nature": "works",
+   "link": "https://ted.europa.eu/en/notice/-/detail/814830-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "other",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "815071-2026",
+   "title": "France – Natural gas – Fourniture et acheminement de gaz naturel et services associés pour les besoins d'Hamaris et d'Ideha",
+   "description": "Fourniture et acheminement de gaz naturel et services associés pour les besoins d'Hamaris et Ideha",
+   "country": "France",
+   "authority": "IDELIANS",
+   "deadline": "2027-01-04",
+   "budget_eur": null,
+   "cpv_codes": [
+    "09123000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/815071-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "gas_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "817011-2026",
+   "title": "France – Natural gas – Marché public à prix unitaires à conclure pour la fourniture de gaz - CCI Bordeaux Gironde",
+   "description": "A conclure pour une durée de 3 ans En groupement avec le Campus du Lac",
+   "country": "France",
+   "authority": "CCI Bordeaux Gironde",
+   "deadline": "2026-12-22",
+   "budget_eur": null,
+   "cpv_codes": [
+    "09123000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/817011-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "gas_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "817111-2026",
+   "title": "France – Gas oils – Accord-cadre de fourniture de carburants et gasoil non routier",
+   "description": "Accord-cadre de fourniture de carburants et gasoil non routier",
+   "country": "France",
+   "authority": "MAIRIE DE LAMBESC",
+   "deadline": "2027-01-04",
+   "budget_eur": 360000.0,
+   "cpv_codes": [
+    "09134000",
+    "30163100",
+    "09134200"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/817111-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "817828-2026",
+   "title": "Spain – Gas oils – Contrato administrativo de suministro de Gasóleo “C” para instalaciones de calefacción de edificios municipales",
+   "description": "Contrato administrativo de suministro de Gasóleo “C” para instalaciones de calefacción de edificios municipales",
+   "country": "Spain",
+   "authority": "Alcaldía del Ayuntamiento de Ciudad Rodrigo",
+   "deadline": "2026-12-24",
+   "budget_eur": 291963.84,
+   "cpv_codes": [
+    "09134000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/817828-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "819094-2026",
+   "title": "Spain – Construction materials – Contratación de Suministros y Servicios a realizar por empresas colaboradoras necesarios para el ejecución por medios propios de obras del Programa PFEA 2026",
+   "description": "Contratación de Suministros y Servicios a realizar por empresas colaboradoras necesarios para el ejecución por medios propios de obras del Programa PFEA 2026, procedimiento abierto, único criterio de adjudicación",
+   "country": "Spain",
+   "authority": "Alcaldía del Ayuntamiento de Cabra",
+   "deadline": "2026-12-28",
+   "budget_eur": 983353.58,
+   "cpv_codes": [
+    "44110000",
+    "03450000",
+    "14212000",
+    "34928400",
+    "35113000",
+    "44114000",
+    "44163100",
+    "45000000",
+    "45233222",
+    "45315300",
+    "45316000",
+    "45330000",
+    "45421160",
+    "45500000",
+    "90514000"
+   ],
+   "contract_nature": "services,supplies,works",
+   "link": "https://ted.europa.eu/en/notice/-/detail/819094-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "other",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "820123-2026",
+   "title": "Portugal – Liquefied Petroleum Gas (LPG) – BA11 - FORNECIMENTO DE GASES DE PETRÓLEO LIQUEFEITOS (GPL), PARA A BASE AÉREA N.º 11, DURANTE O ANO DE 2027",
+   "description": "BA11 - FORNECIMENTO DE GASES DE PETRÓLEO LIQUEFEITOS (GPL), PARA A BASE AÉREA N.º 11, DURANTE O ANO DE 2027",
+   "country": "Portugal",
+   "authority": "Estado Maior da Força Aérea",
+   "deadline": "2026-12-23",
+   "budget_eur": 321127.5,
+   "cpv_codes": [
+    "09133000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/820123-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "820622-2026",
+   "title": "France – Fuels – Fourniture de combustible de chauffage",
+   "description": "L'accord-cadre sera exécuté par l'émission de bons de commande. Les prestations sont réglées par des prix unitaires. Le montant maximum annuel du marché est de 165 000 euro(s) HT soit 660 000 euro(s) HT sur la durée du marché La présente consultation concerne la fourniture de combustibles de chauffage (fioul)",
+   "country": "France",
+   "authority": "COMMUNE DE CHATEL",
+   "deadline": "2027-01-05",
+   "budget_eur": 660000.0,
+   "cpv_codes": [
+    "09100000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/820622-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "822562-2026",
+   "title": "Spain – Electricity – Suministro eléctrico de las instalaciones del Excmo. Ayuntamiento de Alhaurín el Grande. 2026",
+   "description": "Suministro eléctrico de las instalaciones del Excmo. Ayuntamiento de Alhaurín el Grande. 2026",
+   "country": "Spain",
+   "authority": "Alcaldía del Ayuntamiento de Alhaurín el Grande",
+   "deadline": "2026-12-24",
+   "budget_eur": 2653892.33,
+   "cpv_codes": [
+    "09310000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/822562-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "electricity_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "824271-2026",
+   "title": "France – Gas oils – Fourniture de carburants routiers, non routiers, combustibles et adjuvant",
+   "description": "Accord-cadre de fournitures, conclu sous la forme d'un accord-cadre à bons de commande, portant sur la fourniture et la livraison de carburants et produits associés (gazole routier, gazole non routier (GNR), HVO, essence sans plomb 95, AdBlue et fioul domestique). Accord-cadre conclu dans le cadre d'un groupement de commandes entre la Régie des remontées mécaniques de Chamrousse et la Commune de Chamrousse, avec allotissement par catégorie de produits. Les quantités sont estimatives et les commandes seront exécutées au fur et à mesure des besoins des membres du groupement",
+   "country": "France",
+   "authority": "REGIE REMONTEES MECANIQUES CHAMROUSSE",
+   "deadline": "2026-12-28",
+   "budget_eur": null,
+   "cpv_codes": [
+    "09134000",
+    "09134200",
+    "09134230",
+    "24957000",
+    "09130000",
+    "09135100"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/824271-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "825302-2026",
+   "title": "France – Construction materials and associated items – Fourniture et livraison de matériel et d'outillage pour les services de Carcassonne Agglo et Carcassonne Agglo Solidarité. Accord-cadre multi-attributaires à bons de commande avec minimum et maximum - montant minimum, d'une durée de 48 mois à compter de la notification",
+   "description": "Marché alloti - 6 lots",
+   "country": "France",
+   "authority": "CARCASSONNE AGGLO",
+   "deadline": "2027-01-15",
+   "budget_eur": 1228000.0,
+   "cpv_codes": [
+    "44100000",
+    "14210000",
+    "44115210",
+    "44316000",
+    "09310000",
+    "44510000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/825302-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "other",
+    "scope": "equipment"
+   }
+  },
+  {
+   "id": "825999-2026",
+   "title": "Spain – Gaseous fuels – Suministro de combustible Bio GNC para el funcionamiento de vehículos municipales.",
+   "description": "Los vehículos compactadores de recogida de residuos de la fracción de orgánica, necesitan combustible Bio GNC para sus funciones, por lo que es necesario el suministro de este combustible.",
+   "country": "Spain",
+   "authority": "Junta de Gobierno del Ayuntamiento de Dos Hermanas",
+   "deadline": "2026-12-28",
+   "budget_eur": 792000.0,
+   "cpv_codes": [
+    "09120000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/825999-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "826189-2026",
+   "title": "Spain – Diesel oil – Suministro de combustible de bajo contenido en azufre, para atender las necesidades de calefacción de diversos edificios del Ministerio de Agricultura, Pesca y Alimentación.",
+   "description": "Según lo establecido en los pliegos y anexos.",
+   "country": "Spain",
+   "authority": "Junta de Contratación del Ministerio de Agricultura, Pesca y Alimentación",
+   "deadline": "2027-01-04",
+   "budget_eur": 503517.72,
+   "cpv_codes": [
+    "09134100"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/826189-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "830886-2026",
+   "title": "France – Diesel fuel – Fourniture et livraison de carburant de type gasoil non routier (GNR) et d'additif pour les engins de la SAEML CYCLEA",
+   "description": "Le marché a pour objet la sélection d'un prestataire chargé d'assurer le réapprovisionnement de carburant (GNR) et d'additif pour les engins à moteur diesel (équipé de FAP) de la SAEML CYCLEA. Le prestataire retenu sera également chargé de l'installation du matériel nécessaire à l'approvisionnement sur site, ainsi que des opérations de maintenance associées.",
+   "country": "France",
+   "authority": "SAEML Cyclea",
+   "deadline": "2027-01-11",
+   "budget_eur": 400000.0,
+   "cpv_codes": [
+    "09134200",
+    "24951200",
+    "50324200",
+    "45259000",
+    "50000000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/830886-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "832823-2026",
+   "title": "Spain – Petrol – Contratación del suministro de combustible y servicio de lavado y de pago en peajes para la flota de vehículos del Banco de España.",
+   "description": "Suministro de combustible de automoción en estaciones de servicio, a abonar mediante tarjetas de pago de banda magnética o similar, así como el servicio complementario de lavado de vehículos tipo turismo y servicio de pago en peajes para la flota de vehículos del Banco de España, en todo el territorio nacional.",
+   "country": "Spain",
+   "authority": "Banco de España",
+   "deadline": "2026-12-29",
+   "budget_eur": 1056572.4,
+   "cpv_codes": [
+    "09132000",
+    "09134000",
+    "50112300",
+    "63712210"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/832823-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "832924-2026",
+   "title": "France – Construction work for buildings relating to leisure, sports, culture, lodging and restaurants – Reconstruction de la base vie Saussot à Belfort",
+   "description": "Chaque lot fera l'objet d'une attribution séparée. Les prestations sont réglées par des prix forfaitaires. La reconstruction de la base vie Saussot de Belfort. La démolition a fait l'objet d'un lot 1 - 25V022-01 déjà attribué",
+   "country": "France",
+   "authority": "Ville Belfort",
+   "deadline": "2026-12-07",
+   "budget_eur": 1509135.0,
+   "cpv_codes": [
+    "45212000",
+    "45112500",
+    "45223220",
+    "44142000",
+    "45261210",
+    "45421000",
+    "44112300",
+    "45262321",
+    "19522000",
+    "45442100",
+    "44316500",
+    "09310000",
+    "45331000",
+    "42414200"
+   ],
+   "contract_nature": "works",
+   "link": "https://ted.europa.eu/en/notice/-/detail/832924-2026",
+   "source": "TED-Europa",
+   "stratum": "candidate",
+   "weight": 1,
+   "ai": {
+    "technology": "other",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "833001-2026",
+   "title": "France – Electricity – Acheminement et fourniture d'électricité et services associés",
+   "description": "CAPBP Coordonnateur du groupement de commande ayant pour membres : La Communauté d'Agglomération Pau Béarn Pyrénées, la Ville de Pau, le Centre Communal d'Action Social de Pau (CCAS), le Syndicat Mixte Pau Béarn Pyrénées Mobilité (SMPBPM), le Syndicat Mixte pour le Traitement des Déchets ménagers et assimilés du Bassin Est (SMTD)- Valor Béarn, la Société Publique Locale Béarn Pyrénées Evènements, la Société Publique Locale Pau Béarn Pyrénées Restauration et la SPL d'Exploitation des Transports Publics Agglomération Paloise et le Tennis Club PAU. Accord cadre à marchés subséquents avec quantité maximale fixée à 94 GWh pour la période initiale et 94 GWh pour la période de reconduction. Il donnera lieu à la conclusion de marchés subséquents mono-attributaires. L'accord-cadre à marchés subséquent est attribué à un maximum de 6 opérateurs économiques (sous réserve d'un nombre d'offres suffisant). L'accord-cadre est conclu pour une durée de 3 ans à compter de la date de notification du contrat. L'accord-cadre est reconduit tacitement jusqu'à son terme. Le nombre de périodes de reconduction est fixé à 1. La durée de chaque période de reconduction est de 1 an. La durée maximale du contrat, toutes périodes confondues est de 4 ans. La date indiquée &amp;quot;A compter du 10/02/2027&amp;quot; est une date prévisionnelle",
+   "country": "France",
+   "authority": "CA PAU BEARN PYRENEES",
+   "deadline": "2027-01-14",
+   "budget_eur": null,
+   "cpv_codes": [
+    "09310000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/833001-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "electricity_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "833615-2026",
+   "title": "France – Energy-efficiency consultancy services – Maintenance optimisée et performance énergétique",
+   "description": "Le présent marché a pour objet de confier au titulaire les prestations de maintenance à mettre en oeuvre dans l'objectif de maintenir la performance énergétique des équipements en place. Le marché concerne la maintenance préventive et corrective qui permettra de maximiser la performance énergétique d'équipements.",
+   "country": "France",
+   "authority": "Centre Hospitalier Emile Durkheim",
+   "deadline": "2026-12-31",
+   "budget_eur": null,
+   "cpv_codes": [
+    "71314300"
+   ],
+   "contract_nature": "services",
+   "link": "https://ted.europa.eu/en/notice/-/detail/833615-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "efficiency",
+    "scope": "maintenance"
+   }
+  },
+  {
+   "id": "835508-2026",
+   "title": "France – Diesel fuel – Relance - accord-cadre de fourniture de carburants par cartes accréditives",
+   "description": "La présente consultation est relative à la relance du lot 2 de l'accord-cadre de fourniture de carburant par cartes accréditives 2026-2030, relatif à la mise en place d'un accord-cadre mono-attributaire sans minimum et avec maximum de fourniture de carburants par cartes accréditives. Appel d'offres ouvert - Article L2124-2 du Code de la commande publique. La consultation n'est pas allotie. Les besoins de la personne publique sont détaillés dans les pièces techniques. L'accord-cadre fait l'objet d'un groupement de commande entre la Ville de Villeneuve d'Ascq et le CCAS de Villeneuve d'Ascq. La durée de validité de l'accord-cadre est la période à l'intérieur de laquelle les bons de commande peuvent être émis. Elle débute au 01/03/2027 ou à défaut à la notification du marché et se termine le 28/02/2028",
+   "country": "France",
+   "authority": "Mairie de Villeneuve d'Ascq",
+   "deadline": "2026-12-31",
+   "budget_eur": null,
+   "cpv_codes": [
+    "09134200",
+    "09132100",
+    "30163100"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/835508-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "835928-2026",
+   "title": "Spain – Electricity – Suministro de energía eléctrica de origen cien por cien renovable para el edificio de la Asamblea Regional de Murcia",
+   "description": "Suministro de energía eléctrica de origen cien por cien renovable para el edificio de la Asamblea Regional de Murcia ,en los términos indicados en el pliego de prescripciones técnicas.",
+   "country": "Spain",
+   "authority": "Asamblea Regional de Murcia",
+   "deadline": "2026-12-31",
+   "budget_eur": 340558.92,
+   "cpv_codes": [
+    "09310000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/835928-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "electricity_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "836321-2026",
+   "title": "France – Restoration work – TRAVAUX DE RESTAURATION DU CLOS COUVERT, ASSAINISSEMENT ET RESTAURATION DES INTERIEURS DE L'EGLISE DE LA MADELEINE SISE A AIX-EN-PROVENCE (13LOTS)",
+   "description": "La présente consultation constitue la 4ème campagne de travaux de restauration de l'Église de la Madeleine depuis sa fermeture en 2006. Elle a pour objet d'achever la restauration du clos/couvert, de traiter l'assainissement de l'église affectée par des problèmes d'humidité et restaurer les intérieurs (hormis les décors et des objets immeubles en pierre, marbre et plâtre, traités dans un autre marché). Dans la perspective de la réouverture de l'édifice, il a été décidé de lancer les travaux de restauration de l'église et notamment : o Des travaux de réfection de certaines façades, toitures, cour arrière de l'édifice o La modification des cheminements et accès o La restauration et le réaménagement des locaux annexes à l'édifice o La restauration et ou réfection de l'ensemble des sols y compris la réalisation des assainissements o La restauration et/ou réfection de l'ensemble des élévations et voûtes. La consultation est décomposée en 13 lots. Cependant les lots 5, 6, 11 et 12 feront l'objet d'une consultation à part, conformément à l'article R2123-1 du CCP pour les marchés dits de &amp;quot;petits lots&amp;quot;. A l'exception du lot 10 de la présente consultation, le marché est séquencé en tranches : une tranche ferme et une ou deux ou trois tranches optionnelles selon les lots. Il s'agit de marchés ordinaires à prix forfaitaires, sauf pour le lot 2 qui est à prix mixtes avec une partie à prix global et forfaitaire et une partie à prix unitaires avec un montant maximum fixé sur la durée du marché",
+   "country": "France",
+   "authority": "Mairie d'Aix-en-Provence",
+   "deadline": "2026-12-14",
+   "budget_eur": 2236.0,
+   "cpv_codes": [
+    "45454100",
+    "45232410",
+    "45262100",
+    "45262500",
+    "45261000",
+    "45421000",
+    "45315000",
+    "45311200",
+    "45231112",
+    "32342410",
+    "45442121"
+   ],
+   "contract_nature": "works",
+   "link": "https://ted.europa.eu/en/notice/-/detail/836321-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "other",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "836625-2026",
+   "title": "Spain – Natural gas – Suministro de Gas Natural Canalizado (GNC) de la Excma. Diputación Provincial de Castellón",
+   "description": "Suministro de Gas Natural Canalizado (GNC) de la Excma. Diputación Provincial de Castellón",
+   "country": "Spain",
+   "authority": "Presidencia de la Diputación Provincial de Castellón",
+   "deadline": "2027-01-04",
+   "budget_eur": 648468.55,
+   "cpv_codes": [
+    "09123000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/836625-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "gas_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "837370-2026",
+   "title": "Spain – Gas oils – Gasóleo Embarcaciones",
+   "description": "Suministro sucesivo, por precio unitario, de gasóleo tipo B \"exento\" para las embarcaciones del Servicio de Guardacostas de Galicia de la Consellería del Mar",
+   "country": "Spain",
+   "authority": "Consellería del Mar",
+   "deadline": "2027-01-05",
+   "budget_eur": 503712.0,
+   "cpv_codes": [
+    "09134000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/837370-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "838690-2026",
+   "title": "Portugal – Natural gas – CPN (i) 166/2026/DICP - Fornecimento de gás natural canalizado às instalações do Município de Leiria, em regime de fornecimento contínuo",
+   "description": "CPN (i) 166/2026/DICP - Fornecimento de gás natural canalizado às instalações do Município de Leiria, em regime de fornecimento contínuo",
+   "country": "Portugal",
+   "authority": "Município de Leiria",
+   "deadline": "2026-12-30",
+   "budget_eur": 341696.0,
+   "cpv_codes": [
+    "09123000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/838690-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "gas_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "838720-2026",
+   "title": "Spain – Electricity – Suministro de energía eléctrica para equipamientos gestionados por la Sociedad Pública de Gestión y Promoción Turística y Cultural del Principado de Asturias, SAU",
+   "description": "suministro de energía eléctrica en Baja Tensión y Alta Tensión para el Museo Jurásico de Asturias, el Parque de la Prehistoria de Teverga , el Museo Etnográfico de Grandas de Salime Pepe el Ferreiro y la estación de bombeo del MUJA, equipamientos gestionados por la SPGP, por una compañía comercializadora de electricidad. Las característica del procedimiento y del contrato vienen definidas en los pliegos que rigen la presente licitación.",
+   "country": "Spain",
+   "authority": "Sociedad Pública de Gestión y Promoción Turística y Cultural del Principado de Asturias S.A.U.",
+   "deadline": "2027-01-04",
+   "budget_eur": 358088.13,
+   "cpv_codes": [
+    "09310000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/838720-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "electricity_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "839312-2026",
+   "title": "Italy – Gaseous fuels – PROCEDURA APERTA N. 29/2026, SUDDIVISA IN TRE LOTTI, PER L’AFFIDAMENTO DELLA FORNITURA DI METANO CNG PER MEZZO DI FUEL CARD PER GLI IMPIANTI DI COLLEFERRO, RIETI E TIVOLI",
+   "description": "PROCEDURA APERTA N. 29/2026, SUDDIVISA IN TRE LOTTI, DA ESPERIRSI MEDIANTE RICHIESTA DI OFFERTA IN BUSTA CHIUSA DIGITALE, GESTITA INTERAMENTE PER VIA TELEMATICA, DA AGGIUDICARSI CON IL CRITERIO DEL PREZZO PIÙ BASSO, AI SENSI DEGLI ARTT. 25, 108 COMMA 3, E 155 COMMA 3 LETT. C) DEL D.LGS. N. 36/2023 E S.M.I., PER L’AFFIDAMENTO DELLA FORNITURA DI METANO CNG PER MEZZO DI FUEL CARD PER GLI IMPIANTI DI COLLEFERRO, RIETI E TIVOLI – RUP DARIO MARCUCCI; DEC STEFANO SAVASTANO – CPV 09120000-6",
+   "country": "Italy",
+   "authority": "Cotral Spa – Compagnia dei Trasporti Laziali",
+   "deadline": "2027-01-21",
+   "budget_eur": 5487234.48,
+   "cpv_codes": [
+    "09120000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/839312-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "gas_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "839999-2026",
+   "title": "Italy – Electrical installation work of heating and other electrical building-equipment – Lavori di manutenzione ordinaria e straordinaria degli impianti di sicurezza ed elettrici delle sedi aziendali, inclusa la progettazione",
+   "description": "Lavori di manutenzione ordinaria e straordinaria degli impianti di sicurezza ed elettrici delle sedi aziendali, inclusa la progettazione",
+   "country": "Italy",
+   "authority": "RAP - Risorse Ambiente Palermo SpA",
+   "deadline": "2027-01-12",
+   "budget_eur": 871256.48,
+   "cpv_codes": [
+    "45315000",
+    "50711000",
+    "71322000"
+   ],
+   "contract_nature": "works",
+   "link": "https://ted.europa.eu/en/notice/-/detail/839999-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "grid",
+    "scope": "maintenance"
+   }
+  },
+  {
+   "id": "840057-2026",
+   "title": "Spain – Energy-efficiency consultancy services – Servicio de realización de auditorías energéticas y certificados energéticos, para las instalaciones y edificios del grupo de Ferrocarriles de la Generalitat de Cataluña (Ref:PO39/26)",
+   "description": "Servicio de realización de auditorías energéticas y certificados energéticos, para las instalaciones y edificios del grupo de Ferrocarriles de la Generalitat de Cataluña (Ref:PO39/26)",
+   "country": "Spain",
+   "authority": "Ferrocarrils de la Generalitat de Catalunya",
+   "deadline": "2027-01-25",
+   "budget_eur": null,
+   "cpv_codes": [
+    "71314300"
+   ],
+   "contract_nature": "services",
+   "link": "https://ted.europa.eu/en/notice/-/detail/840057-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "efficiency",
+    "scope": "consulting"
+   }
+  },
+  {
+   "id": "841790-2026",
+   "title": "Spain – Natural gas – Suministro de gas para el Hospital Universitario Central de Asturias y el Hospital Vital Alvarez Buylla de Mieres",
+   "description": "Suministro de gas para el Hospital Universitario Central de Asturias y el Hospital Vital Alvarez Buylla de Mieres",
+   "country": "Spain",
+   "authority": "Consejo de Administración de Gestión de Infraestructuras Sanitarias del Principado de Asturias, S.A.U.",
+   "deadline": "2026-12-16",
+   "budget_eur": 5706552.03,
+   "cpv_codes": [
+    "09123000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://ted.europa.eu/en/notice/-/detail/841790-2026",
+   "source": "TED-Europa",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "gas_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "PLACSP-21008118",
+   "title": "Suministro de combustible agrícola (gasóleo B) en la finca Dehesa de Tablares de la Diputación de Palencia",
+   "description": "",
+   "country": "Spain",
+   "authority": "Presidencia de la Diputación Provincial de Palencia",
+   "deadline": "2026-12-11",
+   "budget_eur": 57600.0,
+   "cpv_codes": [
+    "09134000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=a8uLOkOYYIMkJPJS%2BPS9vg%3D%3D",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "PLACSP-21008382",
+   "title": "Suministro de gasóleo bonificado para el generador del centro de interpretación del Parque Natural de la Sierra de Irta (Castellón)",
+   "description": "",
+   "country": "Spain",
+   "authority": "Valenciana d'Estrategies i Recursos per a la Sostenibilitat Ambiental, Sociedad Anónima",
+   "deadline": "2026-12-11",
+   "budget_eur": 41383.64,
+   "cpv_codes": [
+    "09134000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=Xr2WT8CwE67yoM4us5k4vw%3D%3D",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "PLACSP-21008687",
+   "title": "Sistema de Homologación de Proveedores para Suministro de aceites, lubricantes, grasas y fluidos industriales para ENSA",
+   "description": "",
+   "country": "Spain",
+   "authority": "Comité de Dirección de Equipos Nucleares S.A.",
+   "deadline": "2080-12-15",
+   "budget_eur": null,
+   "cpv_codes": [
+    "09211000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=Lc2DMHgY%2BrWP%2Bo96UAV7cQ%3D%3D",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "other",
+    "scope": "equipment"
+   }
+  },
+  {
+   "id": "PLACSP-21009112",
+   "title": "Centro De Transformación Y Cgbt Para Edificio En T Y P2N. Aeropuerto Adolfo Suárez Madrid-Barajas",
+   "description": "",
+   "country": "Spain",
+   "authority": "Aena. Dirección del Aeropuerto Adolfo Suárez Madrid-Barajas",
+   "deadline": "2026-12-15",
+   "budget_eur": 2941949.66,
+   "cpv_codes": [
+    "45315000"
+   ],
+   "contract_nature": "works",
+   "link": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=Pq%2FhKVGY8pR%2BF6L2uCfUWg%3D%3D",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "grid",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "PLACSP-21017454",
+   "title": "Suministro de electricidad para \"La Térmica Cultural\" de la Fundación Ciudad de la Energía-CIUDEN, F.S.P...",
+   "description": "",
+   "country": "Spain",
+   "authority": "Dirección General de la Fundación Ciudad de la Energía",
+   "deadline": "2026-12-14",
+   "budget_eur": 167606.38,
+   "cpv_codes": [
+    "09310000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=71W1QYpffGz10HRJw8TEnQ%3D%3D",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "electricity_supply",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "PLACSP-21017659",
+   "title": "Contratación del suministro de pellets para una instalación con biomasa en Las Navas del Marqués en la provincia de Ávila durante el año 2027.",
+   "description": "",
+   "country": "Spain",
+   "authority": "Sociedad Pública de Infraestructuras y Medio Ambiente de Castilla y León S.A.",
+   "deadline": "2026-12-14",
+   "budget_eur": 91080.0,
+   "cpv_codes": [
+    "09111400"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=QLYX7kvs4cKqb7rCcv76BA%3D%3D",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "PLACSP-21017774",
+   "title": "Contrato de obras de sustitución de energía renovable en el Centro Municipal de Deportes de Cullera",
+   "description": "",
+   "country": "Spain",
+   "authority": "Alcaldía del Ayuntamiento de Cullera",
+   "deadline": "2026-12-14",
+   "budget_eur": 78512.39,
+   "cpv_codes": [
+    "45315000",
+    "42512000",
+    "45331000",
+    "45331220"
+   ],
+   "contract_nature": "works",
+   "link": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=aTzfoWxmzNpSYrkJkLlFdw%3D%3D",
+   "source": "PLACSP",
+   "stratum": "candidate",
+   "weight": 1,
+   "ai": {
+    "technology": "solar_pv",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "PLACSP-21018082",
+   "title": "Instalación fotovoltaica de autoconsumo colectivo sin acumulación en el Polideportivo Municipal de Puebla del Maestre",
+   "description": "",
+   "country": "Spain",
+   "authority": "Alcaldía del Ayuntamiento de Puebla del Maestre",
+   "deadline": "2026-12-15",
+   "budget_eur": 78223.7,
+   "cpv_codes": [
+    "45315600",
+    "45261215"
+   ],
+   "contract_nature": "works",
+   "link": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=vw%2BipDmXNDVrhBlEHQFSKA%3D%3D",
+   "source": "PLACSP",
+   "stratum": "candidate",
+   "weight": 1,
+   "ai": {
+    "technology": "solar_pv",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "PLACSP-21027035",
+   "title": "Obra civil de acometida para pabellón polideportivo cubierto en parcela deportiva de Sevilla Este, desvío de línea eléctrica de media tensión. Acometida eléctrica y C.T. C/ Doctor Miguel Sarmiento S/N",
+   "description": "",
+   "country": "Spain",
+   "authority": "Consejo de Gobierno del Instituto Municipal de Deportes del Ayuntamiento de Sevilla",
+   "deadline": "2026-12-20",
+   "budget_eur": 285889.16,
+   "cpv_codes": [
+    "45315500",
+    "45317200"
+   ],
+   "contract_nature": "works",
+   "link": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=af%2BfWbSiUNI7%2B9FIQYNjeQ%3D%3D",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "grid",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "PLACSP-21027427",
+   "title": "Suministro artículos variados.",
+   "description": "",
+   "country": "Spain",
+   "authority": "Comité Central de Compras de Navantia S.A., S.M.E.",
+   "deadline": "2027-01-19",
+   "budget_eur": 465671.04,
+   "cpv_codes": [
+    "35100000",
+    "39500000",
+    "18100000",
+    "44500000",
+    "19500000",
+    "33100000",
+    "39200000",
+    "44600000",
+    "18400000",
+    "24000000",
+    "32000000",
+    "34000000",
+    "39700000",
+    "42000000",
+    "09100000",
+    "39100000",
+    "03419100",
+    "09210000",
+    "18800000",
+    "30000000",
+    "31000000",
+    "38000000",
+    "44000000",
+    "14000000",
+    "22000000",
+    "33700000",
+    "37000000",
+    "33793000",
+    "39830000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=N0jl8%2BC31B%2FI8aL3PRS10Q%3D%3D",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "other",
+    "scope": "equipment"
+   }
+  },
+  {
+   "id": "PLACSP-AG-20985095",
+   "title": "L'objecte del contracte és l'execució de les obres corresponents al Projecte bàsic i executiu de rehabilitació parcial de millora energètica del Casal Municipal de Sarroca de Lleida, situat a la plaça Nova, número 2, de Sarroca de Lleida, d'acord amb la documentació tècnica redactada per l'arquitecta Pilar Revés Ballesté el setembre de 2025.",
+   "description": "",
+   "country": "Spain",
+   "authority": "Ajuntament de Sarroca de Lleida",
+   "deadline": "2026-12-15",
+   "budget_eur": 249412.32,
+   "cpv_codes": [
+    "09331200",
+    "45454100"
+   ],
+   "contract_nature": "works",
+   "link": "https://contractaciopublica.cat/ca/detall-publicacio/eac0585a-bf66-4972-951f-149a6396f40f/300955119",
+   "source": "PLACSP",
+   "stratum": "candidate",
+   "weight": 1,
+   "ai": {
+    "technology": "efficiency",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "PLACSP-AG-20997491",
+   "title": "Servei de realització de 120 auditories energètiques en llars en situació o risc de vulnerabilitat energètica i habitacional de la demarcació de Girona, en el marc del Programa d’Estalvi Energètic i Pobresa Energètica impulsat pel Servei d’Habitatge de la Diputació de Girona, d’acord amb els requisits i les condicions que es detallen en el plec de prescripcions tècniques. El servei comprèn les visites als habitatges, el monitoratge i l’anàlisi dels consums, l’assessorament tarifari i sobre hàbits de consum, la identificació de mesures de millora i la instal·lació d’elements de baix cost facilitats per la Diputació, així com l’elaboració dels informes i les tasques de coordinació i seguiment previstes en el plec de prescripcions tècniques, amb la finalitat de reduir la despesa en subministraments i millorar l’eficiència energètica i les condicions de confort de les llars. L’execució de l’objecte d’aquest contracte comporta, per part del contractista, l’accés i el tractament de dades de caràcter personal de les persones beneficiàries del servei d’auditories energètiques en llars en situació o risc de vulnerabilitat energètica i habitacional. En aquest marc, el contractista accedirà a dades de les quals són responsables els ajuntaments participants en el Programa d’Estalvi Energètic i Pobresa Energètica, impulsat per la Diputació de Girona, d’acord amb els acords i protocols establerts entre la Diputació de Girona i els ajuntaments.",
+   "description": "",
+   "country": "Spain",
+   "authority": "Diputació de Girona",
+   "deadline": "2026-12-10",
+   "budget_eur": 190800.0,
+   "cpv_codes": [
+    "71314300"
+   ],
+   "contract_nature": "services",
+   "link": "https://contractaciopublica.cat/ca/detall-publicacio/dd689eda-711e-482b-bf28-1a1c38b21155/300940006",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "efficiency",
+    "scope": "consulting"
+   }
+  },
+  {
+   "id": "PLACSP-AG-20997502",
+   "title": "Suministro de gasóleo para maquinaria de Garbiker A.B. M.P., SA.",
+   "description": "",
+   "country": "Spain",
+   "authority": "GARBIKER-Director/a gerente",
+   "deadline": "2027-01-12",
+   "budget_eur": 200000.0,
+   "cpv_codes": [
+    "09130000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://www.contratacion.euskadi.eus/webkpe00-kpeperfi/es/contenidos/anuncio_contratacion/expgebizkaia3694951/es_doc/index.html",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "fuels",
+    "scope": "commodity"
+   }
+  },
+  {
+   "id": "PLACSP-AG-21014898",
+   "title": "Substitució dels muntants elèctrics de baixa tensió que donen servei als espais de la part vella de la Facultat de Química, costat Diagonal, i la reforma parcial del quadre elèctric general de baixa tensió amb l’objectiu de millorar la seva funcionalitat, el seu manteniment i la seva seguretat, d’acord amb el que es descriu en el projecte executiu, aprovat en data 29 de juliol de 2026.",
+   "description": "",
+   "country": "Spain",
+   "authority": "Universitat de Barcelona",
+   "deadline": "2026-12-23",
+   "budget_eur": 537190.02,
+   "cpv_codes": [
+    "45315600"
+   ],
+   "contract_nature": "works",
+   "link": "https://contractaciopublica.cat/ca/detall-publicacio/fcddcb46-bfe6-46a6-ab6e-a20223659dc5/300954299",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "grid",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "PLACSP-AG-21021384",
+   "title": "Contractació de les obres d'un pàrquing municipal sostenible amb energia solar amb emmagatzematge i càrrega per a vehicles elèctrics",
+   "description": "",
+   "country": "Spain",
+   "authority": "Ajuntament de Garcia",
+   "deadline": "2026-12-17",
+   "budget_eur": 459610.34,
+   "cpv_codes": [
+    "45223300",
+    "45223100",
+    "45310000",
+    "45315300"
+   ],
+   "contract_nature": "works",
+   "link": "https://contractaciopublica.cat/ca/detall-publicacio/b402d314-f15e-41d9-88f0-9aa755541b4d/300956227",
+   "source": "PLACSP",
+   "stratum": "candidate",
+   "weight": 1,
+   "ai": {
+    "technology": "solar_pv",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "PLACSP-AG-21025905",
+   "title": "Contracte mixt del subministrament i obres per a la implantació d’una instal·lació solar fotovoltaica de 50 kwn a la llar d’infants els Trapelles de Porqueres",
+   "description": "",
+   "country": "Spain",
+   "authority": "Ajuntament de Porqueres",
+   "deadline": "2026-12-15",
+   "budget_eur": 62064.66,
+   "cpv_codes": [
+    "09332000",
+    "09331200"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://contractaciopublica.cat/ca/detall-publicacio/7242dce6-9b96-4722-87fd-cbb7e092aa2f/300955340",
+   "source": "PLACSP",
+   "stratum": "candidate",
+   "weight": 1,
+   "ai": {
+    "technology": "solar_pv",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "PLACSP-AG-21038393",
+   "title": "Instal·lació solar fotovoltaica",
+   "description": "",
+   "country": "Spain",
+   "authority": "Ajuntament de Vilallonga de Ter",
+   "deadline": "2026-12-23",
+   "budget_eur": 36831.68,
+   "cpv_codes": [
+    "09332000"
+   ],
+   "contract_nature": "supplies",
+   "link": "https://contractaciopublica.cat/ca/detall-publicacio/bc2010f6-bf31-48ab-b4bb-9b9d6b72f9ec/300956423",
+   "source": "PLACSP",
+   "stratum": "candidate",
+   "weight": 1,
+   "ai": {
+    "technology": "solar_pv",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "PLACSP-AG-21038400",
+   "title": "Obres de substitució / instal·lació de transformadors a la Subestació de Sarrià, al CT de Castellbell i el Vilar, i al CT de Volpelleres de Ferrocarrils de la Generalitat de Catalunya (Ref. POS155/26)",
+   "description": "",
+   "country": "Spain",
+   "authority": "Ferrocarrils de la Generalitat de Catalunya",
+   "deadline": "2027-01-05",
+   "budget_eur": 184404.41,
+   "cpv_codes": [
+    "45315400"
+   ],
+   "contract_nature": "works",
+   "link": "https://contractaciopublica.cat/ca/detall-publicacio/620625b5-09b1-4c17-9b1b-8c0f5758db1b/300957104",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "grid",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "PLACSP-AG-21038554",
+   "title": "Obras de remodelación, automatización, digitalización e integración en el sistema de telecontrol de los sistemas de control de las minicentrales eléctricas de Canal de Isabel II, S.A., M.P.",
+   "description": "",
+   "country": "Spain",
+   "authority": "Canal de Isabel II, S.A.",
+   "deadline": "2026-12-21",
+   "budget_eur": 2652358.0,
+   "cpv_codes": [
+    "45315100",
+    "48921000",
+    "45310000",
+    "38810000",
+    "45317100",
+    "32400000",
+    "48150000",
+    "31682210"
+   ],
+   "contract_nature": "works",
+   "link": "https://contratos-publicos.comunidad.madrid/contrato-publico/obras-remodelacion-automatizacion-digitalizacion-e-integracion-sistema-telecontrol",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "grid",
+    "scope": "build"
+   }
+  },
+  {
+   "id": "PLACSP-AG-21048293",
+   "title": "Gestionar davant del operador de mercat les actualitzacions de totes les previsons dels actius de consum i generació per garantir que la posició de mercat és igual a la ultima versió de previsions.",
+   "description": "",
+   "country": "Spain",
+   "authority": "Energies Renovables Públiques de Catalunya, SAU",
+   "deadline": "2026-12-16",
+   "budget_eur": 59900.0,
+   "cpv_codes": [
+    "71314200"
+   ],
+   "contract_nature": "services",
+   "link": "https://contractaciopublica.cat/ca/detall-publicacio/d686782b-ca09-4100-b966-988ebcf4fefd/300958413",
+   "source": "PLACSP",
+   "stratum": "random",
+   "weight": 2.3773584905660377,
+   "ai": {
+    "technology": "other",
+    "scope": "consulting"
+   }
+  }
+ ]
+}
