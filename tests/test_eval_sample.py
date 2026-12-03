@@ -194,3 +194,25 @@ def test_population_ignores_extractions_of_an_older_prompt(two_solar_ten_diesel)
     db.save_extractions([{**extraction("OLD", "solar_pv", "build"), "prompt_version": "v-anterior"}])
     sample = sample_of(n=20)
     assert "OLD" not in by_id(sample) and sample["population"] == 12
+
+
+# --- Un examen nuevo: otras licitaciones, y de que fuente viene cada una ---
+
+def test_excluded_ids_stay_out_of_the_sample_and_of_the_population(two_solar_ten_diesel):
+    # Un examen nuevo no repite las licitaciones de uno anterior: el prompt ya se ajusto con ellas
+    sample = build_sample(EPC, COUNTRIES, n=5, seed=1, today=TODAY, exclude=("S1", "D00", "D01", "NO-EXISTE"))
+    ids = set(by_id(sample))
+    assert not ids & {"S1", "D00", "D01"} and "S2" in ids
+    assert sample["population"] == 9
+    assert sample["excluded"] == 3          # las que estaban en la poblacion; "NO-EXISTE" no cuenta
+
+
+def test_sample_without_exclusions_says_zero(two_solar_ten_diesel):
+    assert sample_of()["excluded"] == 0
+
+
+def test_sample_keeps_the_data_source_of_each_tender():
+    db.insert_tenders([tender("T1", source="TED-Europa"), tender("P1", source="PLACSP")])
+    db.save_extractions([extraction("T1"), extraction("P1")])
+    tenders = by_id(sample_of())
+    assert (tenders["T1"]["source"], tenders["P1"]["source"]) == ("TED-Europa", "PLACSP")

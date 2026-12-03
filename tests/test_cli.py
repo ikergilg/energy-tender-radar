@@ -227,3 +227,20 @@ def test_restore_does_not_touch_a_database_with_data(monkeypatch, tmp_path, caps
     monkeypatch.setattr(cli, "load_demo", lambda path: False)
     assert cli.main(["restore", "--from", str(tmp_path / "estado.json")]) == 0
     assert "no se ha cargado" in capsys.readouterr().out
+
+
+def test_label_sheet_leaves_out_the_tenders_of_an_earlier_exam(two_tenders, tmp_path, capsys):
+    import json
+    earlier = tmp_path / "anterior"
+    earlier.mkdir()
+    (earlier / "muestra.json").write_text(json.dumps({"tenders": [{"id": "D"}]}), encoding="utf-8")
+    assert cli.main(["label-sheet", "--dir", str(two_tenders), "--exclude-from", str(earlier)]) == 0
+    sample = json.loads((two_tenders / "muestra.json").read_text(encoding="utf-8"))
+    assert [tender["id"] for tender in sample["tenders"]] == ["S"]
+    assert "1 de un examen anterior" in capsys.readouterr().out
+
+
+def test_label_sheet_needs_the_earlier_exam_to_exist(two_tenders, tmp_path, capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["label-sheet", "--dir", str(two_tenders), "--exclude-from", str(tmp_path / "no-existe")])
+    assert "no-existe" in capsys.readouterr().err

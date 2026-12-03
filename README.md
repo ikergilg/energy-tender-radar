@@ -120,11 +120,64 @@ company outside these 11 technologies cannot describe itself well.
 
 ## Evaluation
 
-How often is the LLM right? The radar is measured on 60 tenders against
-reference labels. Next to it goes a rule with no LLM, which only looks at the
-CPV code. If that rule were just as good, the LLM would be useless.
+How often is the LLM right? The radar is measured against reference labels.
+Next to it goes a rule with no LLM, which only looks at the CPV code. If that
+rule were just as good, the LLM would be useless.
 
-The exam ran twice on the same 60 tenders: first with prompt v1, then with
+There are two exams, of 60 tenders each.
+
+### Exam 2: tenders the prompt has never seen
+
+Prompt v2 was tuned on the tenders of exam 1, so that number was optimistic.
+Exam 2 uses 60 other tenders: 40 from TED and 20 from PLACSP, the Spanish
+source. None of them was used to write the prompt.
+
+| Measure | LLM, prompt v2 | CPV rule |
+| --- | --- | --- |
+| Technology correct | 97% (58 of 60) | 77% (44 of 60) |
+| Scope correct | 98% (59 of 60) | 84% (50 of 60) |
+
+The LLM, by data source:
+
+| Source | Technology correct | Scope correct |
+| --- | --- | --- |
+| TED | 97% (39 of 40) | 97% (39 of 40) |
+| PLACSP | 97% (19 of 20) | 100% (20 of 20) |
+
+What exam 2 says:
+
+- **The facts hold on new tenders.** The LLM does not read PLACSP worse than
+  TED, although PLACSP gives it little more than a title.
+- **The "fit" label failed for the solar EPC, and the cause is the score, not
+  the LLM.** The radar marked 5 tenders as a fit. The reference accepts 1.
+  Three of the four false alarms are small solar jobs, from 37,000 to 78,000
+  EUR, for a company that looks for 300,000 EUR or more. The contract size is
+  worth 15 points of 100, so a tender far below the minimum still reaches
+  "fit". TED never showed this, because its tenders are large. This is the
+  next thing to fix.
+- The LLM made three mistakes. Works of "renewable energy" in a sports centre
+  came out as solar, and the CPV codes say air conditioning: this is the
+  fourth false alarm. Bio-CNG for vehicles came out as fuel, and the
+  definitions say gas. Supplies for works that a council does with its own
+  staff came out as a build.
+
+Limits of exam 2:
+
+- It only uses tenders that the LLM had already read with prompt v2: 133 of
+  about 330 open in the four countries. The daily job reads the newest first,
+  so the sample leans to recent tenders.
+- The reference labels come from a second model, the same assistant that
+  wrote the prompt. It disagreed with the radar on 4 tenders, and changed its
+  own answer on 1 of them after seeing the radar's.
+- Only 1 tender is a real fit. "1 of 5" is the fact; a percentage of it means
+  little.
+- In the reference, a tender with an amount far outside the profile's range
+  is not a fit. That rule is the labeller's, and nobody with tender
+  experience has checked it.
+
+### Exam 1: prompt v1 against prompt v2
+
+The first exam ran twice on the same 60 TED tenders: with prompt v1, and with
 prompt v2, which was written to fix the mistakes of v1.
 
 | Measure | LLM, prompt v2 | LLM, prompt v1 | CPV rule |
@@ -134,19 +187,17 @@ prompt v2, which was written to fix the mistakes of v1.
 | "Fit" for the solar EPC profile: precision | 100% (4 of 4) | 60% (3 of 5) | 25% (1 of 4) |
 | "Fit" for the solar EPC profile: recall | 100% (4 of 4) | 75% (3 of 4) | 25% (1 of 4) |
 
-**The v2 column is optimistic.** Prompt v2 was written after seeing the
-mistakes of v1 on this same sample, and it was adjusted three times against
-it. The column shows that the known mistakes are fixed. It does not show how
-often v2 is right on new tenders. That needs a new sample with its own
-reference labels, and it is the next step.
+**The v2 column of exam 1 is optimistic.** Prompt v2 was written after seeing
+the mistakes of v1 on this same sample, and it was adjusted three times
+against it. It shows that the known mistakes are fixed. Exam 2 is the number
+to trust.
 
-What the table says:
+What exam 1 says:
 
 - The LLM reads better than the CPV code. The gap is large for technology.
 - **Where the LLM adds nothing, this is stated.** For the energy retailer
   profile, the CPV rule flags almost the same tenders: buying electricity or
-  gas has a clear CPV code. For the EPC and the consultancy it does not: at
-  least 3 of every 4 tenders the CPV rule flags are false alarms.
+  gas has a clear CPV code. For the EPC and the consultancy it does not.
 - Measuring found real problems. With prompt v1, 2 of the 5 tenders marked as
   a fit for the EPC were false alarms.
 
@@ -159,29 +210,18 @@ What prompt v2 changed, after the v1 exam:
    EPC cannot bid there. There is a new scope value, `support`, and the three
    example profiles discard it.
 
-Mistakes that v2 still makes (3 of 60 tenders). The last two are new: v1 got
-them right.
+In exam 1, v2 still makes three mistakes, and two are new: a mixed lot of
+tyres and petroleum products comes out as fuel, fuel cards come out as
+equipment supply, and a street lighting contract comes out as an electricity
+purchase. Prompt v2 also asks for answers with temperature 0 and v1 did not,
+so part of the gap between the two may come from there.
 
-1. A mixed lot of tyres, hoses, oils and petroleum products comes out as fuel.
-2. Fuel cards come out as equipment supply. They are a fuel purchase.
-3. A street lighting contract that mixes electricity supply, works and
-   maintenance comes out as an electricity purchase and a build. The reference
-   says grid maintenance.
+**In both exams** the reference labels come from a model, not from a person.
+The tables measure agreement with that model, not the truth.
 
-None of the three changes a "fit" label in any of the three profiles.
-
-**Limits.** The reference labels come from a second, more capable model that
-did not see the radar's answers. They do not come from a person, and nobody
-with tender experience has reviewed them. The table measures agreement with
-that model, not the truth. There are 60 cases and only 4 fit the EPC profile:
-one case moves those percentages a lot. The `support` value is measured with
-2 cases, both from the same authority. Prompt v2 also asks for answers with
-temperature 0 and v1 did not, so part of the gap between the two may come
-from there.
-
-Method, sample and every label (in Spanish): [evaluation/LEEME.md](evaluation/LEEME.md).
-Full table: [evaluation/resultados.md](evaluation/resultados.md). The v1 exam,
-as it was published: [evaluation/v1/](evaluation/v1/).
+Method, samples and every label (in Spanish): [evaluation/LEEME.md](evaluation/LEEME.md).
+Full tables: [exam 2](evaluation/examen2/resultados.md),
+[exam 1 with v2](evaluation/resultados.md) and [exam 1 with v1](evaluation/v1/resultados.md).
 A test fails if these numbers stop matching the files.
 
 ## Online demo

@@ -8,6 +8,7 @@ Esta carpeta guarda el examen del radar: cuántas veces acierta la IA.
 | `etiquetas.csv` | Las respuestas de referencia: tecnología, alcance y si encaja. |
 | `resultados.md` | La tabla de resultados. La escribe `radar evaluate`. |
 | `v1/` | El examen del prompt v1, tal como se publicó. No se toca. |
+| `examen2/` | El segundo examen: otras 60 licitaciones, que el prompt no ha visto, con PLACSP. |
 
 ## Para qué sirve
 
@@ -65,6 +66,64 @@ Otros límites:
 - v2 pide las respuestas con temperatura 0, para que la misma licitación dé siempre la misma respuesta. v1 usaba el valor por defecto, con azar: dos licitaciones con el mismo texto dieron hechos distintos. Parte de la diferencia entre v1 y v2 puede venir de ahí.
 - `support` se mide con 2 casos, y los dos son del mismo organismo.
 - La regla CPV no puede decir `support`: ningún código CPV distingue una subasta de ayudas. Esos 2 casos cuentan como fallo de alcance de la regla.
+
+## Examen 2: licitaciones que el prompt no ha visto
+
+Hecho el 2026-12-03. Está en la carpeta `examen2/`, con los mismos tres archivos.
+
+**Por qué.** La cifra del examen 1 con v2 es optimista: el prompt se ajustó con esas mismas 60 licitaciones. Además, desde el 2026-12-02 el radar lee PLACSP, la fuente española, y nadie había medido cuánto acierta la IA con ella. PLACSP no trae descripción: la IA recibe el título y, si los hay, los nombres de los lotes.
+
+**Cómo se eligió la muestra.**
+
+- La orden fue `radar label-sheet --dir evaluation/examen2 --exclude-from evaluation --n 60 --seed 2026`.
+- La población son las licitaciones abiertas de España, Portugal, Francia e Italia que la tarea diaria ya había leído con el prompt v2: 133. No se llamó a la IA para el examen.
+- Quedan fuera las 24 que ya estaban en el examen 1.
+- Entran las 7 candidatas y 53 del resto, al azar. Cada una de las 53 representa a 2,4 licitaciones.
+- Salen 40 de TED y 20 de PLACSP.
+
+**Quién puso la referencia.** El mismo segundo modelo que en el examen 1 (Claude Fable 5.2), sin ver las respuestas del radar. Leyó el título, la descripción de TED, el organismo, el importe y el plazo. En los títulos dudosos miró también los códigos CPV. La hoja se guardó en el repositorio antes de ejecutar `radar evaluate`: el historial lo prueba.
+
+**Desacuerdos.** El radar y la referencia coincidieron en 56 de 60 licitaciones. Los 4 desacuerdos se resolvieron con las definiciones, viendo las dos respuestas. En 3 quedó la referencia y en 1 la respuesta del radar. El motivo está en la columna `notas`, después de "Resuelto:".
+
+| Medida | Antes de resolver | Después |
+| --- | --- | --- |
+| Tecnología correcta | 57 de 60 | 58 de 60 |
+| Alcance correcto | 59 de 60 | 59 de 60 |
+
+**Resultado.**
+
+| Medida | IA, prompt v2 | Regla CPV |
+| --- | --- | --- |
+| Tecnología correcta | 97 % (58 de 60) | 77 % (44 de 60) |
+| Alcance correcto | 98 % (59 de 60) | 84 % (50 de 60) |
+| Tecnología, solo TED | 97 % (39 de 40) | 79 % (31 de 40) |
+| Tecnología, solo PLACSP | 97 % (19 de 20) | 72 % (13 de 20) |
+| Alcance, solo TED | 97 % (39 de 40) | 85 % (34 de 40) |
+| Alcance, solo PLACSP | 100 % (20 de 20) | 83 % (16 de 20) |
+| "Encaja" con el EPC: aciertos, falsas alarmas, perdidas | 1, 4, 0 | 0, 2, 1 |
+
+**Los tres fallos de la IA.**
+
+| Licitación | Qué es | Qué dice la IA | Referencia |
+| --- | --- | --- | --- |
+| PLACSP-21017774 | "Obras de sustitución de energía renovable" en un polideportivo. Los CPV son de climatización | Tecnología `solar_pv` | `heat` |
+| 825999-2026 | Bio GNC para vehículos municipales | Tecnología `fuels` | `gas_supply` |
+| 819094-2026 | Suministros y servicios para obras que el ayuntamiento hace con medios propios | Alcance `build` | `equipment` |
+
+**El hallazgo: el score marca como "encaja" licitaciones demasiado pequeñas.** Para el perfil EPC, el radar marcó 5 licitaciones. La referencia acepta 1. De las 4 falsas alarmas, 3 son instalaciones fotovoltaicas en España de 36.832, 62.065 y 78.224 EUR. El perfil busca contratos de 300.000 EUR o más. Con la tecnología, el alcance, el país y el plazo, la licitación suma 85 puntos aunque el importe quede fuera del rango, y 70 ya es "encaja". La cuarta falsa alarma es el fallo de lectura de PLACSP-21017774. En el examen 1 esto no se veía: las licitaciones de TED son grandes.
+
+**Regla de la referencia para "encaja".** Una licitación con un importe conocido muy fuera del rango del perfil no encaja, aunque la tecnología y el alcance sean los suyos. La regla es de quien etiquetó.
+
+**Límites del examen 2.**
+
+- La población no es todo lo abierto: son las 133 licitaciones ya leídas con v2, de unas 330 abiertas en los cuatro países. La tarea diaria lee primero las más nuevas.
+- La muestra guarda la descripción de las licitaciones de TED, descargada el mismo día. De PLACSP guarda solo el título: los nombres de los lotes que vio la IA no están en la muestra.
+- Quien puso la referencia es el mismo asistente que escribió el prompt v2 y que resolvió los desacuerdos.
+- Solo 1 licitación encaja con el EPC. Los porcentajes de "encaja" no son estables.
+- En PLACSP-21017774 nadie ha leído el pliego. Puede que ni la IA ni la referencia acierten.
+- Es una sola fecha, y las 20 licitaciones de PLACSP son todas de España.
+
+Para reproducir la tabla: `radar evaluate --dir evaluation/examen2`.
 
 ## Quién puso la referencia
 

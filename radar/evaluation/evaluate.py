@@ -158,6 +158,7 @@ def evaluate(sample: dict, labels: dict[str, dict], profiles: dict[str, Profile]
     field_pairs = {field: {source: [] for source in SOURCES} for field in FIELDS}
     human_rows = {source: {"fit": [], "fit_or_review": []} for source in SOURCES}
     facts_rows = {slug: {source: [] for source in SOURCES} for slug in profiles}
+    origin_pairs = {}     # por fuente de datos (TED, PLACSP): los mismos pares que field_pairs
     mistakes = []
 
     for tender_id in sorted(labels):
@@ -168,8 +169,11 @@ def evaluate(sample: dict, labels: dict[str, dict], profiles: dict[str, Profile]
         for field in FIELDS:
             if human[field] is None:
                 continue
+            by_origin = origin_pairs.setdefault(
+                tender.get("source"), {name: {source: [] for source in SOURCES} for name in FIELDS})
             for source in SOURCES:
                 field_pairs[field][source].append((facts[source][field], human[field], weight))
+                by_origin[field][source].append((facts[source][field], human[field], weight))
             if facts["ai"][field] != human[field]:
                 mistakes.append({"id": tender_id, "field": field,
                                  "human": human[field], "ai": facts["ai"][field]})
@@ -196,6 +200,11 @@ def evaluate(sample: dict, labels: dict[str, dict], profiles: dict[str, Profile]
                    "date": today, "profile": sample["profile"]},
         "fields": {field: {source: accuracy(pairs) for source, pairs in by_source.items()}
                    for field, by_source in field_pairs.items()},
+        # Solo hay reparto si la muestra mezcla fuentes de datos y todas las filas dicen la suya
+        "by_source": {} if len(origin_pairs) < 2 or None in origin_pairs else {
+            origin: {field: {source: accuracy(pairs) for source, pairs in by_source.items()}
+                     for field, by_source in origin_pairs[origin].items()}
+            for origin in sorted(origin_pairs)},
         "mistakes": mistakes,
         "human_fit": {source: {threshold: fit_metrics(rows) for threshold, rows in by_threshold.items()}
                       for source, by_threshold in human_rows.items()},
@@ -241,6 +250,21 @@ def render_markdown(results: dict) -> str:
     for field in FIELDS:
         cells = " | ".join(_accuracy_cell(results["fields"][field][source]) for source in SOURCES)
         lines.append(f"| {FIELD_NAMES[field]} | {cells} |")
+
+    if results.get("by_source"):
+        lines += [
+            "",
+            "## Acierto de la IA por fuente de datos",
+            "",
+            "TED y PLACSP dan a la IA textos distintos: PLACSP no trae descripción.",
+            "",
+            "| Fuente | Campo | IA | Regla CPV |",
+            "| --- | --- | --- | --- |",
+        ]
+        for origin, by_field in results["by_source"].items():
+            for field in FIELDS:
+                cells = " | ".join(_accuracy_cell(by_field[field][source]) for source in SOURCES)
+                lines.append(f"| {origin} | {FIELD_NAMES[field]} | {cells} |")
 
     lines += [
         "",

@@ -244,3 +244,36 @@ def test_report_does_not_claim_a_human_labelled():
     assert "| Licitación | Campo | Referencia | IA |" in report
     assert "evaluation/LEEME.md" in report
     assert "a mano" not in report and "persona" not in report.lower()
+
+
+# --- Por fuente de datos: TED y PLACSP dan textos distintos a la IA ---
+
+def with_sources(*sources):
+    import copy
+    sample = copy.deepcopy(SAMPLE)
+    for tender, source in zip(sample["tenders"], sources):
+        tender["source"] = source
+    return sample
+
+
+def test_results_split_the_fields_by_data_source():
+    sample = with_sources("TED-Europa", "TED-Europa", "PLACSP", "PLACSP")
+    by_source = evaluate(sample, LABELS, PROFILES)["by_source"]
+    assert list(by_source) == ["PLACSP", "TED-Europa"]
+    # TED: A acierta y B falla. PLACSP: C falla y D acierta, y las dos pesan 4.
+    assert by_source["TED-Europa"]["technology"]["ai"] == {"n": 2, "correct": 1, "accuracy": pytest.approx(0.5)}
+    assert by_source["PLACSP"]["technology"]["ai"] == {"n": 2, "correct": 1, "accuracy": pytest.approx(0.5)}
+    assert by_source["TED-Europa"]["technology"]["cpv"]["correct"] == 2
+    assert by_source["PLACSP"]["scope"]["cpv"]["correct"] == 1
+
+
+def test_one_source_or_none_gives_no_split():
+    assert evaluate(SAMPLE, LABELS, PROFILES)["by_source"] == {}
+    assert evaluate(with_sources("PLACSP", "PLACSP", "PLACSP", "PLACSP"), LABELS, PROFILES)["by_source"] == {}
+
+
+def test_report_shows_the_split_only_when_it_exists():
+    split = render_markdown(evaluate(with_sources("TED-Europa", "TED-Europa", "PLACSP", "PLACSP"), LABELS, PROFILES))
+    assert "## Acierto de la IA por fuente de datos" in split
+    assert "| PLACSP | Tecnología | 50 % (1 de 2) |" in split
+    assert "por fuente de datos" not in render_markdown(evaluate(SAMPLE, LABELS, PROFILES))

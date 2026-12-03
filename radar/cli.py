@@ -103,6 +103,8 @@ def build_parser() -> argparse.ArgumentParser:
     sheet.add_argument("--seed", type=int, default=2026,
                        help="semilla del azar: la misma semilla da la misma muestra")
     sheet.add_argument("--dir", type=Path, default=EVALUATION_DIR)
+    sheet.add_argument("--exclude-from", dest="exclude_from", type=Path, action="append", default=[],
+                       help="carpeta de un examen anterior: sus licitaciones no entran en este")
     sheet.add_argument("--force", action="store_true",
                        help="sobrescribe una hoja que ya existe (se pierden sus etiquetas)")
 
@@ -129,7 +131,16 @@ def _label_sheet(args: argparse.Namespace, parser: argparse.ArgumentParser) -> i
     today = current_day()
     countries = priority_countries(profiles.values())
 
-    sample = build_sample(profiles[args.profile], countries, n=args.n, seed=args.seed, today=today)
+    # Un examen nuevo no repite las licitaciones de uno anterior
+    exclude = set()
+    for directory in args.exclude_from:
+        earlier = directory / SAMPLE_FILE
+        if not earlier.exists():
+            parser.error(f"no hay examen anterior en {directory}: falta {SAMPLE_FILE}")
+        exclude.update(tender["id"] for tender in json.loads(earlier.read_text(encoding="utf-8"))["tenders"])
+
+    sample = build_sample(profiles[args.profile], countries, n=args.n, seed=args.seed, today=today,
+                          exclude=exclude)
     try:
         _, sheet_path = write_sample(sample, args.dir, force=args.force)
     except FileExistsError:
@@ -142,6 +153,8 @@ def _label_sheet(args: argparse.Namespace, parser: argparse.ArgumentParser) -> i
     print(f"Muestra de {len(sample['tenders'])} licitaciones: {candidates} candidatas y "
           f"{len(sample['tenders']) - candidates} al azar, de una poblacion de {sample['population']}")
     print(f"Quedan fuera {pending} sin extraccion en los paises de los perfiles")
+    if args.exclude_from:
+        print(f"Quedan fuera {sample['excluded']} de un examen anterior")
     print(f"Hoja para rellenar: {sheet_path}")
     return 0
 
