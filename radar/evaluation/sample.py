@@ -58,19 +58,20 @@ def _is_candidate(tender: dict, cpv_codes: list[str], profile: Profile, today: s
     )
 
 
-def build_sample(profile: Profile, countries: Iterable[str], n: int, seed: int, today: str) -> dict:
+def build_sample(profile: Profile, countries: Iterable[str], n: int, seed: int, today: str,
+                 exclude: Iterable[str] = ()) -> dict:
     """
     Elige la muestra entre las licitaciones abiertas, con extraccion, de esos paises.
 
     n es el tamano deseado. Si hay mas candidatas que n, entran todas igualmente.
     today va en formato AAAA-MM-DD y queda guardado: la evaluacion lo usa como "hoy".
+    exclude son ids que no pueden entrar, ni en la muestra ni en la poblacion: las
+    licitaciones de un examen anterior, con las que ya se ajusto el prompt.
     """
-    countries = set(countries)
-    population = sorted(
-        (row for row in open_tenders_with_extraction(PROMPT_VERSION, today, fallback=False)
-         if row.get("technology") and row.get("country") in countries),
-        key=lambda row: row["id"],
-    )
+    countries, excluded = set(countries), set(exclude)
+    eligible = [row for row in open_tenders_with_extraction(PROMPT_VERSION, today, fallback=False)
+                if row.get("technology") and row.get("country") in countries]
+    population = sorted((row for row in eligible if row["id"] not in excluded), key=lambda row: row["id"])
     cpv_codes = {row["id"]: json.loads(row.get("cpv_codes") or "[]") for row in population}
 
     candidates = [r for r in population if _is_candidate(r, cpv_codes[r["id"]], profile, today)]
@@ -93,6 +94,7 @@ def build_sample(profile: Profile, countries: Iterable[str], n: int, seed: int, 
             "cpv_codes": cpv_codes[row["id"]],
             "contract_nature": row.get("contract_nature"),
             "link": row.get("tender_link"),
+            "source": row.get("source"),
             "stratum": stratum,
             "weight": weight,
             "ai": {"technology": row["technology"], "scope": row["scope"]},
@@ -107,6 +109,7 @@ def build_sample(profile: Profile, countries: Iterable[str], n: int, seed: int, 
         "seed": seed,
         "prompt_version": PROMPT_VERSION,
         "population": len(population),
+        "excluded": len(eligible) - len(population),
         "tenders": tenders,
     }
 
