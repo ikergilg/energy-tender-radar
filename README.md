@@ -88,9 +88,12 @@ work and contract size. Three example profiles live in
 | Type of work is one of the profile's | 25 |
 | Home country (secondary country: 10) | 20 |
 | Amount inside the profile's range (unknown amount: 7) | 15 |
+| Amount far outside the range: under half the minimum or over twice the maximum | -20 |
 | Enough days left to prepare a bid | 5 |
 
-70 or more is a **fit**. From 40 to 69 it needs a **review**. A tender is
+70 or more is a **fit**. From 40 to 69 it needs a **review**. A tender far
+outside the range can never be a fit: without the amount the most it adds is
+85, and it loses 20. A tender is
 discarded, with its reason, when the deadline has passed, the country is
 outside the profile, or the type of work is one the company does not do.
 
@@ -153,8 +156,11 @@ What exam 2 says:
   Three of the four false alarms are small solar jobs, from 37,000 to 78,000
   EUR, for a company that looks for 300,000 EUR or more. The contract size is
   worth 15 points of 100, so a tender far below the minimum still reaches
-  "fit". TED never showed this, because its tenders are large. This is the
-  next thing to fix.
+  "fit". TED never showed this, because its tenders are large.
+- **The score was changed after the exam.** An amount far outside the range
+  now takes 20 points away, so that tender is at most a "review". With the
+  new rule, the four false alarms leave the "fit" list of the EPC. This is
+  not a new measurement: the rule was written looking at these same cases.
 - The LLM made three mistakes. Works of "renewable energy" in a sports centre
   came out as solar, and the CPV codes say air conditioning: this is the
   fourth false alarm. Bio-CNG for vehicles came out as fuel, and the

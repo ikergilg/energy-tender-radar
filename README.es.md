@@ -87,9 +87,12 @@ y tamaño de contrato. Hay tres perfiles de ejemplo en
 | El tipo de trabajo es uno de los del perfil | 25 |
 | País principal (país secundario: 10) | 20 |
 | Importe dentro del rango del perfil (importe desconocido: 7) | 15 |
+| Importe muy fuera del rango: menos de la mitad del mínimo o más del doble del máximo | -20 |
 | Quedan días suficientes para preparar la oferta | 5 |
 
 Con 70 o más, la licitación **encaja**. De 40 a 69 hay que **revisarla**. Una
+licitación con el importe muy fuera del rango nunca encaja: sin el importe
+suma 85 como mucho, y pierde 20. Una
 licitación se descarta, con su motivo, si el plazo ha vencido, el país está
 fuera del perfil o el tipo de trabajo es uno que la empresa no hace.
 
@@ -156,8 +159,12 @@ Lo que dice el examen 2:
   solares pequeñas, de 37.000 a 78.000 EUR, para una empresa que busca
   300.000 EUR o más. El tamaño del contrato vale 15 puntos de 100, y una
   licitación muy por debajo del mínimo llega igual a "encaja". TED nunca lo
-  enseñó, porque sus licitaciones son grandes. Es lo siguiente que hay que
-  arreglar.
+  enseñó, porque sus licitaciones son grandes.
+- **El score se cambió después del examen.** Un importe muy fuera del rango
+  resta ahora 20 puntos, y esa licitación queda como mucho en "a revisar". Con
+  la regla nueva, las cuatro falsas alarmas salen de la lista "encaja" del
+  EPC. No es una medida nueva: la regla se escribió mirando estos mismos
+  casos.
 - La IA cometió tres fallos. Unas obras de "energía renovable" en un
   polideportivo salieron como fotovoltaica, y los códigos CPV dicen
   climatización: es la cuarta falsa alarma. El Bio GNC para vehículos salió

@@ -20,8 +20,14 @@ WEIGHTS = {
     "country_secondary": 10,   # pais secundario
     "value_in_range": 15,      # importe dentro del tamano de contrato que busca
     "value_unknown": 7,        # importe no informado: ni se premia ni se descarta
+    "value_far_out": -20,      # importe muy fuera del rango: resta, y ya no puede ser "encaja"
     "deadline": 5,             # queda margen para preparar la oferta
 }
+
+# "Muy fuera del rango": menos de la mitad del minimo o mas del doble del maximo.
+# El examen 2 lo pidio: una obra de 37.000 EUR sumaba 85 puntos para un perfil
+# que busca 300.000 EUR o mas (docs/decisiones.md, decision 84).
+FAR_FACTOR = 2
 
 # Etiquetas segun el total
 FIT_THRESHOLD = 70       # "fit": encaja
@@ -39,6 +45,10 @@ def _discarded(code: str) -> dict:
 def _days_until(deadline: str, today: str) -> int:
     """Dias desde hoy hasta el plazo. Solo cuenta la fecha: el plazo puede traer hora."""
     return (date.fromisoformat(deadline[:10]) - date.fromisoformat(today)).days
+
+
+def _is_far_out(value: float, low: float | None, high: float | None) -> bool:
+    return (low is not None and value < low / FAR_FACTOR) or (high is not None and value > high * FAR_FACTOR)
 
 
 def score_tender(tender: dict, profile: Profile, today: str) -> dict:
@@ -91,21 +101,27 @@ def score_tender(tender: dict, profile: Profile, today: str) -> dict:
     else:
         reasons.append(_reason("country_secondary", WEIGHTS["country_secondary"]))
 
+    if days_left is None:
+        deadline_reason = _reason("deadline_unknown")
+    elif days_left >= profile.min_days_to_deadline:
+        deadline_reason = _reason("deadline_ok", WEIGHTS["deadline"])
+    else:
+        deadline_reason = _reason("deadline_short")
+
     value = tender.get("budget_eur")
+    low, high = profile.min_value_eur, profile.max_value_eur
     if value is None:
         reasons.append(_reason("value_unknown", WEIGHTS["value_unknown"]))
-    elif (profile.min_value_eur is None or value >= profile.min_value_eur) and \
-         (profile.max_value_eur is None or value <= profile.max_value_eur):
+    elif (low is None or value >= low) and (high is None or value <= high):
         reasons.append(_reason("value_in_range", WEIGHTS["value_in_range"]))
+    elif _is_far_out(value, low, high):
+        # La resta no pasa de lo que suman los demas criterios: el total nunca baja de 0
+        others = sum(reason["points"] for reason in reasons) + deadline_reason["points"]
+        reasons.append(_reason("value_far_out", max(WEIGHTS["value_far_out"], -others)))
     else:
         reasons.append(_reason("value_out_of_range"))
 
-    if days_left is None:
-        reasons.append(_reason("deadline_unknown"))
-    elif days_left >= profile.min_days_to_deadline:
-        reasons.append(_reason("deadline_ok", WEIGHTS["deadline"]))
-    else:
-        reasons.append(_reason("deadline_short"))
+    reasons.append(deadline_reason)
 
     # 5. Total y etiqueta
     total = sum(reason["points"] for reason in reasons)

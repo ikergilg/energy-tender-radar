@@ -132,6 +132,11 @@ def test_browser_score_reads_the_same_weights_as_the_code():
     assert facts()["score_weights"] == WEIGHTS
 
 
+def test_browser_score_reads_the_same_far_factor_as_the_code():
+    from radar.scoring.score import FAR_FACTOR
+    assert facts()["value_far_factor"] == FAR_FACTOR
+
+
 def test_every_reason_code_belongs_to_a_weight():
     # La ficha pinta una barra por motivo: toma el maximo del criterio por el principio del codigo
     scored = {code for code in reason_codes() if code not in ("deadline_passed", "country_outside", "scope_excluded")}
