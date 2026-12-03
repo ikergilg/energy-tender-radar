@@ -17,6 +17,7 @@ dependencies = [
     "uvicorn>=0.29",
     "loguru>=0.7",
     "python-dotenv>=1.0",
+    "pypdf>=5",
 ]
 
 [project.optional-dependencies]

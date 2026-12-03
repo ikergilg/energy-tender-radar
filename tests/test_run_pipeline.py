@@ -66,6 +66,23 @@ def isolated_pipeline(tmp_path, monkeypatch):
     monkeypatch.setattr(rp, "TedFetcher", fetcher_returning(RAW_TENDERS))
     monkeypatch.setattr(rp, "load_rates", lambda: {"EUR": 1.0})
     monkeypatch.setattr(lock_module, "LOCK_FILE", tmp_path / "pipeline.lock")
+    # Por defecto no se lee ningun pliego: cada test de pliegos pone su lector falso
+    monkeypatch.setattr(rp, "read_batch", fake_pliegos())
+
+
+def fake_pliegos(readings=(), errors=(), seen=None, order=None, crash=None):
+    """read_batch simulado: anota las candidatas y el limite, y entrega esas lecturas."""
+    def read_batch(candidates, max_items, on_reading=None, **kwargs):
+        if order is not None:
+            order.append("pliegos")
+        if seen is not None:
+            seen.append(([row["id"] for row in candidates], max_items))
+        if crash:
+            raise crash
+        for row in readings:
+            on_reading(row)
+        return list(readings), list(errors)
+    return read_batch
 
 
 def fake_extraction(failed_ids=(), errors=(), seen=None):
@@ -431,3 +448,67 @@ def test_duplicates_are_also_found_when_ted_arrives_days_later(monkeypatch):
     # Hoy PLACSP no se descarga: la comprobacion se hace igual
     rp.run_pipeline(placsp_days=0)
     assert {row["id"]: row["form_type"] for row in db.query_tenders()}["PLACSP-7"] == "duplicate"
+
+
+# --- Lectura de pliegos ---
+
+PCAP_URL = "https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?DocumentIdParam=p1"
+PLACSP_WITH_PLIEGO = [{**PLACSP_ROWS[0], "terms": {"documents": [
+    {"kind": "pcap", "name": "PCAP.pdf", "url": PCAP_URL}]}}]
+READING = {"tender_id": "PLACSP-1", "prompt_version": "p1", "model": "m", "status": "ok",
+           "doc_name": "PCAP.pdf", "doc_url": PCAP_URL, "pages": 40,
+           "facts": {"site_visit": {"status": "optional", "quote": "La visita es voluntaria.", "page": 7}},
+           "read_at": "2026-12-03T08:00:00+00:00"}
+
+
+def test_pliegos_are_read_before_the_labels_and_with_their_own_limit(monkeypatch):
+    """Si las etiquetas fueran antes, gastarian la cuota del dia y no se leeria ningun pliego."""
+    order, seen = [], []
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_WITH_PLIEGO))
+    monkeypatch.setattr(rp, "read_batch", fake_pliegos(seen=seen, order=order))
+
+    def extract_batch(tenders, max_items, delay_seconds=0.5, on_extraction=None):
+        order.append("labels")
+        return [], []
+
+    monkeypatch.setattr(rp, "extract_batch", extract_batch)
+    rp.run_pipeline(max_pliegos=3)
+    assert order == ["pliegos", "labels"]
+    assert seen == [(["PLACSP-1"], 3)]
+
+
+def test_pliego_readings_are_saved_and_counted(monkeypatch):
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_WITH_PLIEGO))
+    monkeypatch.setattr(rp, "read_batch", fake_pliegos(readings=[READING]))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    stats = rp.run_pipeline()
+    assert stats["status"] == "success" and stats["pliegos_read"] == 1
+    saved = db.latest_pliego_readings()["PLACSP-1"]
+    assert saved["status"] == "ok" and saved["facts"] == READING["facts"]
+
+
+def test_status_partial_when_pliegos_report_errors(monkeypatch):
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_WITH_PLIEGO))
+    monkeypatch.setattr(rp, "read_batch", fake_pliegos(errors=["1 pliegos sin descargar (ver log)"]))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    stats = rp.run_pipeline()
+    assert stats["status"] == "partial" and "1 pliegos sin descargar (ver log)" in stats["errors"]
+
+
+def test_a_crash_while_reading_pliegos_does_not_stop_the_labels(monkeypatch):
+    seen = []
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_WITH_PLIEGO))
+    monkeypatch.setattr(rp, "read_batch", fake_pliegos(crash=RuntimeError("pdf raro")))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction(seen=seen))
+    stats = rp.run_pipeline()
+    assert stats["status"] == "partial" and any("pliegos" in error for error in stats["errors"])
+    assert "PLACSP-1" in seen
+
+
+def test_zero_pliegos_skips_the_phase(monkeypatch):
+    seen = []
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_WITH_PLIEGO))
+    monkeypatch.setattr(rp, "read_batch", fake_pliegos(seen=seen))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    assert rp.run_pipeline(max_pliegos=0)["status"] == "success"
+    assert seen == []
