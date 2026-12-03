@@ -76,6 +76,14 @@ _KEYWORDS = {
 }
 # Un formulario de casillas ("NO SÍ"): el texto del PDF no trae cual esta marcada
 _CHECKBOX = re.compile(r"\bNO\s+S[IÍ]\b|\bS[IÍ]\s+NO\b")
+# Las instrucciones de un formulario ("Indicar en caso afirmativo") no son su respuesta
+_FORM = re.compile(r"\ben caso afirmativo\b")
+# Un campo sin rellenar: "importe minimo de ______ €", "de ( €)", "de: ---------- euros".
+# El organismo no eligio ese requisito: es una opcion del modelo.
+_BLANK = re.compile(r"_{3,}|-{4,}|\.{5,}|\(\s*(?:€|euros?)?\s*\)")
+BLANK_REACH = 14
+# Hasta donde se busca el titulo "SOLVENCIA" delante de una cita que no lo nombra
+HEADING_REACH = 120
 # Ley 9/2017, art. 159.6 (texto consolidado del BOE): el procedimiento que exime de
 # acreditar la solvencia solo vale por debajo de 80.000 euros de valor estimado en
 # obras (60.000 en suministros y servicios). Se usa el umbral mas alto.
@@ -89,7 +97,8 @@ _NUMBER = re.compile(r"\d[\d.,]*")
 _CEILING = re.compile(r"no exceder|no podr[aá]n? exceder|no podr[aá]n? ser superior|no superar[aá]")
 # Frases que copian la ley y valen para cualquier contrato. La IA las da a veces
 # como "otro requisito". "En su caso" es la marca: el pliego no dice que se exija aqui.
-_GENERIC = re.compile(r"\ben su caso\b|\bprohibici[oó]n(?:es)?\b[^.]{0,60}\bcontratar\b|\bcapacidad de obrar\b")
+_GENERIC = re.compile(r"\ben su caso\b|\bprohibici[oó]n(?:es)?\b[^.]{0,60}\bcontratar\b|\bcapacidad de obrar\b"
+                      r"|\bmedios\b[^.]{0,40}\bsuficientes\b")
 _TIMES_PHRASES = {
     0.5: re.compile(r"la mitad"),
     1.0: re.compile(r"\buna vez\b(?! y media)|igual(?: o superior)? al (?:valor|importe)"),
@@ -149,11 +158,22 @@ def _checked_quote(raw, key: str, pages: list[str]) -> tuple[str, int] | None:
     if located is None:
         return None
     page, quote = located
-    if _CHECKBOX.search(quote):
+    flat = original_form(pages[page - 1])
+    at = flat.find(quote)  # -1 si la cita cruza de una pagina a la siguiente
+    after = flat[at + len(quote):at + len(quote) + BLANK_REACH] if at >= 0 else ""
+    if (_CHECKBOX.search(quote) or _FORM.search(normalize(quote))
+            or _BLANK.search(quote) or _BLANK.search(after)):
         return None
     keyword = _KEYWORDS.get(key)
     if keyword and not keyword.search(normalize(quote)):
-        return None
+        if key != "no_solvency" or at < 0:
+            return None
+        # "SOLVENCIA ... No se exige": si el titulo va justo delante, la cita empieza en el
+        before = flat[max(0, at - HEADING_REACH):at]
+        headings = list(keyword.finditer(before.lower()))
+        if not headings or "." in before[headings[-1].end():]:
+            return None
+        quote = before[headings[-1].start():] + quote
     return quote, page
 
 

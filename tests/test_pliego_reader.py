@@ -426,3 +426,53 @@ def test_no_solvency_needs_a_quote_about_solvency_that_says_no():
 
 def test_the_prompt_asks_for_the_no_solvency_case():
     assert "no_solvency" in reader.SYSTEM_PROMPT
+
+
+def test_a_quote_right_after_the_solvency_heading_starts_at_the_heading():
+    """Visto en un pliego real: la IA cita "No se exige..." sin el titulo que va justo delante."""
+    short = {"quote": "No se exige, al utilizarse el procedimiento abierto supersimplificado"}
+    facts = check({"no_solvency": short}, tender=SMALL, pages=[NO_SOLVENCY_PAGE])
+    assert facts["no_solvency"] == {"quote": NO_SOLVENCY["quote"], "page": 1} and facts["dropped"] == 0
+
+
+def test_a_no_from_the_next_section_is_not_about_solvency():
+    page = ("10. SOLVENCIA ECONÓMICA, FINANCIERA Y TÉCNICA Se acredita con el volumen anual de negocios. "
+            "11. HABILITACIÓN EMPRESARIAL No procede en este contrato de obras de reforma.")
+    wrong = {"quote": "HABILITACIÓN EMPRESARIAL No procede en este contrato de obras de reforma"}
+    facts = check({"no_solvency": wrong}, tender=SMALL, pages=[page])
+    assert "no_solvency" not in facts and facts["dropped"] == 1
+
+
+# --- Un campo de formulario sin rellenar no es un requisito ---
+
+@pytest.mark.parametrize("page, quote", [
+    ("b) Seguro de responsabilidad civil por riesgos profesionales por importe mínimo de __________ €. "
+     "c1) Patrimonio Neto al cierre del último ejercicio.",
+     "Seguro de responsabilidad civil por riesgos profesionales por importe mínimo de"),
+    ("Disposición de un seguro de indemnización por riesgos profesionales con un capital mínimo asegurado "
+     "de ( €). La acreditación de este requisito se efectuará por medio de certificado.",
+     "Disposición de un seguro de indemnización por riesgos profesionales con un capital mínimo asegurado de"),
+    ("Deberá acreditarse un seguro de responsabilidad civil con valor mínimo por importe de: -------------- "
+     "euros. Ratio mínimo entre activos y pasivos.",
+     "Deberá acreditarse un seguro de responsabilidad civil con valor mínimo por importe de"),
+])
+def test_a_blank_field_of_a_form_is_not_a_requirement(page, quote):
+    facts = check({"other": [{"text": "Seguro de responsabilidad civil", "quote": quote}]}, pages=[page])
+    assert "other" not in facts and facts["dropped"] == 1
+
+
+def test_the_instructions_of_a_form_are_not_an_answer():
+    page = ("4.- Clasificación (art. 77 LCSP) Indicar en caso afirmativo o en el caso de no ser exigible se "
+            "permita para acreditar la solvencia con la clasificación : P- HABILITACIÓN PROFESIONAL")
+    item = {"required": False, "codes": [],
+            "quote": "Indicar en caso afirmativo o en el caso de no ser exigible se permita para acreditar "
+                     "la solvencia con la clasificación"}
+    facts = check({"classification": item}, pages=[page])
+    assert "classification" not in facts and facts["dropped"] == 1
+
+
+def test_enough_means_without_saying_which_is_the_general_rule():
+    sentence = ("Deberá incluirse compromiso de la licitadora de dedicar o adscribir a la ejecución del contrato "
+                "los medios personales o materiales suficientes.")
+    facts = check({"other": [{"text": "Adscripción de medios", "quote": sentence}]}, pages=[sentence])
+    assert "other" not in facts and facts["dropped"] == 1
