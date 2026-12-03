@@ -24,10 +24,10 @@ TED y PLACSP dan a la IA textos distintos: PLACSP no trae descripción.
 
 | Hechos | El sistema dice sí con | Precisión | Cobertura | Aciertos | Falsas alarmas | Perdidas |
 | --- | --- | --- | --- | --- | --- | --- |
-| IA | encaja | 20 % | 100 % | 1 | 4 | 0 |
-| IA | encaja o revisar | 3 % | 100 % | 1 | 17 | 0 |
+| IA | encaja | 100 % | 100 % | 1 | 0 | 0 |
+| IA | encaja o revisar | 3 % | 100 % | 1 | 16 | 0 |
 | Regla CPV | encaja | 0 % | 0 % | 0 | 2 | 1 |
-| Regla CPV | encaja o revisar | 3 % | 100 % | 1 | 18 | 0 |
+| Regla CPV | encaja o revisar | 3 % | 100 % | 1 | 15 | 0 |
 
 ## Efecto de los fallos de hechos en la etiqueta "encaja", por perfil
 
@@ -35,10 +35,10 @@ Se compara con la etiqueta que da el mismo score con los hechos de la referencia
 
 | Perfil | Hechos | Precisión | Cobertura | Aciertos | Falsas alarmas | Perdidas |
 | --- | --- | --- | --- | --- | --- | --- |
-| comercializadora | IA | 100 % | 90 % | 9 | 0 | 1 |
-| comercializadora | Regla CPV | 100 % | 90 % | 9 | 0 | 1 |
-| epc_fotovoltaico | IA | 80 % | 100 % | 4 | 1 | 0 |
-| epc_fotovoltaico | Regla CPV | 0 % | 0 % | 0 | 2 | 4 |
+| comercializadora | IA | 100 % | 89 % | 8 | 0 | 1 |
+| comercializadora | Regla CPV | 100 % | 89 % | 8 | 0 | 1 |
+| epc_fotovoltaico | IA | 100 % | 100 % | 1 | 0 | 0 |
+| epc_fotovoltaico | Regla CPV | 0 % | 0 % | 0 | 2 | 1 |
 | ingenieria | IA | 100 % | 100 % | 12 | 0 | 0 |
 | ingenieria | Regla CPV | 74 % | 100 % | 12 | 3 | 0 |
 

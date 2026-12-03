@@ -100,7 +100,7 @@ Hecho el 2026-12-03. Está en la carpeta `examen2/`, con los mismos tres archivo
 | Tecnología, solo PLACSP | 97 % (19 de 20) | 72 % (13 de 20) |
 | Alcance, solo TED | 97 % (39 de 40) | 85 % (34 de 40) |
 | Alcance, solo PLACSP | 100 % (20 de 20) | 83 % (16 de 20) |
-| "Encaja" con el EPC: aciertos, falsas alarmas, perdidas | 1, 4, 0 | 0, 2, 1 |
+| "Encaja" con el EPC, con el score del día del examen: aciertos, falsas alarmas, perdidas | 1, 4, 0 | 0, 2, 1 |
 
 **Los tres fallos de la IA.**
 
@@ -111,6 +111,8 @@ Hecho el 2026-12-03. Está en la carpeta `examen2/`, con los mismos tres archivo
 | 819094-2026 | Suministros y servicios para obras que el ayuntamiento hace con medios propios | Alcance `build` | `equipment` |
 
 **El hallazgo: el score marca como "encaja" licitaciones demasiado pequeñas.** Para el perfil EPC, el radar marcó 5 licitaciones. La referencia acepta 1. De las 4 falsas alarmas, 3 son instalaciones fotovoltaicas en España de 36.832, 62.065 y 78.224 EUR. El perfil busca contratos de 300.000 EUR o más. Con la tecnología, el alcance, el país y el plazo, la licitación suma 85 puntos aunque el importe quede fuera del rango, y 70 ya es "encaja". La cuarta falsa alarma es el fallo de lectura de PLACSP-21017774. En el examen 1 esto no se veía: las licitaciones de TED son grandes.
+
+**El arreglo, hecho después del examen (decisión 84).** Un importe conocido muy fuera del rango del perfil resta 20 puntos: menos de la mitad del mínimo o más del doble del máximo. Con la regla nueva, las 4 falsas alarmas pasan a "a revisar" y queda 1 acierto, 0 falsas alarmas y 0 perdidas. El archivo `resultados.md` se calcula siempre con el score actual, así que enseña ya esos números. **No es una medida nueva:** la regla se escribió mirando estos mismos casos. Para saber si acierta hace falta otro examen.
 
 **Regla de la referencia para "encaja".** Una licitación con un importe conocido muy fuera del rango del perfil no encaja, aunque la tecnología y el alcance sean los suyos. La regla es de quien etiquetó.
 

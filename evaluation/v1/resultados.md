@@ -14,7 +14,7 @@ Muestra del 2026-11-30: 60 licitaciones, 60 con etiqueta de referencia, de una p
 | Hechos | El sistema dice sí con | Precisión | Cobertura | Aciertos | Falsas alarmas | Perdidas |
 | --- | --- | --- | --- | --- | --- | --- |
 | IA | encaja | 60 % | 75 % | 3 | 2 | 1 |
-| IA | encaja o revisar | 18 % | 100 % | 4 | 8 | 0 |
+| IA | encaja o revisar | 19 % | 100 % | 4 | 7 | 0 |
 | Regla CPV | encaja | 25 % | 25 % | 1 | 3 | 3 |
 | Regla CPV | encaja o revisar | 8 % | 50 % | 2 | 9 | 2 |
 
@@ -24,12 +24,12 @@ Se compara con la etiqueta que da el mismo score con los hechos de la referencia
 
 | Perfil | Hechos | Precisión | Cobertura | Aciertos | Falsas alarmas | Perdidas |
 | --- | --- | --- | --- | --- | --- | --- |
-| comercializadora | IA | 100 % | 91 % | 10 | 0 | 1 |
-| comercializadora | Regla CPV | 98 % | 100 % | 11 | 1 | 0 |
+| comercializadora | IA | 100 % | 100 % | 10 | 0 | 0 |
+| comercializadora | Regla CPV | 98 % | 100 % | 10 | 1 | 0 |
 | epc_fotovoltaico | IA | 100 % | 83 % | 5 | 0 | 1 |
 | epc_fotovoltaico | Regla CPV | 25 % | 17 % | 1 | 3 | 5 |
 | ingenieria | IA | 100 % | 100 % | 3 | 0 | 0 |
-| ingenieria | Regla CPV | 6 % | 67 % | 2 | 9 | 1 |
+| ingenieria | Regla CPV | 6 % | 67 % | 2 | 8 | 1 |
 
 ## Fallos de la IA
 

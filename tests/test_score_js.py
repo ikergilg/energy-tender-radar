@@ -86,7 +86,9 @@ def tenders() -> list[dict]:
     grid = itertools.product(
         ["Spain", "France", "Poland", None],
         [None, "2026-12-01", "2026-12-02", "2026-12-11T23:59:00+01:00", "2026-12-12", "2027-01-31T12:00:00Z"],
-        [None, 0, 299999.99, 300000, 5_000_000, 20_000_000, 20_000_000.01],
+        # 150.000 y 40.000.000 son los bordes de "muy fuera del rango" del perfil EPC
+        [None, 0, 149_999.99, 150_000, 299999.99, 300000, 5_000_000, 20_000_000, 20_000_000.01,
+         40_000_000, 40_000_000.01],
         [None, "", "solar_pv", "heat", "electricity_supply"],
         [None, "build", "commodity", "consulting", "support"],
     )

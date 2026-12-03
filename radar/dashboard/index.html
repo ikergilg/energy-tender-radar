@@ -367,6 +367,7 @@ main:focus { outline: none; }
 .why { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 14px; }
 .why li .l { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
 .why li.zero .l { color: var(--muted); }
+.why li.minus .l { color: var(--text); font-weight: 500; }
 .why .bar { height: 5px; margin-top: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .why .bar i { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--accent); transform-origin: left; }
 @media (prefers-reduced-motion: no-preference) {
@@ -662,7 +663,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "flawsTitle": "Fallos conocidos",
    "flaw1": "Unas obras de «energía renovable» en un polideportivo salieron como fotovoltaica. Los códigos de categoría dicen climatización.",
    "flaw2": "El gas para vehículos (Bio GNC) salió como combustible. Según las definiciones, es gas.",
-   "flaw3": "Para el instalador fotovoltaico, el radar marca como «encaja» obras muy pequeñas: el tamaño del contrato pesa poco en la nota. Es un fallo de la nota, no de la IA.",
+   "flaw3": "Unos suministros para obras que un ayuntamiento hace con medios propios salieron como obra. Son un suministro.",
    "codeCta": "Ver el código y las decisiones en GitHub",
    "myProfile": "Mi perfil",
    "createProfile": "Crear mi perfil",
@@ -685,7 +686,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fExcludeHelp": "Una licitación de estos tipos se descarta.",
    "fMin": "Importe mínimo, en euros",
    "fMax": "Importe máximo, en euros",
-   "fValueHelp": "{n} puntos dentro del rango. Un campo vacío no pone límite.",
+   "fValueHelp": "{n} puntos dentro del rango. Muy fuera del rango (menos de la mitad del mínimo o más del doble del máximo) resta {m}. Un campo vacío no pone límite.",
    "fDays": "Días para preparar una oferta",
    "fDaysHelp": "{n} puntos si queda ese plazo.",
    "previewTitle": "Con este perfil",
@@ -725,6 +726,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "value_in_range": "Importe dentro del rango",
    "value_unknown": "Importe no informado",
    "value_out_of_range": "Importe fuera del rango",
+   "value_far_out": "Importe muy fuera del rango",
    "deadline_ok": "Queda plazo suficiente",
    "deadline_short": "Queda poco plazo",
    "deadline_unknown": "Plazo no informado",
@@ -899,7 +901,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "flawsTitle": "Known mistakes",
    "flaw1": "Works of \"renewable energy\" in a sports centre came out as solar. The category codes say air conditioning.",
    "flaw2": "Gas for vehicles (bio-CNG) came out as fuel. By the definitions, it is gas.",
-   "flaw3": "For the solar installer, the radar marks very small jobs as a fit: the contract size counts little in the score. This is a flaw of the score, not of the AI.",
+   "flaw3": "Supplies for works that a council does with its own staff came out as a build. They are a supply.",
    "codeCta": "See the code and the decisions on GitHub",
    "myProfile": "My profile",
    "createProfile": "Create my profile",
@@ -922,7 +924,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fExcludeHelp": "A tender of these types is discarded.",
    "fMin": "Minimum amount, in euros",
    "fMax": "Maximum amount, in euros",
-   "fValueHelp": "{n} points inside the range. An empty field sets no limit.",
+   "fValueHelp": "{n} points inside the range. Far outside it (under half the minimum or over twice the maximum) takes {m} away. An empty field sets no limit.",
    "fDays": "Days to prepare a bid",
    "fDaysHelp": "{n} points if that much time is left.",
    "previewTitle": "With this profile",
@@ -962,6 +964,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "value_in_range": "Value within range",
    "value_unknown": "Value not stated",
    "value_out_of_range": "Value out of range",
+   "value_far_out": "Value far outside the range",
    "deadline_ok": "Enough time left",
    "deadline_short": "Little time left",
    "deadline_unknown": "Deadline not stated",
@@ -1136,7 +1139,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "flawsTitle": "Errors coneguts",
    "flaw1": "Unes obres d'«energia renovable» en un poliesportiu van sortir com a fotovoltaica. Els codis de categoria diuen climatització.",
    "flaw2": "El gas per a vehicles (Bio GNC) va sortir com a combustible. Segons les definicions, és gas.",
-   "flaw3": "Per a l'instal·lador fotovoltaic, el radar marca com a «encaixa» obres molt petites: la mida del contracte pesa poc en la nota. És un error de la nota, no de la IA.",
+   "flaw3": "Uns subministraments per a obres que un ajuntament fa amb mitjans propis van sortir com a obra. Són un subministrament.",
    "codeCta": "Veure el codi i les decisions a GitHub",
    "myProfile": "El meu perfil",
    "createProfile": "Crea el meu perfil",
@@ -1159,7 +1162,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fExcludeHelp": "Una licitació d'aquests tipus es descarta.",
    "fMin": "Import mínim, en euros",
    "fMax": "Import màxim, en euros",
-   "fValueHelp": "{n} punts dins del rang. Un camp buit no posa límit.",
+   "fValueHelp": "{n} punts dins del rang. Molt fora del rang (menys de la meitat del mínim o més del doble del màxim) en resta {m}. Un camp buit no posa límit.",
    "fDays": "Dies per preparar una oferta",
    "fDaysHelp": "{n} punts si queda aquest termini.",
    "previewTitle": "Amb aquest perfil",
@@ -1199,6 +1202,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "value_in_range": "Import dins del rang",
    "value_unknown": "Import no informat",
    "value_out_of_range": "Import fora del rang",
+   "value_far_out": "Import molt fora del rang",
    "deadline_ok": "Queda prou termini",
    "deadline_short": "Queda poc termini",
    "deadline_unknown": "Termini no informat",
@@ -1250,8 +1254,10 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
   "country_secondary": 10,
   "value_in_range": 15,
   "value_unknown": 7,
+  "value_far_out": -20,
   "deadline": 5
  },
+ "value_far_factor": 2,
  "thresholds": {
   "fit": 70,
   "review": 40
@@ -1328,16 +1334,23 @@ function scoreTender(tender, profile, today) {
     profile.scopes.includes(tender.scope) ? reason("scope_match", weights.scope) : reason("scope_no_match"),
     isHome ? reason("country_home", weights.country_home) : reason("country_secondary", weights.country_secondary),
   ];
+  const deadlineReason = daysLeft === null ? reason("deadline_unknown")
+    : daysLeft >= profile.min_days_to_deadline ? reason("deadline_ok", weights.deadline) : reason("deadline_short");
+
   const value = tender.budget_eur;
   const min = profile.min_value_eur, max = profile.max_value_eur;
   const none = (x) => x === null || x === undefined;
+  /* Muy fuera del rango: menos de la mitad del minimo o mas del doble del maximo */
+  const far = FACTS.value_far_factor;
   if (none(value)) reasons.push(reason("value_unknown", weights.value_unknown));
   else if ((none(min) || value >= min) && (none(max) || value <= max)) reasons.push(reason("value_in_range", weights.value_in_range));
-  else reasons.push(reason("value_out_of_range"));
+  else if ((!none(min) && value < min / far) || (!none(max) && value > max * far)) {
+    /* La resta no pasa de lo que suman los demas criterios: el total nunca baja de 0 */
+    const others = reasons.reduce((sum, item) => sum + item.points, 0) + deadlineReason.points;
+    reasons.push(reason("value_far_out", Math.max(weights.value_far_out, -others)));
+  } else reasons.push(reason("value_out_of_range"));
 
-  if (daysLeft === null) reasons.push(reason("deadline_unknown"));
-  else if (daysLeft >= profile.min_days_to_deadline) reasons.push(reason("deadline_ok", weights.deadline));
-  else reasons.push(reason("deadline_short"));
+  reasons.push(deadlineReason);
 
   /* 5. Total y etiqueta */
   const score = reasons.reduce((sum, item) => sum + item.points, 0);
@@ -2036,12 +2049,13 @@ function viewTender(id) {
     tender.reasons.length > 0 && el("ul", { class: "why" }, tender.reasons.map((reason, i) => {
       const max = MAX_POINTS[groupOf(reason.code)];
       const scoredReason = tender.label !== "discarded" && max;
-      return el("li", { class: reason.points === 0 ? "zero" : "", style: { "--i": i } }, [
+      const minus = reason.points < 0;
+      return el("li", { class: reason.points === 0 ? "zero" : minus ? "minus" : "", style: { "--i": i } }, [
         el("div", { class: "l" }, [
           el("span", { text: reasonText(reason.code) }),
-          scoredReason && el("span", { class: "num", text: "+" + reason.points + " " + t("outOf", { max }) }),
+          scoredReason && el("span", { class: "num", text: minus ? "\u2212" + (-reason.points) : "+" + reason.points + " " + t("outOf", { max }) }),
         ]),
-        scoredReason && el("div", { class: "bar" }, [el("i", { style: { "--w": (100 * reason.points / max) + "%" } })]),
+        scoredReason && el("div", { class: "bar" }, [el("i", { style: { "--w": Math.max(0, 100 * reason.points / max) + "%" } })]),
       ]);
     })),
     tender.score !== null && tender.label !== "discarded" && el("div", { class: "total" }, [
@@ -2338,7 +2352,7 @@ function viewProfile(encoded) {
       group(t("fScopes"), t("fScopesHelp", { n: points.scope }), "scopes", LISTS.scopes, scopeText, "exclude_scopes"),
       group(t("fExclude"), t("fExcludeHelp"), "exclude_scopes", LISTS.scopes, scopeText, "scopes"),
       el("div", { class: "field-row" }, [
-        number("own-min", t("fMin"), t("fValueHelp", { n: points.value_in_range }), "min_value_eur", 1e12),
+        number("own-min", t("fMin"), t("fValueHelp", { n: points.value_in_range, m: -points.value_far_out }), "min_value_eur", 1e12),
         number("own-max", t("fMax"), null, "max_value_eur", 1e12),
         number("own-days", t("fDays"), t("fDaysHelp", { n: points.deadline }), "min_days_to_deadline", 365),
       ]),
