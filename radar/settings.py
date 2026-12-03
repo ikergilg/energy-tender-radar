@@ -34,6 +34,9 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 # Los modelos gpt-oss razonan antes de responder y ese razonamiento cuenta en max_tokens.
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "2000"))
+# Limite de salida al leer un pliego. La peticion entera (texto enviado mas esta
+# salida) tiene que caber en el limite por minuto del plan gratuito: 8000 tokens.
+GROQ_PLIEGO_MAX_TOKENS = int(os.getenv("GROQ_PLIEGO_MAX_TOKENS", "2500"))
 # Reintentos del SDK ante 429: respeta retry-after (limite por minuto, 8000 TPM en plan gratuito)
 GROQ_MAX_RETRIES = int(os.getenv("GROQ_MAX_RETRIES", "6"))
 
