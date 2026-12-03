@@ -33,6 +33,7 @@ from datetime import datetime, timedelta, timezone
 from loguru import logger
 
 from radar.ingestion.base_fetcher import BaseFetcher
+from radar.ingestion.placsp_terms import read_terms
 
 SOURCE = "PLACSP"
 
@@ -190,6 +191,9 @@ def _to_tender(entry, folder, tender_id: str, updated: str, cpv_codes: list[str]
         "budget": budget,
         "currency": currency,
         "description": ("Lotes: " + "; ".join(lots)) if lots else "",
+        # Condiciones del pliego publicadas como datos: criterios, solvencia,
+        # garantias y enlaces a los PDF (placsp_terms.py)
+        "terms": read_terms(folder),
     }
 
 

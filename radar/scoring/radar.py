@@ -5,10 +5,11 @@ El score se calcula aqui, al leer, y no se guarda en la base de datos.
 Con unas mil filas tarda milisegundos, nunca queda desfasado, y cambiar
 de perfil no gasta cuota de IA.
 """
+import json
 from datetime import datetime, timezone
 
 from radar.ai_layer.extractor import PROMPT_VERSION
-from radar.processing.database import get_meta, open_tenders_with_extraction
+from radar.processing.database import get_meta, latest_pliego_readings, open_tenders_with_extraction
 from radar.scoring.profiles import Profile
 from radar.scoring.score import score_tender
 
@@ -45,16 +46,37 @@ def current_day() -> str:
     return get_meta("demo_date") or datetime.now(timezone.utc).date().isoformat()
 
 
+def _terms(raw: str | None) -> dict | None:
+    """Condiciones del pliego guardadas como JSON. Vacias o rotas: None."""
+    try:
+        terms = json.loads(raw) if raw else None
+    except ValueError:
+        return None
+    return terms if isinstance(terms, dict) and terms else None
+
+
+def _pliego(reading: dict | None) -> dict | None:
+    """Lo que la pagina necesita de una lectura del pliego."""
+    if reading is None:
+        return None
+    return {key: reading.get(key) for key in
+            ("status", "doc_name", "doc_url", "pages", "facts", "model", "prompt_version", "read_at")}
+
+
 def build_radar(profile: Profile, today: str | None = None) -> list[dict]:
     """
     Devuelve las licitaciones abiertas con su score, etiqueta y motivos para
     ese perfil, ya ordenadas. today (AAAA-MM-DD) es current_day() por defecto.
     """
     today = today or current_day()
+    readings = latest_pliego_readings()
     rows = []
     for tender in open_tenders_with_extraction(PROMPT_VERSION, today):
         row = {field: tender.get(field) for field in ROW_FIELDS}
         row["link"] = tender.get("tender_link")
+        # Solo PLACSP: condiciones publicadas como datos y lectura del PDF por la IA
+        row["terms"] = _terms(tender.get("terms"))
+        row["pliego"] = _pliego(readings.get(tender["id"]))
         row.update(score_tender(tender, profile, today))
         rows.append(row)
     rows.sort(key=_sort_key)

@@ -43,7 +43,7 @@ def test_rows_carry_facts_score_and_reasons():
     assert set(row) == {"id", "title", "title_es", "title_en", "title_ca", "summary_es", "summary_en",
                         "summary_ca", "country", "authority", "publication_date", "deadline", "budget",
                         "currency", "budget_eur", "contract_nature", "link", "technology", "scope",
-                        "capacity_kw", "source", "score", "label", "reasons"}
+                        "capacity_kw", "source", "terms", "pliego", "score", "label", "reasons"}
     assert row["link"] == "https://ted/A" and row["title_es"] == "es A" and row["capacity_kw"] == 500.0
     assert row["label"] == "fit" and row["reasons"][0] == {"code": "technology_match", "points": 35}
 
