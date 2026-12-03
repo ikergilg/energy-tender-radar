@@ -81,6 +81,6 @@ def test_old_endpoints_are_gone(client, path):
 
 def test_status_endpoint_reports_how_fresh_the_placsp_data_is(client):
     """Las condiciones de reutilizacion piden decir la fecha de la ultima actualizacion."""
-    db.set_meta("placsp_since:perfiles", "2026-11-30T20:07:41.554000+01:00")
-    db.set_meta("placsp_since:agregadas", "2026-12-02T03:00:49.782000+01:00")
+    db.set_meta("placsp_since2:perfiles", "2026-11-30T20:07:41.554000+01:00")
+    db.set_meta("placsp_since2:agregadas", "2026-12-02T03:00:49.782000+01:00")
     assert client.get("/api/status.json").json()["placsp_updated"] == "2026-12-02"

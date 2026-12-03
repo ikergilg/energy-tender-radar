@@ -311,7 +311,7 @@ def test_placsp_rows_are_saved_next_to_ted_rows_with_their_source(monkeypatch):
 
 def test_placsp_download_starts_at_the_saved_dates_and_saves_the_new_ones(monkeypatch):
     db.init_database()
-    db.set_meta("placsp_since:perfiles", "2026-11-29T20:00:00+01:00")
+    db.set_meta("placsp_since2:perfiles", "2026-11-29T20:00:00+01:00")
     calls = []
     monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(
         PLACSP_ROWS, calls=calls, watermarks={"perfiles": "2026-11-30T20:07:41+01:00",
@@ -320,8 +320,8 @@ def test_placsp_download_starts_at_the_saved_dates_and_saves_the_new_ones(monkey
     rp.run_pipeline(placsp_days=12)
     assert calls == [("init", {"window_days": 12}),
                      ("fetch", {"perfiles": "2026-11-29T20:00:00+01:00"})]
-    assert db.get_meta("placsp_since:perfiles") == "2026-11-30T20:07:41+01:00"
-    assert db.get_meta("placsp_since:agregadas") == "2026-12-01T03:00:49+01:00"
+    assert db.get_meta("placsp_since2:perfiles") == "2026-11-30T20:07:41+01:00"
+    assert db.get_meta("placsp_since2:agregadas") == "2026-12-01T03:00:49+01:00"
 
 
 def test_placsp_dates_are_not_saved_if_the_rows_are_not_saved(monkeypatch):
@@ -335,7 +335,7 @@ def test_placsp_dates_are_not_saved_if_the_rows_are_not_saved(monkeypatch):
 
     monkeypatch.setattr(rp, "insert_tenders", broken_insert)
     assert rp.run_pipeline()["status"] == "failed"
-    assert db.get_meta("placsp_since:perfiles") is None
+    assert db.get_meta("placsp_since2:perfiles") is None
 
 
 def test_a_placsp_error_leaves_the_run_partial_and_keeps_ted(monkeypatch):
@@ -366,7 +366,7 @@ def test_garbage_from_placsp_is_dropped_and_ted_is_saved(monkeypatch):
     stats = rp.run_pipeline()
     assert stats["status"] == "partial"
     assert {row["id"] for row in db.query_tenders()} == {"T1", "T2"}
-    assert db.get_meta("placsp_since:perfiles") is None
+    assert db.get_meta("placsp_since2:perfiles") is None
 
 
 def test_placsp_closes_the_tenders_that_are_no_longer_open(monkeypatch):
@@ -512,3 +512,14 @@ def test_zero_pliegos_skips_the_phase(monkeypatch):
     monkeypatch.setattr(rp, "extract_batch", fake_extraction())
     assert rp.run_pipeline(max_pliegos=0)["status"] == "success"
     assert seen == []
+
+
+def test_a_download_date_from_before_the_terms_is_not_used(monkeypatch):
+    """Sin esto, las licitaciones ya guardadas nunca tendrian las condiciones de su pliego."""
+    db.init_database()
+    db.set_meta("placsp_since:perfiles", "2026-11-29T20:00:00+01:00")
+    calls = []
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_ROWS, calls=calls))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    rp.run_pipeline()
+    assert calls[1] == ("fetch", {})

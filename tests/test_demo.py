@@ -115,7 +115,7 @@ def test_plain_snapshot_has_no_pending_tenders_and_no_download_dates():
     """El archivo de demostracion del paquete solo lleva licitaciones ya extraidas."""
     db.insert_tenders([tender("A"), placsp("PLACSP-1")])
     db.save_extractions([extraction("A")])
-    db.set_meta("placsp_since:perfiles", "2026-11-30T20:00:00+01:00")
+    db.set_meta("placsp_since2:perfiles", "2026-11-30T20:00:00+01:00")
     snapshot = demo.build_snapshot(TODAY)
     assert [t["id"] for t in snapshot["tenders"]] == ["A"]
     assert "meta" not in snapshot
@@ -136,15 +136,15 @@ def test_state_snapshot_keeps_pending_placsp_tenders_with_their_description():
 
 def test_state_snapshot_carries_the_download_dates_and_load_restores_them(tmp_path, monkeypatch):
     db.insert_tenders([placsp("PLACSP-1")])
-    db.set_meta("placsp_since:perfiles", "2026-11-30T20:00:00+01:00")
+    db.set_meta("placsp_since2:perfiles", "2026-11-30T20:00:00+01:00")
     snapshot = demo.build_snapshot(TODAY, with_pending=True)
-    assert snapshot["meta"] == {"placsp_since:perfiles": "2026-11-30T20:00:00+01:00"}
+    assert snapshot["meta"] == {"placsp_since2:perfiles": "2026-11-30T20:00:00+01:00"}
 
     path = tmp_path / "estado.json"
     path.write_text(json.dumps(snapshot), encoding="utf-8")
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
     assert demo.load_demo(path) is True
-    assert db.get_meta("placsp_since:perfiles") == "2026-11-30T20:00:00+01:00"
+    assert db.get_meta("placsp_since2:perfiles") == "2026-11-30T20:00:00+01:00"
     restored = db.tenders_without_extraction("v1")
     assert [(t["id"], t["source"], t["description"]) for t in restored] == [
         ("PLACSP-1", "PLACSP", "Lotes: Lote 1; Lote 2")]
@@ -154,9 +154,92 @@ def test_load_ignores_meta_keys_that_are_not_download_dates(tmp_path, monkeypatc
     """El archivo de estado sale de una rama publica: solo se aceptan las claves esperadas."""
     path = tmp_path / "estado.json"
     path.write_text(json.dumps({"demo_date": TODAY, "tenders": [tender("A")], "extractions": [],
-                                "meta": {"placsp_since:perfiles": "2026-11-30T20:00:00+01:00",
+                                "meta": {"placsp_since2:perfiles": "2026-11-30T20:00:00+01:00",
                                          "otra_clave": "x"}}), encoding="utf-8")
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
     demo.load_demo(path)
     assert db.get_meta("otra_clave") is None
-    assert db.get_meta("placsp_since:perfiles") == "2026-11-30T20:00:00+01:00"
+    assert db.get_meta("placsp_since2:perfiles") == "2026-11-30T20:00:00+01:00"
+
+
+# --- Condiciones del pliego y lecturas de la IA ---
+
+TERMS = {"award": [{"kind": "price", "text": "Precio", "weight": 60.0}],
+         "documents": [{"kind": "pcap", "name": "PCAP.pdf", "url": "https://contrataciondelestado.es/doc"}]}
+
+
+def reading(tender_id, read_at="2026-11-30T08:00:00+00:00", version="p1", **extra):
+    return {"tender_id": tender_id, "prompt_version": version, "model": "m", "status": "ok",
+            "doc_name": "PCAP.pdf", "doc_url": "https://contrataciondelestado.es/doc", "pages": 40,
+            "facts": {"site_visit": {"status": "optional", "quote": "La visita es voluntaria.", "page": 7}},
+            "read_at": read_at, **extra}
+
+
+def test_snapshot_carries_the_terms_and_the_reading_and_load_restores_them(tmp_path, monkeypatch):
+    """La demo en linea reconstruye su base cada dia desde esta foto: lo que no viaje, se pierde."""
+    db.insert_tenders([placsp("PLACSP-1", terms=TERMS), tender("A")])
+    db.save_extractions([extraction("PLACSP-1"), extraction("A")])
+    db.save_pliego_readings([reading("PLACSP-1")])
+    snapshot = demo.build_snapshot(TODAY)
+    by_id = {t["id"]: t for t in snapshot["tenders"]}
+    assert by_id["PLACSP-1"]["terms"] == TERMS and "terms" not in by_id["A"]
+    assert [r["tender_id"] for r in snapshot["pliegos"]] == ["PLACSP-1"]
+
+    path = tmp_path / "estado.json"
+    path.write_text(json.dumps(snapshot), encoding="utf-8")
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
+    assert demo.load_demo(path) is True
+    row = {r["id"]: r for r in build_radar(PROFILE)}["PLACSP-1"]
+    assert row["terms"] == TERMS
+    assert row["pliego"]["status"] == "ok" and row["pliego"]["pages"] == 40
+    assert row["pliego"]["facts"]["site_visit"]["quote"] == "La visita es voluntaria."
+    # La licitacion no vuelve a ser candidata: su lectura ha viajado con su version de prompt
+    assert db.tenders_with_pliego_reading("p1") == {"PLACSP-1"}
+
+
+def test_snapshot_keeps_the_latest_reading_of_each_tender_in_it():
+    db.insert_tenders([placsp("PLACSP-1", terms=TERMS), placsp("PLACSP-OLD", deadline="2026-11-01")])
+    db.save_extractions([extraction("PLACSP-1"), extraction("PLACSP-OLD")])
+    db.save_pliego_readings([
+        reading("PLACSP-1", read_at="2026-11-20T08:00:00+00:00", version="p0"),
+        reading("PLACSP-1", read_at="2026-11-30T08:00:00+00:00", version="p1"),
+        reading("PLACSP-OLD"),
+    ])
+    saved = demo.build_snapshot(TODAY)["pliegos"]
+    assert [(r["tender_id"], r["prompt_version"]) for r in saved] == [("PLACSP-1", "p1")]
+
+
+def test_load_ignores_readings_that_are_not_of_its_tenders_or_are_broken(tmp_path, monkeypatch):
+    path = tmp_path / "estado.json"
+    path.write_text(json.dumps({
+        "demo_date": TODAY, "tenders": [placsp("PLACSP-1")], "extractions": [],
+        "pliegos": [reading("PLACSP-1"), reading("OTRA"), "texto", {"tender_id": "PLACSP-1"},
+                    reading("PLACSP-1", version="p9", facts="no es un objeto", status="inventado")],
+    }), encoding="utf-8")
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
+    demo.load_demo(path)
+    assert [(r["tender_id"], r["prompt_version"]) for r in db.pliego_readings()] == [("PLACSP-1", "p1")]
+
+
+def test_a_file_without_readings_still_loads(tmp_path, monkeypatch):
+    path = tmp_path / "estado.json"
+    path.write_text(json.dumps({"demo_date": TODAY, "tenders": [tender("A")], "extractions": []}),
+                    encoding="utf-8")
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
+    assert demo.load_demo(path) is True and db.pliego_readings() == []
+
+
+def test_a_download_date_from_before_the_terms_is_not_restored(tmp_path, monkeypatch):
+    """
+    Las filas guardadas antes de leer las condiciones no las tienen, y PLACSP
+    solo da lo nuevo desde la ultima fecha. La clave cambio de nombre: con la
+    fecha antigua sin usar, la primera ejecucion baja otra vez el mes entero.
+    """
+    path = tmp_path / "estado.json"
+    path.write_text(json.dumps({"demo_date": TODAY, "tenders": [tender("A")], "extractions": [],
+                                "meta": {"placsp_since:perfiles": "2026-11-30T20:00:00+01:00"}}),
+                    encoding="utf-8")
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
+    demo.load_demo(path)
+    assert db.get_meta("placsp_since:perfiles") is None
+    assert db.meta_with_prefix(demo.WATERMARK_PREFIX) == {}
