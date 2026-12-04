@@ -90,20 +90,24 @@ class Feed:
     id_prefix: str
 
 
+# Se leen en este orden. El fichero pequeno va primero: si el tiempo se agota en
+# el grande, el pequeno ya esta entero y con su fecha guardada.
 FEEDS = (
-    # Organismos con el perfil del contratante alojado en la plataforma
-    Feed(
-        "perfiles",
-        "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_643/"
-        "licitacionesPerfilesContratanteCompleto3.atom",
-        "PLACSP-",
-    ),
-    # Plataformas autonomicas que envian sus licitaciones a PLACSP (Cataluna, Pais Vasco...)
+    # Plataformas autonomicas que envian sus licitaciones a PLACSP (Cataluna, Pais Vasco...).
+    # Ficheros de 4 a 5 MB
     Feed(
         "agregadas",
         "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1044/"
         "PlataformasAgregadasSinMenores.atom",
         "PLACSP-AG-",
+    ),
+    # Organismos con el perfil del contratante alojado en la plataforma.
+    # Ficheros de 14 a 17 MB: casi todo el tiempo de la descarga
+    Feed(
+        "perfiles",
+        "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_643/"
+        "licitacionesPerfilesContratanteCompleto3.atom",
+        "PLACSP-",
     ),
 )
 
@@ -320,7 +324,7 @@ class PlacspFetcher(BaseFetcher):
         now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
         sleep: Callable[[float], None] = time.sleep,
         parallel: int = 4,
-        budget_seconds: float = 45 * 60,
+        budget_seconds: float = 90 * 60,
         clock: Callable[[], float] = time.monotonic,
     ):
         # Un fichero real pesa entre 5 y 17 MB: 60 segundos por lectura da margen
@@ -335,8 +339,9 @@ class PlacspFetcher(BaseFetcher):
         # Ficheros que se descargan a la vez. El limite de velocidad del servidor
         # es por conexion: con 4, la descarga medida fue 3,5 veces mas rapida
         self.parallel = max(1, parallel)
-        # Segundos que puede durar la descarga entera. La tarea diaria tiene 90
-        # minutos y la IA necesita unos 25: con 45 queda margen
+        # Segundos que puede durar la descarga entera. La primera lectura de 30
+        # dias se estima en unos 55 minutos desde GitHub (04/12/2026): con 45 no acababa
+        # nunca y la fecha no se guardaba. La tarea diaria tiene 150 minutos
         self.budget_seconds = budget_seconds
         self._clock = clock
         self.closed_ids: list[str] = []

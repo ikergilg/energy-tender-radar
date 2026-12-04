@@ -343,6 +343,25 @@ def test_a_yes_no_form_is_not_read_as_an_answer():
     assert "site_visit" not in facts and facts["dropped"] == 1
 
 
+@pytest.mark.parametrize("quote", [
+    # Visto en la demo del 04/12/2026: la IA corto la cita justo antes de "SÍ" y dio "opcional"
+    "La asistencia a la visita es obligatoria: NO",
+    "La asistencia a la visita es obligatoria",
+])
+def test_a_quote_cut_just_before_or_inside_the_boxes_is_not_an_answer_either(quote):
+    page = ("VISITA AL LUGAR DE EJECUCIÓN DEL CONTRATO. La asistencia a la visita es obligatoria: NO SÍ "
+            "Los licitadores podrán visitar el lugar de ejecución del contrato.")
+    facts = check({"site_visit": {"status": "optional", "quote": quote}}, pages=[page])
+    assert "site_visit" not in facts and facts["dropped"] == 1
+
+
+def test_a_sentence_followed_by_si_no_in_running_text_is_kept():
+    page = "Será obligatoria la visita a las instalaciones, y si no se hace la oferta queda excluida."
+    visit = {"status": "mandatory", "quote": "Será obligatoria la visita a las instalaciones"}
+    facts = check({"site_visit": visit}, pages=[page])
+    assert facts["site_visit"]["status"] == "mandatory" and facts["dropped"] == 0
+
+
 def test_a_sentence_with_si_no_in_running_text_is_kept():
     page = "Será obligatoria la visita a las instalaciones, y si no se hace la oferta queda excluida."
     visit = {"status": "mandatory", "quote": "Será obligatoria la visita a las instalaciones, y si no se hace la oferta"}

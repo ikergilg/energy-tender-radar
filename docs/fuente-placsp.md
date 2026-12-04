@@ -187,6 +187,7 @@ mismo servidor fue mucho más lento, y la tarea diaria de la demo lo pagó:
 | --- | --- | --- | --- |
 | 03/12, ventana de 30 días | 110 | 40 minutos | acabó, 56 minutos en total |
 | 04/12, ventana de 30 días | 110 | 85 minutos | cancelada a los 90 minutos, sin publicar |
+| 04/12, cuatro a la vez y tope de 45 minutos | 108 | 45 minutos | tope agotado cerca del final de la ventana; publicó, 63 minutos en total |
 
 Medidas del 04/12 desde un ordenador de casa:
 
@@ -207,14 +208,28 @@ Lo que se deduce:
   sabe qué fichero viene después, sin esperar a descargar el actual.
 
 Por eso el conector descarga hasta cuatro ficheros a la vez y tiene un tope de
-45 minutos. Si el tope se agota, se queda con lo leído (lo más reciente), lo
+tiempo. Si el tope se agota, se queda con lo leído (lo más reciente), lo
 anota como error y no guarda la fecha: la descarga siguiente lo intenta otra
 vez. Antes, un día lento dejaba la tarea diaria sin acabar y sin publicar.
+
+Desde GitHub Actions la mejora fue menor que desde casa: 25 segundos por
+fichero con cuatro a la vez, frente a 46 esa misma mañana con uno. Son 1,9
+veces, no 3,5. Con el primer tope, de 45 minutos, la lectura de 30 días no
+acababa: `perfiles` se quedó cerca del final y de `agregadas` solo entró
+el fichero más reciente. Como la fecha no se guarda, la ejecución siguiente
+habría repetido lo mismo. Dos cambios:
+
+- El tope es de 90 minutos. A esa velocidad, la lectura entera se estima en
+  unos 55: no está medida.
+  La tarea diaria tiene 150.
+- `agregadas` se lee primero. Sus ficheros son pequeños: acaba en pocos
+  minutos y guarda su fecha aunque el tiempo se agote después en `perfiles`.
 
 Lo que no se sabe:
 
 - Por qué el servidor va más lento desde el 03/12, ni si es pasajero.
-- Si desde GitHub Actions la mejora es la misma que desde casa. No se ha medido.
+- Si la lectura de 30 días acaba dentro de los 90 minutos. Se verá en la
+  primera ejecución con este cambio. Después, cada día son unos 10 ficheros.
 - El 04/12 la entrada más reciente de `perfiles` era del 30/11 a las 20:07. El
   fichero `agregadas` sí tenía entradas del 03/12. No se sabe por qué
   `perfiles` llevaba esos días sin lote nuevo.

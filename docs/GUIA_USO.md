@@ -78,7 +78,7 @@ el tema claro u oscuro.
 
 La primera descarga de PLACSP lee 30 días: unos 170 ficheros y unos 2 GB. En
 una prueba real tardó unos 10 minutos; con el servidor lento, más de una hora.
-El radar descarga cuatro ficheros a la vez y para a los 45 minutos con lo que
+El radar descarga cuatro ficheros a la vez y para a los 90 minutos con lo que
 tenga: lo que falta lo intenta la ejecución siguiente. Las siguientes leen
 solo lo nuevo (unos 100 MB por día laborable).
 
