@@ -14,6 +14,9 @@ Como funciona:
   - Cada fichero tiene hasta 500 entradas, de la mas reciente a la mas antigua,
     y un enlace "next" al fichero anterior. Se recorre la cadena hacia atras
     hasta llegar a la ultima fecha ya descargada.
+  - El servidor envia cada fichero despacio (unos 200 kB/s por conexion, sin
+    comprimir). Por eso se descargan varios ficheros a la vez, y la descarga
+    tiene un tope de tiempo: un dia lento se queda con lo mas reciente.
   - Una entrada es una licitacion en su estado de ese momento. La misma
     licitacion sale una vez por cada cambio: manda la version mas reciente.
   - Solo salen como filas las licitaciones en plazo (estado PUB), de energia
@@ -24,9 +27,12 @@ Como funciona:
 """
 import html
 import io
+import re
 import time
 import xml.etree.ElementTree as ET
+from collections import deque
 from collections.abc import Callable, Mapping
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
@@ -70,6 +76,10 @@ CONTRACT_NATURE = {
 # acuerdo marco, derivado de asociacion para la innovacion y basado en un
 # sistema dinamico de adquisicion.
 RESTRICTED_PROCEDURES = {"3", "7", "11", "12"}
+
+# Bytes del principio de un fichero que se leen para saber cual viene despues.
+# En los ficheros reales el enlace "next" esta entre el byte 1.100 y el 1.400
+HEAD_BYTES = 8192
 
 
 @dataclass(frozen=True)
@@ -261,6 +271,24 @@ def parse_feed(data: bytes, id_prefix: str) -> ParsedFeed:
     return feed
 
 
+_NEXT_LINK = re.compile(rb'<link\b[^>]*\brel="next"[^>]*>')
+_HREF = re.compile(rb'\bhref="([^"]+)"')
+
+
+def next_in_head(head: bytes) -> str | None:
+    """
+    El enlace "next" leido en los primeros bytes de un fichero, o None.
+
+    El enlace va en la cabecera del fichero, antes de la primera licitacion. Con
+    el se sabe que fichero viene despues sin esperar a descargar este entero.
+    Solo se mira antes de la primera entrada: un texto dentro de una licitacion
+    no cuenta. Es una pista: lo que manda es el fichero entero (parse_feed).
+    """
+    link = _NEXT_LINK.search(head.split(b"<entry", 1)[0])
+    href = _HREF.search(link.group(0)) if link else None
+    return html.unescape(href.group(1).decode("utf-8", "replace")) if href else None
+
+
 def _same_folder(feed_url: str, href: str) -> str:
     """
     Direccion del fichero siguiente. El enlace viene dentro del fichero, asi
@@ -291,6 +319,9 @@ class PlacspFetcher(BaseFetcher):
         max_file_bytes: int = 64 * 1024 * 1024,
         now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
         sleep: Callable[[float], None] = time.sleep,
+        parallel: int = 4,
+        budget_seconds: float = 45 * 60,
+        clock: Callable[[], float] = time.monotonic,
     ):
         # Un fichero real pesa entre 5 y 17 MB: 60 segundos por lectura da margen
         super().__init__(source_name=SOURCE, timeout=60, sleep=sleep)
@@ -301,6 +332,13 @@ class PlacspFetcher(BaseFetcher):
         self.max_files = max_files
         self.max_file_bytes = max_file_bytes
         self._now = now
+        # Ficheros que se descargan a la vez. El limite de velocidad del servidor
+        # es por conexion: con 4, la descarga medida fue 3,5 veces mas rapida
+        self.parallel = max(1, parallel)
+        # Segundos que puede durar la descarga entera. La tarea diaria tiene 90
+        # minutos y la IA necesita unos 25: con 45 queda margen
+        self.budget_seconds = budget_seconds
+        self._clock = clock
         self.closed_ids: list[str] = []
         self.watermarks: dict[str, str] = {}
         self.stats = {"files": 0, "entries": 0, "energy": 0, "open": 0}
@@ -317,6 +355,8 @@ class PlacspFetcher(BaseFetcher):
             return []
 
         window_start = self._now() - timedelta(days=self.window_days)
+        started = self._clock()
+        deadline = started + self.budget_seconds
         # La version mas reciente de cada licitacion, entre todos los ficheros
         latest: dict[str, dict] = {}
         for feed in self.feeds:
@@ -328,7 +368,7 @@ class PlacspFetcher(BaseFetcher):
                     start = max(window_start, datetime.fromisoformat(saved))
                 except (ValueError, TypeError):
                     logger.warning(f"[{SOURCE}] Fecha guardada no valida para {feed.key}: {saved}")
-            self._walk(feed, start, latest)
+            self._walk(feed, start, latest, deadline)
 
         rows = []
         for item in latest.values():
@@ -343,16 +383,51 @@ class PlacspFetcher(BaseFetcher):
         rows.sort(key=lambda row: (row["publication_date"], row["id"]), reverse=True)
         logger.info(
             f"[{SOURCE}] {self.stats['files']} ficheros, {self.stats['entries']} entradas, "
-            f"{self.stats['energy']} licitaciones de energia, {len(rows)} en plazo"
+            f"{self.stats['energy']} licitaciones de energia, {len(rows)} en plazo, "
+            f"{(self._clock() - started) / 60:.0f} min"
         )
         return rows
 
-    def _walk(self, feed: Feed, start: datetime, latest: dict[str, dict]) -> None:
+    def _walk(self, feed: Feed, start: datetime, latest: dict[str, dict], deadline: float) -> None:
         """Recorre un fichero oficial hacia atras hasta start. Anota los fallos en errors."""
         logger.info(f"[{SOURCE}] Fichero '{feed.key}': se descarga desde {start.isoformat()}")
-        url, newest = feed.url, None
-        for _ in range(self.max_files):
-            data = self.get_bytes(url, self.max_file_bytes)
+        pool = ThreadPoolExecutor(max_workers=self.parallel, thread_name_prefix="placsp")
+        try:
+            self._walk_ahead(pool, feed, start, latest, deadline)
+        finally:
+            # Lo pedido por adelantado y no usado se abandona: no se espera a que acabe
+            pool.shutdown(wait=False, cancel_futures=True)
+
+    def _walk_ahead(self, pool: ThreadPoolExecutor, feed: Feed, start: datetime,
+                    latest: dict[str, dict], deadline: float) -> None:
+        """
+        El recorrido. Los ficheros se leen en el orden de la cadena, pero se
+        piden por adelantado: el principio de un fichero dice cual viene despues
+        (next_in_head), y ese se pide sin esperar a que acabe el anterior.
+        Si el principio no se puede leer, el recorrido va fichero a fichero.
+        """
+        queue: deque[tuple[str, Future]] = deque()   # pedidos y sin leer, en el orden de la cadena
+        next_url: str | None = feed.url              # el siguiente por pedir, cuando ya se sabe
+        asked = done = 0
+        newest = None
+        while True:
+            # Arranque gradual: 1 fichero a la vez, luego 2, 3... El dia normal
+            # acaba en el primer o el segundo fichero, y asi no se pide nada de mas
+            while asked < self.max_files and len(queue) < min(self.parallel, done + 1):
+                if next_url is None and queue:
+                    name = next_in_head(self.get_head(queue[-1][0], HEAD_BYTES) or b"")
+                    next_url = _same_folder(feed.url, name) if name else None
+                if next_url is None:
+                    break
+                queue.append((next_url, pool.submit(self.get_bytes, next_url, self.max_file_bytes)))
+                asked += 1
+                next_url = None
+            if not queue:
+                break
+
+            url, future = queue.popleft()
+            data = future.result()
+            done += 1
             if data is None:
                 self.errors.append(f"PLACSP {feed.key}: sin respuesta de {url.rsplit('/', 1)[-1]}")
                 return
@@ -381,10 +456,27 @@ class PlacspFetcher(BaseFetcher):
                 if newest is not None:
                     self.watermarks[feed.key] = newest.isoformat()
                 return
-            url = _same_folder(feed.url, parsed.next_url)
 
-        # Lo ya leido vale (es lo mas reciente), pero falta una parte: no se
-        # guarda la fecha, y la descarga siguiente lo intenta otra vez
+            # Lo ya leido vale (es lo mas reciente), pero falta una parte: no se
+            # guarda la fecha, y la descarga siguiente lo intenta otra vez.
+            # Se mira despues de leer: de cada fichero oficial entra al menos lo ultimo
+            if self._clock() >= deadline:
+                self.errors.append(
+                    f"PLACSP {feed.key}: tiempo de descarga agotado "
+                    f"({self.budget_seconds / 60:.0f} min) sin llegar a {start.date().isoformat()}"
+                )
+                return
+
+            following = _same_folder(feed.url, parsed.next_url)
+            if queue and queue[0][0] != following:
+                # El principio del fichero dijo otra cosa: manda el fichero entero
+                for _, pending in queue:
+                    pending.cancel()
+                queue.clear()
+            if not queue:
+                next_url = following
+
+        # Igual que con el tiempo: lo leido vale y la fecha no se guarda
         self.errors.append(
             f"PLACSP {feed.key}: limite de {self.max_files} ficheros alcanzado sin llegar a "
             f"{start.date().isoformat()}"

@@ -153,6 +153,34 @@ class BaseFetcher(ABC):
         finally:
             response.close()
 
+    def get_head(self, url: str, size: int) -> bytes | None:
+        """
+        Los primeros size bytes de un fichero, sin descargar el resto. Devuelve
+        None si no hay respuesta util. Nunca lanza excepcion.
+
+        Es un atajo y no se reintenta: quien lo usa tiene que poder seguir sin el.
+        La conexion se cierra al terminar, con el resto del fichero sin leer.
+        """
+        try:
+            response = self.session.get(url, timeout=self.timeout, stream=True)
+        except requests.exceptions.RequestException:
+            return None
+
+        try:
+            if response.status_code != 200:
+                return None
+            data = b""
+            # Un trozo puede llegar mas corto que lo pedido: se juntan hasta tener bastante
+            for chunk in response.iter_content(chunk_size=size):
+                data += chunk
+                if len(data) >= size:
+                    break
+            return data[:size]
+        except requests.exceptions.RequestException:
+            return None
+        finally:
+            response.close()
+
     @abstractmethod
     def fetch(self) -> list[dict]:
         """
