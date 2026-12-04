@@ -606,3 +606,11 @@ actualiza al cerrar cada fase.
 - **Alternativa descartada.** Quitar "otro requisito": las habilitaciones de empresa instaladora son, para una empresa de energía, de lo más útil del pliego.
 - **Cuándo cambiaría.** Si falta un tipo de requisito concreto y frecuente, entra en la lista con su prueba.
 - **Límite.** Un requisito real escrito con otras palabras no se enseña. Se prefiere que falte.
+
+## 100. PLACSP se descarga con cuatro ficheros a la vez y con un tope de tiempo
+
+- **Motivo.** El 04/12/2026 la tarea diaria de la demo se canceló a los 90 minutos sin publicar nada: la descarga de PLACSP gastó 85 minutos en 110 ficheros y la IA no llegó a empezar. Lo medido: leer un fichero cuesta 0,1 segundos; todo el tiempo es de red. El servidor envía a unos 200 kB/s por conexión y no comprime. Cuatro conexiones a la vez dieron 667 kB/s en total. El enlace al fichero siguiente está en los primeros 1.400 bytes, así que se puede pedir el siguiente sin esperar al actual. Con el conector nuevo, 11 ficheros reales (159 MB) bajaron en 249 segundos, 3,5 veces más rápido que con una conexión.
+- **Qué hace.** El conector lee el principio de cada fichero para saber cuál viene después y pide hasta cuatro a la vez. Empieza con uno y sube: el día normal acaba en el primer o el segundo fichero y no pide nada de más. La descarga entera tiene 45 minutos. Si se agotan, vale lo leído (lo más reciente), se anota como error y la fecha no se guarda, igual que con el límite de ficheros.
+- **Alternativa descartada.** Subir el límite de la tarea diaria: un día más lento volvería a dejar la web sin publicar. Guardar la descarga a medias y seguir al día siguiente: una versión antigua de una licitación podría pisar a la nueva, y habría que guardar más estado. Más de cuatro conexiones: es un servidor público y cuatro es menos que lo que abre un navegador.
+- **Cuándo cambiaría.** Si el servidor vuelve a comprimir o a ir rápido, el cambio no molesta. Si corta las conexiones simultáneas, el número baja a 1 con un parámetro.
+- **Límite.** No está medido desde GitHub Actions. Al final de un recorrido largo sobran hasta tres ficheros pedidos por adelantado. Con el tope agotado todos los días, las licitaciones más antiguas de la ventana no recibirían sus condiciones.

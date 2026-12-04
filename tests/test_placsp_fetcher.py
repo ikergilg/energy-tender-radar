@@ -5,12 +5,13 @@ No llaman a la red. Los ficheros de tests/fixtures/placsp son entradas reales
 del 2026-11-29 al 2026-12-01, recortadas: se han quitado los pliegos, los
 criterios y los datos de contacto, que el conector no lee.
 """
+import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
-from radar.ingestion.placsp_fetcher import FEEDS, Feed, PlacspFetcher, parse_feed
+from radar.ingestion.placsp_fetcher import FEEDS, Feed, PlacspFetcher, next_in_head, parse_feed
 
 FIXTURES = Path(__file__).parent / "fixtures" / "placsp"
 
@@ -207,17 +208,32 @@ NOW = datetime(2026, 12, 2, 6, 0, tzinfo=timezone.utc)
 FEED = Feed("prueba", BASE + "head.atom", "PLACSP-")
 
 
-def fetcher_for(files: dict[str, bytes | None], **kwargs):
-    """Conector que lee de un diccionario en vez de la red. Anota lo que pide."""
+def fetcher_for(files: dict[str, bytes | None], peek: bool = False, **kwargs):
+    """
+    Conector que lee de un diccionario en vez de la red. Anota lo que pide.
+
+    peek=False: el principio de un fichero no se puede leer, asi que el
+    recorrido va fichero a fichero. peek=True: se puede, como en el servidor real.
+    """
     fetcher = PlacspFetcher(feeds=(FEED,), now=lambda: NOW, **kwargs)
-    fetcher.requested = []
+    fetcher.requested, fetcher.peeked = [], []
 
     def fake_get(url, max_bytes):
         fetcher.requested.append(url)
         return files.get(url.rsplit("/", 1)[-1])
 
+    def fake_head(url, size):
+        fetcher.peeked.append(url)
+        data = files.get(url.rsplit("/", 1)[-1]) if peek else None
+        return data[:size] if data is not None else None
+
     fetcher.get_bytes = fake_get
+    fetcher.get_head = fake_head
     return fetcher
+
+
+def names(urls: list[str]) -> list[str]:
+    return [url.rsplit("/", 1)[-1] for url in urls]
 
 
 def test_fetch_follows_next_links_until_it_reaches_the_window_start():
@@ -391,3 +407,193 @@ def test_deleted_entries_are_not_counted_as_energy_tenders():
     fetcher.fetch()
     assert fetcher.stats["energy"] == 1 and fetcher.stats["open"] == 1
     assert fetcher.closed_ids == ["PLACSP-50", "PLACSP-51"]
+
+
+# --- Varios ficheros a la vez ---
+# El servidor real limita cada conexion a unos 200 kB/s. Con el principio de un
+# fichero se sabe cual viene despues, y se pide sin esperar a que acabe el anterior.
+
+def chain(count: int, last_is_old: bool = True) -> dict[str, bytes]:
+    """head -> f1 -> f2 ... Cada fichero es un dia mas antiguo. El ultimo ya esta fuera de la ventana."""
+    files = {}
+    for i in range(count):
+        name = "head.atom" if i == 0 else f"f{i}.atom"
+        when = NOW - timedelta(days=i + 1)
+        if i == count - 1 and last_is_old:
+            when = NOW - timedelta(days=90)
+        next_name = f"f{i + 1}.atom" if i < count - 1 else None
+        files[name] = feed_xml([entry_xml(100 + i, when.isoformat())], next_name)
+    return files
+
+
+def test_next_in_head_reads_the_link_from_the_first_bytes():
+    whole = feed_xml([entry_xml(1, "2026-12-01T12:00:00+01:00")], "b.atom")
+    # El fichero cortado en mitad de la primera licitacion: ya no es XML valido
+    head = whole[:whole.index(b"<entry") + 40]
+    assert next_in_head(head) == BASE + "b.atom"
+
+
+def test_next_in_head_gives_nothing_without_a_link():
+    assert next_in_head(feed_xml([entry_xml(1, "2026-12-01T12:00:00+01:00")])) is None
+    assert next_in_head(b"") is None
+    assert next_in_head(b"<html>Mantenimiento</html>") is None
+
+
+def test_next_in_head_ignores_a_link_written_inside_an_entry():
+    """Solo vale el enlace de la cabecera del fichero, no un texto dentro de una licitacion."""
+    data = feed_xml([entry_xml(1, "2026-12-01T12:00:00+01:00")]).replace(
+        b"</entry>", b'<link href="https://example.test/x.atom" rel="next"/></entry>')
+    assert next_in_head(data) is None
+
+
+def test_the_next_file_is_asked_for_while_the_current_one_downloads():
+    files = chain(6)
+    fetcher = fetcher_for(files, peek=True, window_days=30)
+    second_started, seen = threading.Event(), []
+    plain_get = fetcher.get_bytes
+
+    def slow_get(url, max_bytes):
+        if url.endswith("f2.atom"):
+            second_started.set()
+        data = plain_get(url, max_bytes)
+        if url.endswith("f1.atom"):
+            # f1 espera a que f2 este pedido. Fichero a fichero, eso no pasa mientras f1 baja
+            seen.append(second_started.wait(timeout=1))
+        return data
+
+    fetcher.get_bytes = slow_get
+    fetcher.fetch()
+    assert seen == [True]
+
+
+def test_several_files_at_once_give_the_same_rows_as_one_by_one():
+    files = chain(8)
+    one_by_one = fetcher_for(files, window_days=30)
+    at_once = fetcher_for(files, peek=True, window_days=30)
+    expected = [row["id"] for row in one_by_one.fetch()]
+    assert [row["id"] for row in at_once.fetch()] == expected and len(expected) == 8
+    assert at_once.watermarks == one_by_one.watermarks != {}
+    assert at_once.errors == [] and at_once.stats == one_by_one.stats
+
+
+def test_no_more_than_the_parallel_limit_is_in_flight():
+    files = chain(12)
+    fetcher = fetcher_for(files, peek=True, window_days=30, parallel=3)
+    lock, state = threading.Lock(), {"now": 0, "max": 0}
+    plain_get = fetcher.get_bytes
+
+    def counted_get(url, max_bytes):
+        with lock:
+            state["now"] += 1
+            state["max"] = max(state["max"], state["now"])
+        try:
+            threading.Event().wait(0.02)
+            return plain_get(url, max_bytes)
+        finally:
+            with lock:
+                state["now"] -= 1
+
+    fetcher.get_bytes = counted_get
+    assert len(fetcher.fetch()) == 12
+    assert 2 <= state["max"] <= 3
+
+
+def test_a_daily_run_that_ends_in_the_first_file_asks_for_nothing_else():
+    """El dia normal: la fecha guardada esta en el primer fichero. Ni una peticion de mas."""
+    files = chain(5)
+    fetcher = fetcher_for(files, peek=True, window_days=30)
+    fetcher.fetch(since={"prueba": (NOW - timedelta(hours=12)).isoformat()})
+    assert names(fetcher.requested) == ["head.atom"] and fetcher.peeked == []
+
+
+def test_files_asked_ahead_are_few_and_do_not_change_the_result():
+    """Al llegar al final sobran, como mucho, los ficheros pedidos por adelantado."""
+    files = chain(4, last_is_old=False)
+    files["f3.atom"] = feed_xml([entry_xml(1, (NOW - timedelta(days=90)).isoformat())], "f4.atom")
+    for i in range(4, 12):
+        files[f"f{i}.atom"] = feed_xml([entry_xml(900 + i, (NOW - timedelta(days=100 + i)).isoformat())],
+                                       f"f{i + 1}.atom")
+    fetcher = fetcher_for(files, peek=True, window_days=30, parallel=4)
+    rows = fetcher.fetch()
+    assert {row["id"] for row in rows} == {"PLACSP-100", "PLACSP-101", "PLACSP-102", "PLACSP-1"}
+    assert set(names(fetcher.requested)) >= {"head.atom", "f1.atom", "f2.atom", "f3.atom"}
+    assert len(fetcher.requested) <= 4 + 3
+    assert fetcher.stats["files"] == 4
+
+
+def test_a_first_look_that_names_another_file_does_not_win_over_the_file_itself():
+    """Lo que manda es el fichero entero. Si el principio dijo otra cosa, se sigue al fichero."""
+    files = chain(4)
+    files["x.atom"] = feed_xml([entry_xml(777, (NOW - timedelta(days=2)).isoformat())])
+    fetcher = fetcher_for(files, peek=True, window_days=30)
+    plain_head = fetcher.get_head
+
+    def lying_head(url, size):
+        plain_head(url, size)
+        return feed_xml([], "x.atom") if url.endswith("f1.atom") else plain_head(url, size)
+
+    fetcher.get_head = lying_head
+    ids = {row["id"] for row in fetcher.fetch()}
+    assert ids == {"PLACSP-100", "PLACSP-101", "PLACSP-102", "PLACSP-103"}
+    assert fetcher.errors == [] and fetcher.watermarks != {}
+
+
+def test_the_file_limit_also_counts_the_files_asked_ahead():
+    files = chain(10, last_is_old=False)
+    fetcher = fetcher_for(files, peek=True, window_days=30, max_files=5)
+    rows = fetcher.fetch()
+    assert len(fetcher.requested) == 5 and len(rows) == 5
+    assert fetcher.watermarks == {} and "limite" in fetcher.errors[0]
+
+
+# --- Tope de tiempo ---
+
+def ticking_clock(step: float):
+    """Reloj falso: cada vez que se mira, han pasado step segundos."""
+    state = {"now": -step}
+
+    def clock():
+        state["now"] += step
+        return state["now"]
+
+    return clock
+
+
+def test_the_time_budget_stops_the_walk_and_keeps_what_was_read():
+    """Un dia lento no deja la ejecucion sin acabar: se queda con lo mas reciente y avisa."""
+    files = chain(6, last_is_old=False)
+    # El reloj se mira al empezar (0 s) y despues de cada fichero (60, 120...)
+    fetcher = fetcher_for(files, window_days=30, budget_seconds=100, clock=ticking_clock(60))
+    rows = fetcher.fetch()
+    assert [row["id"] for row in rows] == ["PLACSP-100", "PLACSP-101"]
+    assert names(fetcher.requested) == ["head.atom", "f1.atom"]
+    # Falta una parte: la fecha no se guarda y la descarga siguiente lo intenta otra vez
+    assert fetcher.watermarks == {}
+    assert len(fetcher.errors) == 1 and "tiempo" in fetcher.errors[0]
+
+
+def test_a_walk_that_ends_inside_the_budget_reports_nothing():
+    files = chain(3)
+    fetcher = fetcher_for(files, window_days=30, budget_seconds=1000, clock=ticking_clock(60))
+    assert len(fetcher.fetch()) == 3
+    assert fetcher.errors == [] and fetcher.watermarks != {}
+
+
+def test_after_the_budget_each_feed_still_reads_its_newest_file():
+    """Con el tiempo agotado en el primer fichero oficial, del segundo se lee al menos lo ultimo."""
+    other = Feed("otra", "https://example.test/sindicacion/s2/head2.atom", "PLACSP-AG-")
+    files = chain(4, last_is_old=False)
+    files["head2.atom"] = feed_xml([entry_xml(500, "2026-12-01T12:00:00+01:00")], "g1.atom")
+    files["g1.atom"] = feed_xml([entry_xml(501, "2026-11-30T12:00:00+01:00")])
+    fetcher = fetcher_for(files, window_days=30, budget_seconds=100, clock=ticking_clock(60))
+    fetcher.feeds = (FEED, other)
+    ids = {row["id"] for row in fetcher.fetch()}
+    assert ids == {"PLACSP-100", "PLACSP-101", "PLACSP-AG-500"}
+    assert len(fetcher.errors) == 2 and fetcher.watermarks == {}
+
+
+def test_default_download_settings():
+    fetcher = PlacspFetcher()
+    assert fetcher.parallel == 4
+    # La tarea diaria tiene 90 minutos y la IA necesita unos 25
+    assert fetcher.budget_seconds == 45 * 60

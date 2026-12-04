@@ -93,3 +93,32 @@ def test_get_bytes_stops_at_the_size_limit_and_does_not_retry():
     fetcher, calls = fetcher_with([response, FakeResponse()])
     assert fetcher.get_bytes("https://example.test/f.atom", max_bytes=100) is None
     assert len(calls) == 1 and response.closed
+
+
+# --- Principio de un fichero (get_head) ---
+
+def test_get_head_returns_only_the_first_bytes_and_closes_the_connection():
+    """El principio basta para saber que fichero viene despues: no se baja el resto."""
+    response = FakeResponse(chunks=(b"abc", b"def", b"ghi"))
+    fetcher, calls = fetcher_with([response])
+    assert fetcher.get_head("https://example.test/f.atom", size=4) == b"abcd"
+    assert len(calls) == 1 and response.closed
+
+
+def test_get_head_of_a_short_file_is_the_whole_file():
+    fetcher, _ = fetcher_with([FakeResponse()])
+    assert fetcher.get_head("https://example.test/f.atom", size=100) == b"abcdef"
+
+
+@pytest.mark.parametrize("answer", [
+    FakeResponse(status=503),
+    FakeResponse(status=404),
+    FakeResponse(fail_mid_stream=True, chunks=(b"abc",)),
+    requests.exceptions.ConnectionError(),
+    requests.exceptions.Timeout(),
+])
+def test_get_head_gives_nothing_when_it_fails_and_does_not_retry(answer):
+    """Es un atajo: si falla, el fichero entero se baja igual y dice lo mismo."""
+    fetcher, calls = fetcher_with([answer, FakeResponse()])
+    assert fetcher.get_head("https://example.test/f.atom", size=100) is None
+    assert len(calls) == 1

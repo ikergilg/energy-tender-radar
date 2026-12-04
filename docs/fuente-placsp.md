@@ -61,7 +61,7 @@ Tamaño y frecuencia:
 | Tamaño de un fichero de 500 entradas | de 14 a 17 MB | de 4 a 5,5 MB |
 | Entradas de un lote | lunes 30/11: 3.176, en 7 ficheros, unos 100 MB | lote del 02/12 (día y medio): 1.569, en 4 ficheros, unos 16 MB |
 | Hora de publicación del lote diario | sobre las 20:15, hora peninsular | sobre las 03:00 |
-| Tiempo de descarga por fichero | de 3 a 4 segundos | de 1 a 3 segundos |
+| Tiempo de descarga por fichero (02/12; el 04/12 fue diez veces más lento, ver más abajo) | de 3 a 4 segundos | de 1 a 3 segundos |
 
 - El servidor no comprime los ficheros, aunque el cliente lo pida.
 - El servidor contesta bien a las peticiones `GET`. Las peticiones `HEAD`
@@ -177,6 +177,47 @@ pliego.
 La descarga es lenta desde un ordenador de casa: unos 360 KB por segundo. Diez
 ficheros de `perfiles` tardaron entre 3 y 7 minutos. La primera ejecución con
 la ventana de 30 días tarda bastante más que las siguientes.
+
+## Velocidad de descarga: lo medido el 04/12/2026
+
+El 02/12 un fichero de 15 MB bajaba en 3 o 4 segundos. El 03/12 y el 04/12 el
+mismo servidor fue mucho más lento, y la tarea diaria de la demo lo pagó:
+
+| Ejecución de la tarea diaria (GitHub Actions) | Ficheros de `perfiles` | Tiempo | Resultado |
+| --- | --- | --- | --- |
+| 03/12, ventana de 30 días | 110 | 40 minutos | acabó, 56 minutos en total |
+| 04/12, ventana de 30 días | 110 | 85 minutos | cancelada a los 90 minutos, sin publicar |
+
+Medidas del 04/12 desde un ordenador de casa:
+
+| Medida | Resultado |
+| --- | --- |
+| Un fichero de 5,3 MB, una conexión | de 31 a 35 segundos: de 150 a 180 kB/s |
+| Leer ese fichero una vez descargado | 0,1 segundos |
+| El mismo fichero pidiendo compresión | igual: el servidor no comprime |
+| Cuatro ficheros distintos a la vez | de 190 a 220 kB/s cada uno: 667 kB/s en total |
+| Los primeros 4 KB de un fichero | 0,7 segundos. Ahí está el enlace `next` (byte 1.100 a 1.400) |
+| Petición por rangos (`Range`) | el servidor la ignora y envía el fichero entero |
+| El conector nuevo, 11 ficheros (159 MB), cuatro a la vez | 249 segundos: 639 kB/s, sin errores |
+
+Lo que se deduce:
+
+- El tiempo es de red. El límite de velocidad es por conexión, no por cliente.
+- El enlace `next` está al principio del fichero. Con los primeros bytes se
+  sabe qué fichero viene después, sin esperar a descargar el actual.
+
+Por eso el conector descarga hasta cuatro ficheros a la vez y tiene un tope de
+45 minutos. Si el tope se agota, se queda con lo leído (lo más reciente), lo
+anota como error y no guarda la fecha: la descarga siguiente lo intenta otra
+vez. Antes, un día lento dejaba la tarea diaria sin acabar y sin publicar.
+
+Lo que no se sabe:
+
+- Por qué el servidor va más lento desde el 03/12, ni si es pasajero.
+- Si desde GitHub Actions la mejora es la misma que desde casa. No se ha medido.
+- El 04/12 la entrada más reciente de `perfiles` era del 30/11 a las 20:07. El
+  fichero `agregadas` sí tenía entradas del 03/12. No se sabe por qué
+  `perfiles` llevaba esos días sin lote nuevo.
 
 ## Lo que no se pudo confirmar
 
