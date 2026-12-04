@@ -610,7 +610,23 @@ actualiza al cerrar cada fase.
 ## 100. PLACSP se descarga con cuatro ficheros a la vez y con un tope de tiempo
 
 - **Motivo.** El 04/12/2026 la tarea diaria de la demo se canceló a los 90 minutos sin publicar nada: la descarga de PLACSP gastó 85 minutos en 110 ficheros y la IA no llegó a empezar. Lo medido: leer un fichero cuesta 0,1 segundos; todo el tiempo es de red. El servidor envía a unos 200 kB/s por conexión y no comprime. Cuatro conexiones a la vez dieron 667 kB/s en total. El enlace al fichero siguiente está en los primeros 1.400 bytes, así que se puede pedir el siguiente sin esperar al actual. Con el conector nuevo, 11 ficheros reales (159 MB) bajaron en 249 segundos, 3,5 veces más rápido que con una conexión.
-- **Qué hace.** El conector lee el principio de cada fichero para saber cuál viene después y pide hasta cuatro a la vez. Empieza con uno y sube: el día normal acaba en el primer o el segundo fichero y no pide nada de más. La descarga entera tiene 45 minutos. Si se agotan, vale lo leído (lo más reciente), se anota como error y la fecha no se guarda, igual que con el límite de ficheros.
+- **Qué hace.** El conector lee el principio de cada fichero para saber cuál viene después y pide hasta cuatro a la vez. Empieza con uno y sube: el día normal acaba en el primer o el segundo fichero y no pide nada de más. La descarga entera tiene un tope de tiempo (45 minutos al principio; 90 desde la decisión 101). Si se agota, vale lo leído (lo más reciente), se anota como error y la fecha no se guarda, igual que con el límite de ficheros.
 - **Alternativa descartada.** Subir el límite de la tarea diaria: un día más lento volvería a dejar la web sin publicar. Guardar la descarga a medias y seguir al día siguiente: una versión antigua de una licitación podría pisar a la nueva, y habría que guardar más estado. Más de cuatro conexiones: es un servidor público y cuatro es menos que lo que abre un navegador.
 - **Cuándo cambiaría.** Si el servidor vuelve a comprimir o a ir rápido, el cambio no molesta. Si corta las conexiones simultáneas, el número baja a 1 con un parámetro.
 - **Límite.** No está medido desde GitHub Actions. Al final de un recorrido largo sobran hasta tres ficheros pedidos por adelantado. Con el tope agotado todos los días, las licitaciones más antiguas de la ventana no recibirían sus condiciones.
+
+## 101. La primera lectura de PLACSP tiene 90 minutos, y el fichero pequeño va primero
+
+- **Motivo.** La primera tarea diaria con la decisión 100 (04/12/2026) acabó y publicó en 63 minutos, pero la descarga agotó sus 45 minutos: `perfiles` se quedó cerca del final de la ventana y de `agregadas` solo entró el fichero más reciente. Desde GitHub, cuatro conexiones dieron 1,9 veces la velocidad de una, no las 3,5 medidas desde casa. Con la fecha sin guardar, cada día se habría repetido la misma lectura a medias.
+- **Qué hace.** El tope sube a 90 minutos y la tarea diaria a 150. `agregadas`, que son ficheros de 4 a 5 MB, se lee antes que `perfiles`: acaba en pocos minutos y guarda su fecha aunque el tiempo se agote después. Cuando una lectura entera acaba, las siguientes son de unos 10 ficheros al día.
+- **Alternativa descartada.** Guardar la descarga a medias y seguirla al día siguiente: una versión antigua de una licitación podría pisar a la nueva, y el estado tendría que llevar los ids ya vistos. Es más código y más riesgo que dar tiempo a una lectura que se hace una vez.
+- **Cuándo cambiaría.** Si el servidor va aún más lento y la lectura de 30 días no cabe en 90 minutos, hará falta la descarga por partes.
+- **Límite.** No está comprobado que quepa: se verá en la primera ejecución.
+
+## 102. Una casilla justo detrás de la cita también anula el dato
+
+- **Motivo.** La demo del 04/12/2026 enseñó "Visita: opcional" con la cita "La asistencia a la visita es obligatoria: NO". El pliego dice "NO SÍ": son dos casillas y el texto del PDF no trae cuál está marcada. La regla de la decisión 98 miraba solo dentro de la cita, y la IA la cortó justo antes de "SÍ". En la prueba del 03/12 la IA había citado las dos palabras y el dato se tiró.
+- **Qué hace.** La regla busca las casillas en la cita y en los 14 caracteres siguientes. La versión de las reglas pasa a `p2`: los pliegos ya leídos se leen otra vez, y la lectura nueva sustituye a la antigua en la ficha.
+- **Alternativa descartada.** Borrar a mano la lectura publicada: el fallo volvería con otro pliego.
+- **Cuándo cambiaría.** Si aparece una casilla justo delante de la cita, la regla mira también delante, con su prueba.
+- **Límite.** Hasta la ejecución siguiente, la ficha publicada conserva el dato equivocado. Una casilla marcada con un dibujo sigue sin verse.

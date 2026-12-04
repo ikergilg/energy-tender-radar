@@ -73,7 +73,7 @@ Cada orden acepta `--help`. La guía completa está en [docs/GUIA_USO.md](docs/G
 El primer `radar run` lee los últimos 30 días de PLACSP: unos 170 ficheros y
 unos 2 GB. El tiempo depende del servidor: unos 10 minutos un día rápido y más
 de una hora un día lento. El radar descarga cuatro ficheros a la vez y para a
-los 45 minutos con lo que tenga. Después solo lee lo nuevo, unos 100 MB por
+los 90 minutos con lo que tenga. Después solo lee lo nuevo, unos 100 MB por
 día laborable. `radar run --placsp-days 0` no descarga PLACSP.
 
 ### Configuración

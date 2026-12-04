@@ -28,7 +28,7 @@ from radar.pliegos.text import PASSAGE_BUDGET, locate_quote, normalize, one_line
 from radar.settings import GROQ_MODEL, GROQ_PLIEGO_MAX_TOKENS
 
 # Cambia con el prompt o con las reglas de comprobacion. Se guarda con cada lectura.
-PLIEGO_PROMPT_VERSION = "p1"
+PLIEGO_PROMPT_VERSION = "p2"
 
 MAX_TEXT_CHARS = 200
 MAX_OTHER = 3
@@ -75,7 +75,8 @@ _KEYWORDS = {
     "other": re.compile(r"\bseguro\b|\basseguran|p[oó]liza|p[oò]lissa|\biso\b|\bune\b"
                         r"|instal(?:·l)?ador|carn[eé]|\brea\b|empresas acreditadas"),
 }
-# Un formulario de casillas ("NO SÍ"): el texto del PDF no trae cual esta marcada
+# Un formulario de casillas ("NO SÍ"): el texto del PDF no trae cual esta marcada.
+# Se busca en la cita y justo detras: la IA a veces corta la cita en "...: NO"
 _CHECKBOX = re.compile(r"\bNO\s+S[IÍ]\b|\bS[IÍ]\s+NO\b")
 # Las instrucciones de un formulario ("Indicar en caso afirmativo") no son su respuesta
 _FORM = re.compile(r"\ben caso afirmativo\b")
@@ -162,7 +163,7 @@ def _checked_quote(raw, key: str, pages: list[str]) -> tuple[str, int] | None:
     flat = original_form(pages[page - 1])
     at = flat.find(quote)  # -1 si la cita cruza de una pagina a la siguiente
     after = flat[at + len(quote):at + len(quote) + BLANK_REACH] if at >= 0 else ""
-    if (_CHECKBOX.search(quote) or _FORM.search(normalize(quote))
+    if (_CHECKBOX.search(quote + after) or _FORM.search(normalize(quote))
             or _BLANK.search(quote) or _BLANK.search(after)):
         return None
     keyword = _KEYWORDS.get(key)

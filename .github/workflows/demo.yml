@@ -27,11 +27,11 @@ jobs:
     # GitHub Pages gratuito exige repositorio publico: en privado no hay nada que publicar
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
-    # La descarga de PLACSP tiene su propio tope de 45 minutos (un dia lento
+    # La descarga de PLACSP tiene su propio tope de 90 minutos (un dia lento
     # se queda con lo mas reciente) y la IA tarda otros 25 con la cuota
-    # gratuita. El 04/12/2026, sin ese tope, la descarga gasto los 90 minutos
-    # y no se publico nada
-    timeout-minutes: 90
+    # gratuita. El 04/12/2026, sin ese tope y con 90 minutos para todo, la
+    # descarga los gasto enteros y no se publico nada
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
 

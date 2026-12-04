@@ -369,7 +369,7 @@ def test_stats_count_what_was_read():
 
 
 def test_default_feeds_are_the_two_official_files():
-    assert [feed.key for feed in FEEDS] == ["perfiles", "agregadas"]
+    assert sorted(feed.key for feed in FEEDS) == ["agregadas", "perfiles"]
     for feed in FEEDS:
         assert feed.url.startswith("https://contrataciondelsectorpublico.gob.es/sindicacion/")
     assert len({feed.id_prefix for feed in FEEDS}) == 2
@@ -595,5 +595,11 @@ def test_after_the_budget_each_feed_still_reads_its_newest_file():
 def test_default_download_settings():
     fetcher = PlacspFetcher()
     assert fetcher.parallel == 4
-    # La tarea diaria tiene 90 minutos y la IA necesita unos 25
-    assert fetcher.budget_seconds == 45 * 60
+    # Medido el 04/12/2026 desde GitHub: la primera lectura de 30 dias necesita
+    # unos 55 minutos. Con 45 no acababa nunca y la fecha no se guardaba
+    assert fetcher.budget_seconds == 90 * 60
+
+
+def test_the_small_official_file_is_read_first():
+    """Si el tiempo se agota en el fichero grande, el pequeno ya esta entero y con su fecha."""
+    assert [feed.key for feed in FEEDS] == ["agregadas", "perfiles"]

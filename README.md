@@ -75,7 +75,7 @@ Every command accepts `--help`.
 The first `radar run` reads the last 30 days of PLACSP: about 170 files and
 roughly 2 GB. The time depends on the server: about 10 minutes on a fast day
 and more than an hour on a slow one. The radar downloads four files at once and
-stops after 45 minutes with what it has. After that it only reads what is new,
+stops after 90 minutes with what it has. After that it only reads what is new,
 about 100 MB per working day. `radar run --placsp-days 0` skips PLACSP.
 
 ### Configuration
