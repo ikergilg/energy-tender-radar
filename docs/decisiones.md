@@ -630,3 +630,11 @@ actualiza al cerrar cada fase.
 - **Alternativa descartada.** Borrar a mano la lectura publicada: el fallo volvería con otro pliego.
 - **Cuándo cambiaría.** Si aparece una casilla justo delante de la cita, la regla mira también delante, con su prueba.
 - **Límite.** Hasta la ejecución siguiente, la ficha publicada conserva el dato equivocado. Una casilla marcada con un dibujo sigue sin verse.
+
+## 103. La fecha de PLACSP es la del fichero más atrasado, y la página avisa si es vieja
+
+- **Motivo.** Del 30/11 al 10/12/2026 el fichero oficial `perfiles` no publicó ninguna entrada nueva; `agregadas` sí avanzó cada día. El pie de la página enseñaba la fecha más reciente de las dos. Decía que los datos de PLACSP estaban al día cuando al fichero grande le faltaban diez días. Las tareas diarias terminaron como correctas, porque nada del radar falló. Las medidas están en `docs/fuente-placsp.md`.
+- **Qué hace.** `placsp_updated` es la fecha más antigua de los dos ficheros: el día hasta el que los datos están completos. Si esa fecha queda más de tres días por detrás del día del radar, el pie cambia de texto y lo dice: "Aviso: el radar no tiene datos nuevos de una parte de PLACSP desde el…".
+- **Alternativa descartada.** Marcar la ejecución como parcial: el radar no falló, y la nota de la ejecución no se ve en la página. Enseñar una fecha por fichero: más texto en el pie para el mismo aviso.
+- **Cuándo cambiaría.** Si el aviso sale en un puente sin que falte nada, el margen de tres días sube.
+- **Límite.** El aviso no dice la causa: el retraso puede ser de PLACSP o de una descarga del radar que no terminó. El margen de tres días es una decisión, no una medida.

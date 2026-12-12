@@ -234,6 +234,38 @@ Lo que no se sabe:
   fichero `agregadas` sí tenía entradas del 03/12. No se sabe por qué
   `perfiles` llevaba esos días sin lote nuevo.
 
+## Diez días sin entradas nuevas en `perfiles`: del 30/11 al 10/12/2026
+
+La tarea diaria de la demo lee cada día el fichero más reciente de cada
+fichero oficial. Esto es lo que encontró:
+
+| Tarea diaria | Entrada más reciente de `perfiles` al empezar | Entrada más reciente de `agregadas` al empezar | Ficheros leídos | Tiempo de PLACSP |
+| --- | --- | --- | --- | --- |
+| 05/12 | sin fecha guardada: ventana de 30 días | sin fecha guardada | 153 | 9 minutos |
+| 06/12 | 30/11, 20:07 | 04/12, 12:00 | 2 | menos de 1 minuto |
+| 07/12 | 30/11, 20:07 | 06/12, 00:00 | 2 | menos de 1 minuto |
+| 08/12 | 30/11, 20:07 | 07/12, 00:00 | 2 | menos de 1 minuto |
+| 09/12 | 30/11, 20:07 | 08/12, 00:00 | 2 | 1 minuto |
+| 10/12 | 30/11, 20:07 | 09/12, 00:00 | 37 | 28 minutos |
+| 11/12 | 10/12, 20:12 | 10/12, 00:06 | 8 | 4 minutos |
+
+- `perfiles` no tuvo ninguna entrada nueva entre el 30/11 a las 20:07 y la
+  tarea del 09/12. El 10/12 llegaron de golpe 37 ficheros: 18.096 entradas,
+  453 de energía, 61 en plazo. No se sabe la causa. Entre el 05/12 y el 08/12
+  hubo dos festivos nacionales, pero el retraso empezó antes.
+- `agregadas` tuvo entradas nuevas en cada tarea del 06/12 al 11/12, también
+  en los dos festivos (6 y 8 de diciembre).
+- Ninguna tarea falló: el radar recuperó los diez días el 10/12. Pero durante
+  esos días el pie de la página enseñó la fecha de `agregadas`, la más
+  reciente de las dos. Desde la decisión 103 enseña la más antigua, y avisa si
+  queda más de tres días atrás.
+- La primera lectura de 30 días tardó 9 minutos el 05/12: 3,5 segundos por
+  fichero. El 10/12 cada fichero tardó 45 segundos. La velocidad del servidor
+  sigue cambiando mucho de un día a otro.
+- GitHub lanza la tarea con retraso. Está programada a las 05:17 UTC. Del
+  05/12 al 11/12 empezó entre las 14:25 y las 21:59 UTC, cada día más tarde.
+  El radar no controla esa hora.
+
 ## Lo que no se pudo confirmar
 
 - **El lote del 01/12 de `perfiles`.** El 02/12 a las 20:20 el fichero seguía
