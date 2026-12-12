@@ -44,13 +44,15 @@ def status_payload(static: bool = False) -> dict:
     y la pagina no ofrece el boton de actualizar.
     """
     init_database()
-    # Dia de la entrada mas reciente descargada de PLACSP. Sus condiciones de
-    # reutilizacion piden decir la fecha de la ultima actualizacion de los datos
+    # Dia hasta el que estan completos los datos de PLACSP. Sus condiciones de
+    # reutilizacion piden decir la fecha de la ultima actualizacion de los datos.
+    # Cada fichero oficial guarda el dia de su entrada mas reciente, y vale el mas
+    # atrasado: si uno deja de publicar, la fecha del otro esconderia el retraso
     placsp_dates = [moment[:10] for moment in meta_with_prefix(WATERMARK_PREFIX).values()]
     return {
         "running": False if static else is_pipeline_running(),
         "last_run": last_run(),
         "demo_date": get_meta("demo_date"),
         "static": static,
-        "placsp_updated": max(placsp_dates) if placsp_dates else None,
+        "placsp_updated": min(placsp_dates) if placsp_dates else None,
     }

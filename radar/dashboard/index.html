@@ -135,6 +135,7 @@ a { color: inherit; }
 .link:hover { color: var(--text); text-decoration-color: var(--accent); }
 
 .banner { width: min(1180px, calc(100% - 28px)); margin: 12px auto 0; padding: 9px 16px; font-size: 13px; color: var(--text-2); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-m); }
+.foot-late { color: var(--text); font-weight: 600; }
 .banner code, .state code { font-family: var(--mono); font-size: 12px; padding: 1px 6px; background: var(--surface-2); border-radius: 5px; }
 
 main { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 44px 0 80px; view-transition-name: view; }
@@ -709,6 +710,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "runFailed": "No se ha podido lanzar la actualización.",
    "footData": "Datos: TED, diario oficial de licitaciones de la UE, y PLACSP. Origen de los datos de España: Ministerio de Hacienda",
    "footPlacsp": "Datos de PLACSP actualizados el {date}",
+   "footPlacspLate": "Aviso: el radar no tiene datos nuevos de una parte de PLACSP desde el {date}",
    "footCode": "Código abierto en GitHub",
    "marketTitle": "El mercado, hoy",
    "marketLead": "Lo que el sector público de la UE compra ahora mismo en energía. Pulsa una barra para ver sus licitaciones.",
@@ -1012,6 +1014,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "runFailed": "The update could not be started.",
    "footData": "Data: TED, the EU's official tender journal, and PLACSP. Source of the Spanish data: Ministerio de Hacienda",
    "footPlacsp": "PLACSP data updated on {date}",
+   "footPlacspLate": "Warning: the radar has no new data from one part of PLACSP since {date}",
    "footCode": "Open source on GitHub",
    "marketTitle": "The market, today",
    "marketLead": "What the EU public sector is buying in energy right now. Click a bar to see its tenders.",
@@ -1315,6 +1318,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "runFailed": "No s'ha pogut llançar l'actualització.",
    "footData": "Dades: TED, diari oficial de licitacions de la UE, i PLACSP. Origen de les dades d'Espanya: Ministerio de Hacienda",
    "footPlacsp": "Dades de PLACSP actualitzades el {date}",
+   "footPlacspLate": "Avís: el radar no té dades noves d'una part de PLACSP des del {date}",
    "footCode": "Codi obert a GitHub",
    "marketTitle": "El mercat, avui",
    "marketLead": "El que el sector públic de la UE compra ara mateix en energia. Prem una barra per veure'n les licitacions.",
@@ -1790,6 +1794,16 @@ function dateText(iso) {
   return new Intl.DateTimeFormat(state.lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
     .format(new Date(iso.slice(0, 10) + "T00:00:00Z"));
 }
+/* <placsp-late> */
+/* PLACSP publica entradas nuevas casi todos los dias. Si su fecha queda mas de
+   tres dias por detras del dia del radar, el pie de la pagina lo avisa. */
+const PLACSP_LATE_DAYS = 3;
+function placspLate(placspDate, today) {
+  if (!placspDate || !today) return false;
+  const day = (text) => Date.parse(text.slice(0, 10) + "T00:00:00Z");
+  return (day(today) - day(placspDate)) / 86400000 > PLACSP_LATE_DAYS;
+}
+/* </placsp-late> */
 /* Dias desde el "hoy" del radar hasta el plazo. null si no hay plazo. */
 function daysLeft(tender) {
   if (!tender.deadline || !state.radar) return null;
@@ -2859,9 +2873,12 @@ function renderChrome(current) {
 
   /* Las condiciones de reutilizacion de PLACSP piden citar el origen y la fecha de actualizacion */
   const placspDate = state.status && state.status.placsp_updated;
+  const late = placspLate(placspDate, state.radar && state.radar.today);
   $("foot").replaceChildren(...[
     el("span", { text: t("footData") }),
-    placspDate && el("span", { text: t("footPlacsp", { date: dateText(placspDate) }) }),
+    placspDate && el("span", late
+      ? { class: "foot-late", text: t("footPlacspLate", { date: dateText(placspDate) }) }
+      : { text: t("footPlacsp", { date: dateText(placspDate) }) }),
     el("a", { class: "link", href: safeUrl(FACTS.repo), target: "_blank", rel: "noopener noreferrer", text: t("footCode") }),
   ].filter(Boolean));
 }

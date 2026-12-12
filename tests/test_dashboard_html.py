@@ -5,8 +5,12 @@ puede ejecutar texto que venga de fuera y que no carga nada de internet.
 """
 import json
 import re
+import shutil
+import subprocess
 from importlib import resources
 from pathlib import Path
+
+import pytest
 
 from radar.ai_layer.extractor import SCOPES, TECHNOLOGIES
 from radar.dashboard.payloads import LABELS
@@ -15,6 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 HTML = (ROOT / "radar" / "dashboard" / "index.html").read_text(encoding="utf-8")
 SCORE_SOURCE = (ROOT / "radar" / "scoring" / "score.py").read_text(encoding="utf-8")
 LANGUAGES = ("es", "en", "ca")
+# Sin Node, el test del aviso de PLACSP se salta. En la integracion continua
+# Node esta: test_score_js.py para la ejecucion si falta
+NODE = shutil.which("node")
 
 
 def i18n() -> dict:
@@ -218,6 +225,35 @@ def test_page_cites_the_origin_of_the_spanish_data_and_its_date():
         # El origen se cita siempre; la fecha, cuando se conoce
         assert "Ministerio de Hacienda" in ui["footData"] and "{date}" in ui["footPlacsp"], lang
     assert 't("footPlacsp"' in HTML and "placsp_updated" in HTML
+
+
+def test_footer_has_a_warning_text_for_old_placsp_data_in_every_language():
+    for lang in LANGUAGES:
+        late = i18n()[lang]["ui"]["footPlacspLate"]
+        assert "PLACSP" in late and "{date}" in late, lang
+    assert 't("footPlacspLate"' in HTML and "placspLate(placspDate" in HTML
+
+
+@pytest.mark.skipif(NODE is None, reason="hace falta Node para ejecutar el JavaScript de la pagina")
+@pytest.mark.parametrize("placsp_date, today, late", [
+    ("2026-12-11", "2026-12-11", False),                 # al dia
+    ("2026-12-08", "2026-12-11", False),                 # tres dias: un fin de semana largo
+    ("2026-12-07", "2026-12-11", True),                  # cuatro dias: aviso
+    ("2026-11-30", "2026-12-09", True),                  # el caso real de diciembre de 2026
+    ("2026-11-30T20:07:41.554000+01:00", "2026-12-09", True),
+    (None, "2026-12-09", False),                         # sin fecha no hay nada que avisar
+    ("2026-11-30", None, False),
+])
+def test_footer_warns_when_placsp_data_is_more_than_three_days_old(tmp_path, placsp_date, today, late):
+    block = re.search(r"/\* <placsp-late> \*/(.*?)/\* </placsp-late> \*/", HTML, flags=re.S)
+    assert block, "falta el bloque placsp-late en la pagina"
+    script = tmp_path / "late.js"
+    script.write_text(
+        f'"use strict";\n{block.group(1)}\n'
+        f"process.stdout.write(JSON.stringify(placspLate({json.dumps(placsp_date)}, {json.dumps(today)})));",
+        encoding="utf-8")
+    result = subprocess.run([NODE, str(script)], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(result.stdout) is late
 
 
 def test_every_tender_shows_its_source_and_links_to_it():
