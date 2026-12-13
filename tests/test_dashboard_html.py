@@ -331,3 +331,11 @@ def test_method_page_says_the_ai_does_not_always_answer_the_same():
     assert '"pliegoLimit5"' in HTML
     for lang in LANGUAGES:
         assert i18n()[lang]["ui"]["pliegoLimit5"], lang
+
+
+def test_method_page_shows_the_ai_next_to_both_rules_in_every_language():
+    # La pagina ensena la IA al lado de las dos reglas sin IA: la del codigo y la de palabras
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert ui["evalRule"] and ui["evalWords"] and ui["evalRule"] != ui["evalWords"], lang
+    assert '["ai", "evalAi"], ["cpv", "evalRule"], ["words", "evalWords"]' in HTML

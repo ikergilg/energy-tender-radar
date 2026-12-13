@@ -14,12 +14,13 @@ Esta carpeta guarda el examen del radar: cuántas veces acierta la IA.
 
 El radar dice "esta licitación es fotovoltaica y es una obra". Sin un examen, nadie sabe cuántas veces acierta.
 
-El examen compara dos cosas con una referencia:
+El examen compara tres cosas con una referencia:
 
 - la IA del radar, que lee el texto;
-- una regla sin IA, que solo mira el código CPV.
+- una regla sin IA, que solo mira el código CPV;
+- otra regla sin IA, que busca palabras en el texto (ver "La regla de palabras").
 
-Si la regla sin IA acierta lo mismo, la IA sobra. Por eso se miden las dos.
+Si una regla sin IA acierta lo mismo, la IA sobra. Por eso se miden las tres.
 
 Se hace una vez por versión del prompt o del modelo. Lo hace quien construye el radar, nunca quien lo usa.
 
@@ -126,6 +127,50 @@ Hecho el 2026-12-03. Está en la carpeta `examen2/`, con los mismos tres archivo
 - Es una sola fecha, y las 20 licitaciones de PLACSP son todas de España.
 
 Para reproducir la tabla: `radar evaluate --dir evaluation/examen2`.
+
+## La regla de palabras: ¿basta un filtro sin IA?
+
+La regla CPV es una referencia fácil de ganar: solo mira un código. La pregunta seria es otra. ¿Acierta la IA más que un filtro de palabras bien hecho? Si no, las etiquetas se pueden poner sin IA.
+
+**Qué hace la regla** (`radar/evaluation/words.py`). Lee el mismo texto que recibe la IA: el título y 500 caracteres de la descripción. Busca unas 200 palabras y expresiones en español, francés, portugués e italiano. Primero decide el título; si no dice nada, la descripción. Sin palabras de energía, dice que la licitación no es de energía. Lleva dentro tres reglas que el prompt también tiene: los lubricantes no son combustible, un suministro con instalación es una obra, y una subasta de ayudas no es una compra.
+
+**Resultado en el examen 2**, con licitaciones que no se usaron para escribir el prompt ni la regla:
+
+| Medida | IA, prompt v2 | Regla CPV | Regla de palabras |
+| --- | --- | --- | --- |
+| Tecnología correcta | 97 % (58 de 60) | 77 % (44 de 60) | 86 % (51 de 60) |
+| Alcance correcto | 98 % (59 de 60) | 84 % (50 de 60) | 93 % (55 de 60) |
+| Licitaciones con algún fallo | 3 | 21 | 12 |
+| "Encaja" para el EPC, con los hechos de cada una: aciertos, falsas alarmas, perdidas | 1, 0, 0 | 0, 2, 1 | 1, 0, 0 |
+| "Encaja" para la ingeniería: aciertos, falsas alarmas, perdidas | 12, 0, 0 | 12, 3, 0 | 9, 0, 3 |
+| "Encaja" para la comercializadora: aciertos, falsas alarmas, perdidas | 8, 0, 1 | 8, 0, 1 | 8, 0, 1 |
+
+Aciertos de la regla de palabras en los dos exámenes:
+
+| Examen | Tecnología | Alcance |
+| --- | --- | --- |
+| Examen 1 | 56 de 60 | 54 de 60 |
+| Examen 2 | 51 de 60 | 55 de 60 |
+
+**Lo que dice.**
+
+- La IA gana en los hechos: falla en 3 licitaciones y la regla de palabras en 12. La regla no acierta ninguna que la IA falle.
+- En las decisiones la IA gana por poco. Para la comercializadora las tres columnas dan lo mismo: "suministro de energía eléctrica" se reconoce por una palabra o por un código. Para el EPC, la regla de palabras da la misma etiqueta que la IA, con una sola licitación que encaja. Para la ingeniería, la regla pierde 3 de 12 oportunidades.
+- La regla de palabras es mucho mejor que la regla CPV. Comparar la IA solo con el CPV, como hacía este examen hasta ahora, la hacía parecer más necesaria de lo que es.
+- Cuatro fallos son títulos en catalán de PLACSP. La regla no tiene palabras en catalán. Con ellas acertaría más, pero ese es el coste de una regla: cada idioma pide su lista. La IA leyó el catalán sin que nadie se lo pidiera.
+- Cuatro fallos son trabajos eléctricos o térmicos que el texto nombra con palabras que la lista no tiene: "systèmes électriques du tunnel", "minicentrales", "energía renovable". En el último falla también la IA.
+- Tres fallos son gases: gas para vehículos ("metano CNG", "Bio GNC"), que la regla toma por combustible, y gas licuado en portugués, que no reconoce. La IA falla uno de los tres.
+
+**Cómo se escribió, con sus dos medidas.** La regla se escribió y se ajustó mirando solo el examen 1, igual que el prompt. La primera versión usaba la regla CPV cuando ninguna palabra decidía la tecnología. Se midió en el examen 2: 48 de 60 en tecnología y 54 de 60 en alcance. Al mirar sus fallos se vio que muchos venían del CPV. Se comprobó entonces en el examen 1, y allí la regla acertaba 56 tecnologías sin el CPV y 50 con él: era un fallo de quien escribió la regla, que no lo había comprobado. Se quitó el CPV de la tecnología y se midió otra vez en el examen 2. Esa segunda medida es la de la tabla. No se ha vuelto a tocar: ni catalán ni palabras nuevas.
+
+**Límites.**
+
+- La cifra de la regla en el examen 2 es algo optimista para la regla: el cambio se decidió con el examen 1, pero la idea salió de mirar los fallos del examen 2. Ese sesgo va contra la IA, no a su favor.
+- Quien escribió la regla es el mismo asistente que escribió el prompt y puso la referencia. Antes de escribirla ya conocía la tabla de resultados del examen 2.
+- Los 4 desacuerdos del examen 2 se resolvieron viendo la respuesta de la IA, no la de las reglas. Eso favorece un poco a la IA.
+- Una persona con más tiempo escribiría una regla mejor. Esta es la de una tarde de trabajo.
+- Son 60 licitaciones. En tecnología la diferencia es de 58 contra 51; en alcance, de 59 contra 55. No es una garantía.
+- La medida es de las etiquetas de tecnología y alcance. No dice nada de la lectura de pliegos, que una regla de palabras no puede hacer.
 
 ## Quién puso la referencia
 

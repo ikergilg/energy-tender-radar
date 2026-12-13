@@ -126,7 +126,8 @@ def test_readme_shows_the_numbers_of_exam_2(exam2, name, cell_format, rows):
 
     fields = exam2["fields"]
     for field, row_name in zip(("technology", "scope"), rows):
-        row = f"| {row_name} | {cell(fields[field]['ai'])} | {cell(fields[field]['cpv'])} |"
+        row = (f"| {row_name} | {cell(fields[field]['ai'])} | {cell(fields[field]['cpv'])} "
+               f"| {cell(fields[field]['words'])} |")
         assert row in readme, row
     for origin, shown_as in (("TED-Europa", "TED"), ("PLACSP", "PLACSP")):
         by_field = exam2["by_source"][origin]
@@ -142,12 +143,23 @@ def test_page_shows_the_same_numbers(exam2):
     shown = json.loads(re.search(r'<script type="application/json" id="facts">(.*?)</script>', html, flags=re.S).group(1))
     fields = results["fields"]
     assert shown["evaluation"] == {
-        "sample": results["sample"]["size"],
-        "technology": {"ai": round(fields["technology"]["ai"]["accuracy"] * 100),
-                       "cpv": round(fields["technology"]["cpv"]["accuracy"] * 100)},
-        "scope": {"ai": round(fields["scope"]["ai"]["accuracy"] * 100),
-                  "cpv": round(fields["scope"]["cpv"]["accuracy"] * 100)},
-    }
+        field: {source: round(fields[field][source]["accuracy"] * 100) for source in ("ai", "cpv", "words")}
+        for field in ("technology", "scope")
+    } | {"sample": results["sample"]["size"]}
+
+
+def test_exam_2_says_the_ai_beats_both_rules(exam2):
+    # Si una regla sin IA alcanza a la IA, este test falla y hay que decirlo en el README (decision 104)
+    for field in ("technology", "scope"):
+        by_source = exam2["fields"][field]
+        assert by_source["ai"]["correct"] > by_source["words"]["correct"] > by_source["cpv"]["correct"]
+
+
+def test_the_guide_shows_the_word_rule_in_both_exams(results, exam2):
+    guide = (FOLDER / "LEEME.md").read_text(encoding="utf-8")
+    for name, exam in (("Examen 1", results), ("Examen 2", exam2)):
+        cells = " | ".join(f"{exam['fields'][field]['words']['correct']} de 60" for field in ("technology", "scope"))
+        assert f"| {name} | {cells} |" in guide, name
 
 
 def test_documents_name_every_value_of_the_closed_lists():

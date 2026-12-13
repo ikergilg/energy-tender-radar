@@ -277,3 +277,49 @@ def test_report_shows_the_split_only_when_it_exists():
     assert "## Acierto de la IA por fuente de datos" in split
     assert "| PLACSP | Tecnología | 50 % (1 de 2) |" in split
     assert "por fuente de datos" not in render_markdown(evaluate(SAMPLE, LABELS, PROFILES))
+
+
+# --- Regla de palabras: la segunda referencia sin IA ---
+
+def with_titles():
+    """La muestra con titulos que dicen lo que se compra. D no nombra la energia."""
+    import copy
+    sample = copy.deepcopy(SAMPLE)
+    titles = {"A": "Obra de una planta fotovoltaica", "B": "Suministro de energía eléctrica",
+              "C": "Obra de una planta fotovoltaica"}
+    for tender in sample["tenders"]:
+        tender["title"] = titles.get(tender["id"], tender["title"])
+    return sample
+
+
+def test_without_words_in_the_text_the_word_rule_says_other_and_takes_the_scope_of_the_cpv_rule():
+    fields = evaluate(SAMPLE, LABELS, PROFILES)["fields"]
+    # Solo D es "other" en la referencia, y pesa 4 de 10
+    assert fields["technology"]["words"] == {"n": 4, "correct": 1, "accuracy": pytest.approx(0.4)}
+    assert fields["scope"]["words"] == fields["scope"]["cpv"]
+
+
+def test_the_word_rule_reads_the_title():
+    # C: obra fotovoltaica con un CPV de gasoleo. El CPV falla; las palabras del titulo aciertan
+    results = evaluate(with_titles(), LABELS, PROFILES)
+    assert results["fields"]["technology"]["words"] == {"n": 4, "correct": 4, "accuracy": pytest.approx(1.0)}
+    assert results["fields"]["scope"]["words"] == {"n": 4, "correct": 4, "accuracy": pytest.approx(1.0)}
+    assert counts(results["human_fit"]["words"]["fit"]) == (2, 0, 0, 2)
+    assert counts(results["facts_fit"]["epc"]["words"]) == (2, 0, 0, 2)
+
+
+def test_report_has_a_column_for_each_rule():
+    report = render_markdown(evaluate(with_titles(), LABELS, PROFILES))
+    assert "| Campo | IA | Regla CPV | Regla de palabras |" in report
+    assert "| Tecnología | 50 % (2 de 4) | 60 % (3 de 4) | 100 % (4 de 4) |" in report
+    assert "| Regla de palabras | encaja | 100 % | 100 % | 2 | 0 | 0 |" in report
+    assert "| epc | Regla de palabras | 100 % | 100 % | 2 | 0 | 0 |" in report
+
+
+def test_report_split_by_data_source_has_the_word_rule_too():
+    sample = with_titles()
+    for tender, source in zip(sample["tenders"], ("TED-Europa", "TED-Europa", "PLACSP", "PLACSP")):
+        tender["source"] = source
+    report = render_markdown(evaluate(sample, LABELS, PROFILES))
+    assert "| Fuente | Campo | IA | Regla CPV | Regla de palabras |" in report
+    assert "| PLACSP | Tecnología | 50 % (1 de 2) | 50 % (1 de 2) | 100 % (2 de 2) |" in report
