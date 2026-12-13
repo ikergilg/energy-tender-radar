@@ -27,7 +27,8 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="hace falta Node para ejecu
 
 HARNESS = """
 const API = { countryCode, countryText, sortCountries, matchCountry, cleanMarks, markState, setMark, markSeen,
-              pruneMarks, inDesk, deskCounts, nextTodo, closedSaved, readShare, dataDate };
+              pruneMarks, inDesk, deskCounts, nextTodo, closedSaved, readShare, dataDate,
+              headline, savedCount, scrollAfter };
 const calls = JSON.parse(require("fs").readFileSync(0, "utf8"));
 process.stdout.write(JSON.stringify(calls.map(([name, args]) => {
   const out = API[name](...args);
@@ -250,3 +251,41 @@ def test_read_share_never_rounds_up_to_everything(script, read, total, percent):
 ])
 def test_the_date_of_the_data_is_the_date_of_the_last_download(script, status, today, expected):
     assert call(script, "dataDate", status, today) == expected
+
+
+def test_a_row_headline_is_the_ai_summary_without_its_opening_words(script):
+    cases = [
+        ("Se compra la ampliación de la instalación fotovoltaica en Cebreros.", "es",
+         "Ampliación de la instalación fotovoltaica en Cebreros"),
+        ("Se adjudica el suministro de gas natural.", "es", "Suministro de gas natural"),
+        ("Se compran combustibles para vehículos", "es", "Combustibles para vehículos"),
+        ("Es contracta l'obra d'una planta solar.", "ca", "Obra d'una planta solar"),
+        ("Es compren serveis de manteniment.", "ca", "Serveis de manteniment"),
+        # Sin las primeras palabras de siempre, el resumen se queda como esta
+        ("La obra de una planta solar.", "es", "La obra de una planta solar"),
+        # En ingles los resumenes no empiezan siempre igual: solo se quita el punto final
+        ("The contract purchases diesel fuel.", "en", "The contract purchases diesel fuel"),
+        ("", "es", ""),
+        (None, "es", ""),
+    ]
+    got = run_js(script, [["headline", [summary, lang]] for summary, lang, _ in cases])
+    assert got == [expected for _, _, expected in cases]
+
+
+def test_the_header_counts_the_saved_tenders_open_or_closed(script):
+    marks = {"a": {"state": "saved", "at": TODAY}, "b": {"state": "dismissed", "at": TODAY},
+             "c": {"state": "seen", "at": TODAY}, "d": {"state": "saved", "at": TODAY}}
+    assert call(script, "savedCount", marks) == 2
+    assert call(script, "savedCount", {}) == 0
+
+
+def test_coming_back_from_a_sheet_puts_the_list_where_the_visitor_left_it(script):
+    left = {"list": 1840, "home": 620}
+    assert call(script, "scrollAfter", "tender", "list", left) == 1840
+    assert call(script, "scrollAfter", "tender", "home", left) == 620
+    # Entrar desde el menu, o ir a cualquier otra vista, empieza arriba
+    assert call(script, "scrollAfter", "home", "list", left) == 0
+    assert call(script, "scrollAfter", "tender", "market", left) == 0
+    assert call(script, "scrollAfter", "list", "tender", left) == 0
+    assert call(script, "scrollAfter", "tender", "list", {}) == 0
+    assert call(script, "scrollAfter", None, "list", left) == 0
