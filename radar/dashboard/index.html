@@ -753,9 +753,10 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "wValue": "Importe",
    "wDeadline": "Plazo",
    "evalTitle": "¿Acierta la IA?",
-   "evalLead": "Se mide con {n} licitaciones y unas respuestas de referencia. Al lado va una regla sin IA, que solo mira el código de categoría. Si acertara lo mismo, la IA sobraría.",
+   "evalLead": "Se mide con {n} licitaciones y unas respuestas de referencia. Al lado van dos reglas sin IA: una solo mira el código de categoría y la otra busca palabras en el texto. Si acertaran lo mismo, la IA sobraría.",
    "evalAi": "IA",
-   "evalRule": "Regla sin IA",
+   "evalRule": "Por código",
+   "evalWords": "Por palabras",
    "limitsTitle": "Lo que esta medida no dice",
    "limit1": "La referencia la puso un segundo modelo, más capaz, que no veía las respuestas del radar. No la puso una persona.",
    "limit2": "Son {n} casos. Dan una idea, no una garantía.",
@@ -1057,9 +1058,10 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "wValue": "Amount",
    "wDeadline": "Deadline",
    "evalTitle": "Is the AI right?",
-   "evalLead": "It is measured on {n} tenders against reference answers. Next to it goes a rule with no AI, which only looks at the category code. If it were just as good, the AI would be useless.",
+   "evalLead": "It is measured on {n} tenders against reference answers. Next to it go two rules with no AI: one only looks at the category code and the other searches for words in the text. If they were just as good, the AI would be useless.",
    "evalAi": "AI",
-   "evalRule": "Rule with no AI",
+   "evalRule": "By code",
+   "evalWords": "By words",
    "limitsTitle": "What this measure does not say",
    "limit1": "The reference came from a second, more capable model that did not see the radar's answers. Not from a person.",
    "limit2": "There are {n} cases. They give an idea, not a guarantee.",
@@ -1361,9 +1363,10 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "wValue": "Import",
    "wDeadline": "Termini",
    "evalTitle": "L'encerta, la IA?",
-   "evalLead": "Es mesura amb {n} licitacions i unes respostes de referència. Al costat hi va una regla sense IA, que només mira el codi de categoria. Si l'encertés igual, la IA sobraria.",
+   "evalLead": "Es mesura amb {n} licitacions i unes respostes de referència. Al costat hi van dues regles sense IA: una només mira el codi de categoria i l'altra busca paraules al text. Si l'encertessin igual, la IA sobraria.",
    "evalAi": "IA",
-   "evalRule": "Regla sense IA",
+   "evalRule": "Per codi",
+   "evalWords": "Per paraules",
    "limitsTitle": "El que aquesta mesura no diu",
    "limit1": "La referència la va posar un segon model, més capaç, que no veia les respostes del radar. No la va posar una persona.",
    "limit2": "Són {n} casos. Donen una idea, no una garantia.",
@@ -1499,11 +1502,13 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
   "sample": 60,
   "technology": {
    "ai": 97,
-   "cpv": 77
+   "cpv": 77,
+   "words": 86
   },
   "scope": {
    "ai": 98,
-   "cpv": 84
+   "cpv": 84,
+   "words": 93
   }
  }
 }
@@ -2597,7 +2602,7 @@ function viewMethod() {
   const names = { technology: "wTechnology", scope: "wScope", country: "wCountry", value: "wValue", deadline: "wDeadline" };
   const versus = (field) => el("div", {}, [
     el("h3", { text: t(field) }),
-    ...[["ai", "evalAi"], ["cpv", "evalRule"]].map(([source, key], i) => el("div", { class: "vs " + source, style: { "--i": i } }, [
+    ...[["ai", "evalAi"], ["cpv", "evalRule"], ["words", "evalWords"]].map(([source, key], i) => el("div", { class: "vs " + source, style: { "--i": i } }, [
       el("span", { text: t(key) }),
       el("span", { class: "track" }, [el("i", { style: { "--w": exam[field][source] + "%" } })]),
       el("span", { class: "n num", text: exam[field][source] + " %" }),

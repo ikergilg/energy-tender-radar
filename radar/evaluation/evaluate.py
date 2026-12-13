@@ -8,7 +8,8 @@ evaluation/LEEME.md.
 Mide tres cosas distintas:
 
 1. Hechos. Cuantas veces la IA acierta la tecnologia y el alcance. Al lado,
-   lo mismo para la regla que solo mira el CPV: asi se ve cuanto aporta la IA.
+   lo mismo para dos reglas sin IA: la que solo mira el CPV y la que busca
+   palabras en el texto. Asi se ve cuanto aporta la IA.
 2. Decision, juicio directo. La referencia dice si la licitacion encaja con un
    perfil. Se compara con la etiqueta del sistema. Esto pone a prueba tambien
    los pesos del score, no solo los hechos.
@@ -25,6 +26,7 @@ from pathlib import Path
 
 from radar.ai_layer.extractor import SCOPES, TECHNOLOGIES
 from radar.evaluation.baseline import baseline_facts
+from radar.evaluation.words import word_facts
 from radar.scoring.profiles import Profile
 from radar.scoring.score import score_tender
 
@@ -33,7 +35,7 @@ NO = ("no", "n", "0", "false")
 
 LABEL_COLUMNS = ("id", "tecnologia", "alcance", "encaja")
 FIELDS = ("technology", "scope")
-SOURCES = ("ai", "cpv")
+SOURCES = ("ai", "cpv", "words")
 
 
 class LabelError(ValueError):
@@ -163,7 +165,9 @@ def evaluate(sample: dict, labels: dict[str, dict], profiles: dict[str, Profile]
 
     for tender_id in sorted(labels):
         tender, human, weight = tenders[tender_id], labels[tender_id], tenders[tender_id]["weight"]
-        facts = {"ai": tender["ai"], "cpv": baseline_facts(tender["cpv_codes"], tender["contract_nature"])}
+        facts = {"ai": tender["ai"],
+                 "cpv": baseline_facts(tender["cpv_codes"], tender["contract_nature"]),
+                 "words": word_facts(tender)}
 
         # 1. Hechos
         for field in FIELDS:
@@ -216,7 +220,7 @@ def evaluate(sample: dict, labels: dict[str, dict], profiles: dict[str, Profile]
 # --- Informe ---
 
 FIELD_NAMES = {"technology": "Tecnología", "scope": "Alcance"}
-SOURCE_NAMES = {"ai": "IA", "cpv": "Regla CPV"}
+SOURCE_NAMES = {"ai": "IA", "cpv": "Regla CPV", "words": "Regla de palabras"}
 THRESHOLD_NAMES = {"fit": "encaja", "fit_or_review": "encaja o revisar"}
 
 
@@ -244,8 +248,8 @@ def render_markdown(results: dict) -> str:
         "",
         "## Acierto por campo",
         "",
-        "| Campo | IA | Regla CPV |",
-        "| --- | --- | --- |",
+        "| Campo | " + " | ".join(SOURCE_NAMES[source] for source in SOURCES) + " |",
+        "| --- |" + " --- |" * len(SOURCES),
     ]
     for field in FIELDS:
         cells = " | ".join(_accuracy_cell(results["fields"][field][source]) for source in SOURCES)
@@ -258,8 +262,8 @@ def render_markdown(results: dict) -> str:
             "",
             "TED y PLACSP dan a la IA textos distintos: PLACSP no trae descripción.",
             "",
-            "| Fuente | Campo | IA | Regla CPV |",
-            "| --- | --- | --- | --- |",
+            "| Fuente | Campo | " + " | ".join(SOURCE_NAMES[source] for source in SOURCES) + " |",
+            "| --- | --- |" + " --- |" * len(SOURCES),
         ]
         for origin, by_field in results["by_source"].items():
             for field in FIELDS:
@@ -308,6 +312,8 @@ def render_markdown(results: dict) -> str:
         "- Los porcentajes usan pesos: la muestra tiene todas las candidatas y solo una parte del resto.",
         "  Los recuentos son de la muestra, sin peso.",
         "- Precisión: de lo que el sistema marca, cuánto es bueno. Cobertura: de lo bueno, cuánto marca.",
+        "- Regla CPV: solo mira el código CPV. Regla de palabras: busca palabras en el título y en la",
+        "  descripción, en cuatro idiomas; si ninguna decide, usa la regla CPV. Ninguna de las dos usa IA.",
         "- Es una muestra pequeña. Da una idea, no una garantía.",
         "- Quién puso las etiquetas de referencia y cómo: `evaluation/LEEME.md`.",
         "",

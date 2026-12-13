@@ -252,8 +252,9 @@ Límites de la lectura:
 ## Evaluación
 
 ¿Cuántas veces acierta la IA? Se mide con unas respuestas de referencia. Al
-lado va una regla sin IA, que solo mira el código CPV: si acertara lo mismo,
-la IA sobraría.
+lado van dos reglas sin IA. Una solo mira el código CPV. La otra busca
+palabras en el título y en la descripción, en cuatro idiomas. Si acertaran lo
+mismo, la IA sobraría.
 
 Hay dos exámenes, de 60 licitaciones cada uno.
 
@@ -263,10 +264,10 @@ El prompt v2 se ajustó con las licitaciones del examen 1, así que esa cifra
 era optimista. El examen 2 usa otras 60 licitaciones: 40 de TED y 20 de
 PLACSP, la fuente española. Ninguna se usó para escribir el prompt.
 
-| Medida | IA, prompt v2 | Regla CPV |
-| --- | --- | --- |
-| Tecnología correcta | 97 % (58 de 60) | 77 % (44 de 60) |
-| Alcance correcto | 98 % (59 de 60) | 84 % (50 de 60) |
+| Medida | IA, prompt v2 | Regla CPV | Regla de palabras |
+| --- | --- | --- | --- |
+| Tecnología correcta | 97 % (58 de 60) | 77 % (44 de 60) | 86 % (51 de 60) |
+| Alcance correcto | 98 % (59 de 60) | 84 % (50 de 60) | 93 % (55 de 60) |
 
 La IA, por fuente de datos:
 
@@ -277,6 +278,15 @@ La IA, por fuente de datos:
 
 Lo que dice el examen 2:
 
+- **La IA gana a una búsqueda por palabras, pero por menos que al código
+  CPV.** La regla de palabras falla en 12 de las 60 licitaciones; la IA, en
+  3. La regla no acierta ninguna que la IA falle. En las decisiones la
+  diferencia es menor: para la comercializadora y para el EPC, la regla de
+  palabras da las mismas etiquetas "encaja" que la IA. Para la ingeniería
+  pierde 3 de 12 oportunidades. De los 12 fallos, 4 son títulos en catalán:
+  la regla se escribió en español, francés, portugués e italiano, y cada
+  idioma nuevo pide su lista de palabras. La IA no la necesita. La historia
+  completa de esta medida está en `evaluation/LEEME.md`.
 - **Los hechos aguantan con licitaciones nuevas.** La IA no lee PLACSP peor
   que TED, aunque PLACSP le da poco más que un título.
 - **La etiqueta "encaja" falló para el EPC fotovoltaico, y la causa es el

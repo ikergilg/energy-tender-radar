@@ -253,8 +253,9 @@ Limits of the reading:
 ## Evaluation
 
 How often is the LLM right? The radar is measured against reference labels.
-Next to it goes a rule with no LLM, which only looks at the CPV code. If that
-rule were just as good, the LLM would be useless.
+Next to it go two rules with no LLM. One only looks at the CPV code. The other
+searches for words in the title and the description, in four languages. If
+they were just as good, the LLM would be useless.
 
 There are two exams, of 60 tenders each.
 
@@ -264,10 +265,10 @@ Prompt v2 was tuned on the tenders of exam 1, so that number was optimistic.
 Exam 2 uses 60 other tenders: 40 from TED and 20 from PLACSP, the Spanish
 source. None of them was used to write the prompt.
 
-| Measure | LLM, prompt v2 | CPV rule |
-| --- | --- | --- |
-| Technology correct | 97% (58 of 60) | 77% (44 of 60) |
-| Scope correct | 98% (59 of 60) | 84% (50 of 60) |
+| Measure | LLM, prompt v2 | CPV rule | Word rule |
+| --- | --- | --- | --- |
+| Technology correct | 97% (58 of 60) | 77% (44 of 60) | 86% (51 of 60) |
+| Scope correct | 98% (59 of 60) | 84% (50 of 60) | 93% (55 of 60) |
 
 The LLM, by data source:
 
@@ -278,6 +279,15 @@ The LLM, by data source:
 
 What exam 2 says:
 
+- **The LLM beats a word search, but by less than it beats the CPV code.**
+  The word rule is wrong on 12 of the 60 tenders; the LLM, on 3. The rule
+  gets none right that the LLM gets wrong. The gap is smaller in the
+  decisions: for the retailer and for the EPC, the word rule gives the same
+  "fit" labels as the LLM. For the engineering firm it loses 3 of 12
+  opportunities. Of the 12 mistakes, 4 are titles in Catalan: the rule was
+  written in Spanish, French, Portuguese and Italian, and each new language
+  needs its own word list. The LLM does not need one. The full story of this
+  measurement is in `evaluation/LEEME.md` (in Spanish).
 - **The facts hold on new tenders.** The LLM does not read PLACSP worse than
   TED, although PLACSP gives it little more than a title.
 - **The "fit" label failed for the solar EPC, and the cause is the score, not
