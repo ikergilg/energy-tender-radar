@@ -86,3 +86,18 @@ def test_rows_say_which_source_they_come_from():
                        tender("OLD-ROW")])
     by_id = {row["id"]: row["source"] for row in build_radar(EPC, TODAY)}
     assert by_id == {"123-2026": "TED-Europa", "PLACSP-1": "PLACSP", "OLD-ROW": None}
+
+def test_an_old_row_with_a_country_code_reads_as_the_country():
+    # Filas guardadas antes de que el limpiador conociera Noruega o Suiza llevan el codigo.
+    # Sin esto la pagina ensena "NOR" y "Norway" como dos paises y el perfil no las reconoce.
+    profile = parse_profile("nordico", {
+        "name": "Nordico", "technologies": ["solar_pv"], "scopes": ["build"],
+        "countries": {"home": ["Norway"], "secondary": []},
+    })
+    db.insert_tenders([tender("OLD", country="NOR"), tender("NEW", country="Norway"),
+                       tender("NONE", country=None)])
+    db.save_extractions([extraction("OLD"), extraction("NEW"), extraction("NONE")])
+    rows = {row["id"]: row for row in build_radar(profile, TODAY)}
+    assert rows["OLD"]["country"] == "Norway" and rows["NEW"]["country"] == "Norway"
+    assert rows["OLD"]["label"] == rows["NEW"]["label"] == "fit"
+    assert rows["NONE"]["country"] is None

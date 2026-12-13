@@ -148,6 +148,8 @@ main:focus { outline: none; }
   /* Entrada en cascada: cada bloque lleva su turno en --i */
   .rise { animation: rise 640ms var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
   @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  /* Al guardar o descartar se repinta la vista: nada vuelve a entrar */
+  .still .rise, .still svg * { animation: none !important; }
 }
 
 .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-2); padding: 5px 12px 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
@@ -190,13 +192,13 @@ main:focus { outline: none; }
 .seed .label-s { margin-right: 6px; }
 .form { display: grid; gap: 30px; margin-top: 18px; padding: 28px; }
 .field h2 { margin: 0; font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-.field label { display: block; font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.field > label { display: block; font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 .field .help { margin: 4px 0 12px; font-size: 13px; color: var(--muted); }
-.field input { display: block; width: 100%; height: 40px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-m); }
-.field input:hover { border-color: var(--accent-line); }
-.field.narrow input { max-width: 380px; }
+.field > input { display: block; width: 100%; height: 40px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-m); }
+.field > input:hover { border-color: var(--accent-line); }
+.field.narrow > input { max-width: 380px; }
 .field .help.under { margin: 8px 0 0; }
-.field label + input { margin-top: 10px; }
+.field > label + input { margin-top: 10px; }
 .field-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
 .pick {
   padding: 6px 13px; font-size: 13px; cursor: pointer; white-space: nowrap; background: none; color: var(--text-2);
@@ -295,7 +297,7 @@ main:focus { outline: none; }
 /* Fila de licitacion */
 .rows { display: grid; gap: 8px; }
 .row {
-  display: grid; grid-template-columns: 52px minmax(0, 1fr) 150px 96px 70px 20px; gap: 16px; align-items: center;
+  position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) 150px 96px 70px 68px; gap: 16px; align-items: center;
   padding: 12px 16px 12px 12px; text-decoration: none; cursor: pointer;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m);
   transition: transform 220ms var(--ease), border-color 220ms var(--ease), background 220ms var(--ease), box-shadow 220ms var(--ease);
@@ -309,8 +311,6 @@ main:focus { outline: none; }
 .row .money { text-align: right; font-size: 14px; }
 .row .days { text-align: right; font-size: 13px; color: var(--muted); }
 .row .days.soon { color: var(--accent); font-weight: 600; }
-.row .go { color: var(--muted); transition: transform 220ms var(--ease), color 220ms var(--ease); }
-.row:hover .go { transform: translateX(4px); color: var(--accent); }
 
 /* Anillo del score */
 .ringbox { position: relative; display: grid; place-items: center; }
@@ -342,9 +342,9 @@ main:focus { outline: none; }
 .filters { position: sticky; top: 76px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 28px 0 14px; padding: 10px;
   background: color-mix(in srgb, var(--bg-raise) 80%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border: 1px solid var(--line); border-radius: var(--r-l); }
-.filters select, .filters input { height: 36px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
-.filters input { flex: 1; min-width: 200px; }
-.filters select:hover, .filters input:hover { border-color: var(--line-strong); }
+.filters select, .filters input[type="search"] { height: 36px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
+.filters input[type="search"] { flex: 1; min-width: 200px; }
+.filters select:hover, .filters input[type="search"]:hover { border-color: var(--line-strong); }
 .filters .count { margin-left: auto; padding-right: 8px; font-size: 13px; color: var(--muted); }
 .more { display: flex; justify-content: center; margin-top: 18px; }
 
@@ -481,6 +481,92 @@ main:focus { outline: none; }
 .plain li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
 .method-cta { margin-top: 44px; }
 
+/* Mesa de trabajo: bandejas de la lista, marcas de cada fila y decision en la ficha */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.desk-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 26px 0 0; }
+.desk { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); }
+.desk-tab { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; font-size: 14px; cursor: pointer; white-space: nowrap; background: none; border: 0; border-radius: 10px; color: var(--text-2); transition: background 200ms var(--ease), color 200ms var(--ease); }
+.desk-tab:hover { color: var(--text); background: var(--surface-2); }
+.desk-tab[aria-pressed="true"] { background: var(--text); color: var(--bg); font-weight: 600; }
+.desk-tab .n { font-size: 12px; opacity: 0.72; }
+.desk-line + .filters { margin-top: 10px; }
+
+.row .title { color: inherit; text-decoration: none; }
+/* El enlace del titulo ocupa la fila entera: asi los botones de la fila no quedan dentro de un enlace */
+.row .title::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.row .title:focus-visible { outline: none; }
+.row:has(.title:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.row.new .title { font-weight: 600; }
+.row.seen .title, .row.dismissed .title { font-weight: 400; color: var(--text-2); }
+.row.dismissed { opacity: 0.62; }
+.row .fresh { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--accent); vertical-align: 0.12em; }
+.row .sub b.off { color: var(--muted); }
+.acts { position: relative; z-index: 1; display: flex; gap: 4px; justify-content: flex-end; }
+.act { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; cursor: pointer; background: none; border: 1px solid transparent; border-radius: 50%; color: var(--muted); transition: transform 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease), background 200ms var(--ease); }
+.act svg, .decide-btns svg, .tag svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.act:hover { color: var(--text); border-color: var(--line-strong); background: var(--bg-raise); }
+.act:active { transform: scale(0.9); }
+.act.saved[aria-pressed="true"], .decide-btns .saved[aria-pressed="true"] svg { color: var(--accent); }
+.act.saved[aria-pressed="true"] svg, .decide-btns .saved[aria-pressed="true"] svg { fill: currentColor; }
+.act.dismissed[aria-pressed="true"] { color: var(--text); border-color: var(--line-strong); }
+
+.chip + .chip { margin-left: 6px; }
+.decide { display: grid; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.decide-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.decide-btns .btn[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); }
+.decide .next { display: inline-flex; align-items: center; gap: 8px; width: fit-content; font-size: 14px; }
+.decide .note { margin: 0; }
+
+.toast { position: fixed; left: 50%; bottom: 22px; z-index: 40; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: calc(100% - 28px); padding: 11px 18px; font-size: 14px; background: var(--text); color: var(--bg); border-radius: var(--r-m); box-shadow: 0 18px 40px -18px rgba(0, 10, 6, 0.7); }
+.toast button { padding: 0; cursor: pointer; background: none; border: 0; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.closed-head { margin: 30px 0 10px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.closed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 12px 16px; font-size: 14px; color: var(--text-2); border: 1px dashed var(--line-strong); border-radius: var(--r-m); }
+.closed .t { flex: 1 1 320px; min-width: 0; }
+.closed .meta { margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+
+/* Selector de paises: un campo que busca y una lista con casillas */
+.combo { position: relative; }
+.combo-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; padding: 6px 8px; cursor: text; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-m); transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease); }
+.combo-box:hover { border-color: var(--accent-line); }
+.combo-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.combo-chosen { display: contents; }
+.combo-box input { flex: 1; min-width: 130px; height: 30px; padding: 0 6px; background: none; border: 0; outline: none; }
+.tag { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 11px; font-size: 13.5px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-s); }
+.tag button { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; cursor: pointer; background: none; border: 0; border-radius: 6px; color: var(--muted); }
+.tag button:hover { color: var(--text); background: var(--line); }
+.tag svg { width: 12px; height: 12px; stroke-width: 2.2; }
+.combo-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; max-height: 292px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; background: var(--bg-raise); border: 1px solid var(--line-strong); border-radius: var(--r-m); box-shadow: var(--shadow); }
+.combo-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; font-size: 14px; cursor: pointer; border-radius: var(--r-s); color: var(--text-2); }
+.combo-list li.on { background: var(--accent-soft); color: var(--text); }
+.combo-list li .name { flex: 1; min-width: 0; }
+.combo-list li .hint { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.combo-list li .tick { flex: none; display: grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid var(--line-strong); border-radius: 5px; }
+.combo-list li[aria-selected="true"] { color: var(--text); }
+.combo-list li[aria-selected="true"] .tick { background: var(--accent); border-color: var(--accent); }
+.combo-list li[aria-selected="true"] .tick::after { content: ""; width: 8px; height: 4px; border-left: 2px solid var(--accent-ink); border-bottom: 2px solid var(--accent-ink); transform: translateY(-1px) rotate(-45deg); }
+.combo-list li.none { cursor: default; color: var(--muted); }
+.field-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Tecnologias: casillas. Tipos de trabajo: una fila por tipo con tres respuestas */
+.ticks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 18px; }
+.tick-opt { display: flex; align-items: center; gap: 10px; margin-left: -8px; padding: 7px 8px; font-size: 14px; color: var(--text-2); cursor: pointer; border-radius: var(--r-s); transition: background 200ms var(--ease), color 200ms var(--ease); }
+.tick-opt:hover { background: var(--surface); color: var(--text); }
+.tick-opt:has(input:checked) { color: var(--text); }
+.tick-opt input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.work { display: grid; border-top: 1px solid var(--line); }
+.work-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.work-name { font-size: 14px; }
+.seg { display: inline-flex; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.seg-opt { position: relative; cursor: pointer; }
+.seg-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg-opt span { display: block; padding: 5px 12px; font-size: 13px; white-space: nowrap; color: var(--text-2); border-radius: 7px; transition: background 200ms var(--ease), color 200ms var(--ease); }
+.seg-opt:hover span { color: var(--text); }
+.seg-opt input:checked + span { background: var(--surface-2); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--line-strong); }
+.seg-opt.yes input:checked + span { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.seg-opt.no input:checked + span { background: var(--text); color: var(--bg); box-shadow: none; }
+.seg-opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 40px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
 
 @media (max-width: 980px) {
@@ -490,8 +576,8 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
   .kpi:nth-child(3) { border-left: 0; padding-left: 0; }
   .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
   .criteria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .row { grid-template-columns: 52px minmax(0, 1fr) 70px; }
-  .row .tags, .row .money, .row .go { display: none; }
+  .row { grid-template-columns: 52px minmax(0, 1fr) 60px 68px; }
+  .row .tags, .row .money { display: none; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .duo { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: minmax(0, 1fr); }
@@ -515,7 +601,13 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
   .filters .count { width: 100%; margin: 0; padding-left: 6px; }
   .criteria { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .form { padding: 20px 18px; }
-  .field-row { grid-template-columns: minmax(0, 1fr); }
+  .field-row, .field-row.two { grid-template-columns: minmax(0, 1fr); }
+  .ticks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* En el movil la decision se toma dentro de la ficha */
+  .row { grid-template-columns: 52px minmax(0, 1fr) 56px; }
+  .row .acts { display: none; }
+  .desk { width: 100%; }
+  .desk-tab { flex: 1 1 auto; justify-content: center; padding: 0 10px; font-size: 13px; }
   .form-bar { position: static; }
 }
 </style>
@@ -549,6 +641,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
 
 <div class="banner" id="banner" hidden></div>
 <main id="view" tabindex="-1"></main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <footer id="foot"></footer>
 
 <script type="application/json" id="i18n">
@@ -585,7 +678,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fit": "Encajan",
    "review": "A revisar",
    "closingSoon": "Encajan o a revisar y cierran en 7 días",
-   "topTitle": "Las mejores de hoy",
+   "topTitle": "Las mejores por decidir",
    "seeAll": "Ver todas",
    "topEmpty": "Hoy no hay ninguna licitación con score para este perfil.",
    "criteriaTitle": "Qué busca este perfil",
@@ -597,7 +690,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "desde",
    "upTo": "hasta",
    "listTitle": "Todas las licitaciones abiertas",
-   "listLead": "Ordenadas por score para el perfil elegido. Los filtros se aplican al momento, en tu navegador.",
+   "listLead": "Ordenadas por score para el perfil elegido. Guarda las que quieres seguir y descarta las demás: la lista se queda con lo que te falta por decidir.",
    "labelRelevant": "Con score",
    "labelAll": "Todas",
    "allCountries": "Todos los países",
@@ -716,7 +809,6 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "marketLead": "Lo que el sector público de la UE compra ahora mismo en energía. Pulsa una barra para ver sus licitaciones.",
    "mkCountries": "Países con licitaciones",
    "mkValue": "Importe conocido",
-   "mkRead": "Leídas por la IA",
    "byTech": "Qué se compra",
    "byTechNote": "Las {n} licitaciones que la IA ya ha leído",
    "byCountry": "Dónde",
@@ -779,13 +871,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fHome": "Países principales",
    "fHomeHelp": "{n} puntos. Elige al menos uno.",
    "fSecondary": "Países secundarios",
-   "fSecondaryHelp": "{n} puntos. Una licitación de otro país se descarta.",
+   "fSecondaryHelp": "{n} puntos. Una licitación de cualquier otro país se descarta.",
    "fTech": "Tecnologías",
    "fTechHelp": "{n} puntos si la licitación es de una de ellas.",
-   "fScopes": "Tipos de trabajo que haces",
-   "fScopesHelp": "{n} puntos si la licitación pide uno de ellos.",
-   "fExclude": "Tipos de trabajo que no haces",
-   "fExcludeHelp": "Una licitación de estos tipos se descarta.",
    "fMin": "Importe mínimo, en euros",
    "fMax": "Importe máximo, en euros",
    "fValueHelp": "{n} puntos dentro del rango. Muy fuera del rango (menos de la mitad del mínimo o más del doble del máximo) resta {m}. Un campo vacío no pone límite.",
@@ -805,7 +893,46 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "downloadToml": "Descargar como archivo .toml",
    "tomlHelp": "Sirve para usar este perfil en tu propia instalación del radar.",
    "privacyNote": "Tu perfil se guarda solo en este navegador.",
-   "exportCsv": "Exportar CSV"
+   "exportCsv": "Exportar CSV",
+   "deskLabel": "Tus bandejas",
+   "deskTodo": "Por decidir",
+   "deskSaved": "Guardadas",
+   "deskDismissed": "Descartadas por ti",
+   "deskAll": "Todas",
+   "save": "Guardar",
+   "saved": "Guardada",
+   "dismiss": "Descartar",
+   "dismissed": "Descartada por ti",
+   "undo": "Deshacer",
+   "toastSaved": "Licitación guardada",
+   "toastDismissed": "Licitación descartada",
+   "yourCall": "Tu decisión",
+   "yourCallHelp": "Guarda las que quieres seguir y descarta las demás. La decisión se anota solo en este navegador.",
+   "nextTodo": "Siguiente por decidir",
+   "noneLeft": "No queda ninguna otra por decidir.",
+   "notOpened": "Sin abrir",
+   "savedTitle": "Tus guardadas",
+   "seeSaved": "Ver guardadas",
+   "topDone": "Ya has decidido todas las que encajan o están a revisar.",
+   "emptyTodo": "No queda ninguna por decidir con estos filtros.",
+   "emptySaved": "No tienes ninguna guardada con estos filtros. Pulsa el marcador de una licitación para seguirla.",
+   "emptyDismissed": "No has descartado ninguna con estos filtros.",
+   "closedTitle": "Guardadas que ya no están abiertas",
+   "closedNow": "Ya no está abierta",
+   "forget": "Quitar de guardadas",
+   "mkReadOf": "Leídas por la IA: {read} de {total}",
+   "readPending": "Faltan {n}: la IA las lee en las próximas actualizaciones.",
+   "countrySearch": "Buscar país",
+   "countryNone": "Ningún país con ese nombre",
+   "countryRemove": "Quitar {name}",
+   "countryOpen": "{n} abiertas",
+   "isHome": "ya es principal",
+   "isSecondary": "ya es secundario",
+   "fWork": "Tipos de trabajo",
+   "fWorkHelp": "{n} puntos si la licitación pide un tipo que haces. Un tipo que no haces descarta la licitación.",
+   "workYes": "Lo hago",
+   "workAny": "Sin preferencia",
+   "workNo": "No lo hago"
   },
   "sources": {
    "TED-Europa": "TED · Unión Europea",
@@ -890,7 +1017,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fit": "Fit",
    "review": "To review",
    "closingSoon": "Fit or to review, closing within 7 days",
-   "topTitle": "Today's best",
+   "topTitle": "The best ones to decide",
    "seeAll": "See all",
    "topEmpty": "No tender has a score for this profile today.",
    "criteriaTitle": "What this profile looks for",
@@ -902,7 +1029,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "from",
    "upTo": "up to",
    "listTitle": "All open tenders",
-   "listLead": "Sorted by score for the chosen profile. Filters apply at once, in your browser.",
+   "listLead": "Sorted by score for the chosen profile. Save the ones you want to follow and dismiss the rest: the list keeps what you still have to decide.",
    "labelRelevant": "With a score",
    "labelAll": "All",
    "allCountries": "All countries",
@@ -1021,7 +1148,6 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "marketLead": "What the EU public sector is buying in energy right now. Click a bar to see its tenders.",
    "mkCountries": "Countries with tenders",
    "mkValue": "Known amount",
-   "mkRead": "Read by the AI",
    "byTech": "What is being bought",
    "byTechNote": "The {n} tenders the AI has read so far",
    "byCountry": "Where",
@@ -1087,10 +1213,6 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fSecondaryHelp": "{n} points. A tender from any other country is discarded.",
    "fTech": "Technologies",
    "fTechHelp": "{n} points if the tender is one of them.",
-   "fScopes": "Types of work you do",
-   "fScopesHelp": "{n} points if the tender asks for one of them.",
-   "fExclude": "Types of work you do not do",
-   "fExcludeHelp": "A tender of these types is discarded.",
    "fMin": "Minimum amount, in euros",
    "fMax": "Maximum amount, in euros",
    "fValueHelp": "{n} points inside the range. Far outside it (under half the minimum or over twice the maximum) takes {m} away. An empty field sets no limit.",
@@ -1110,7 +1232,46 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "downloadToml": "Download as a .toml file",
    "tomlHelp": "Use it to run this profile in your own installation of the radar.",
    "privacyNote": "Your profile is stored only in this browser.",
-   "exportCsv": "Export CSV"
+   "exportCsv": "Export CSV",
+   "deskLabel": "Your trays",
+   "deskTodo": "To decide",
+   "deskSaved": "Saved",
+   "deskDismissed": "Dismissed by you",
+   "deskAll": "All",
+   "save": "Save",
+   "saved": "Saved",
+   "dismiss": "Dismiss",
+   "dismissed": "Dismissed by you",
+   "undo": "Undo",
+   "toastSaved": "Tender saved",
+   "toastDismissed": "Tender dismissed",
+   "yourCall": "Your decision",
+   "yourCallHelp": "Save the ones you want to follow and dismiss the rest. Your decision is kept only in this browser.",
+   "nextTodo": "Next to decide",
+   "noneLeft": "No other tender is left to decide.",
+   "notOpened": "Not opened yet",
+   "savedTitle": "Your saved tenders",
+   "seeSaved": "See saved",
+   "topDone": "You have decided every tender that fits or needs review.",
+   "emptyTodo": "Nothing is left to decide with these filters.",
+   "emptySaved": "You have no saved tender with these filters. Press the bookmark on a tender to follow it.",
+   "emptyDismissed": "You have dismissed none with these filters.",
+   "closedTitle": "Saved tenders that are no longer open",
+   "closedNow": "No longer open",
+   "forget": "Remove from saved",
+   "mkReadOf": "Read by the AI: {read} of {total}",
+   "readPending": "{n} are left: the AI reads them in the next updates.",
+   "countrySearch": "Search for a country",
+   "countryNone": "No country with that name",
+   "countryRemove": "Remove {name}",
+   "countryOpen": "{n} open",
+   "isHome": "already a main country",
+   "isSecondary": "already a secondary country",
+   "fWork": "Types of work",
+   "fWorkHelp": "{n} points if the tender asks for a type you do. A type you do not do discards the tender.",
+   "workYes": "We do it",
+   "workAny": "No preference",
+   "workNo": "We do not"
   },
   "sources": {
    "TED-Europa": "TED · European Union",
@@ -1195,7 +1356,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fit": "Encaixen",
    "review": "A revisar",
    "closingSoon": "Encaixen o a revisar i tanquen en 7 dies",
-   "topTitle": "Les millors d'avui",
+   "topTitle": "Les millors per decidir",
    "seeAll": "Veure-les totes",
    "topEmpty": "Avui no hi ha cap licitació amb score per a aquest perfil.",
    "criteriaTitle": "Què busca aquest perfil",
@@ -1207,7 +1368,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "des de",
    "upTo": "fins a",
    "listTitle": "Totes les licitacions obertes",
-   "listLead": "Ordenades per score per al perfil triat. Els filtres s'apliquen a l'instant, al teu navegador.",
+   "listLead": "Ordenades per score per al perfil triat. Desa les que vols seguir i descarta la resta: la llista es queda amb el que et falta per decidir.",
    "labelRelevant": "Amb score",
    "labelAll": "Totes",
    "allCountries": "Tots els països",
@@ -1326,7 +1487,6 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "marketLead": "El que el sector públic de la UE compra ara mateix en energia. Prem una barra per veure'n les licitacions.",
    "mkCountries": "Països amb licitacions",
    "mkValue": "Import conegut",
-   "mkRead": "Llegides per la IA",
    "byTech": "Què es compra",
    "byTechNote": "Les {n} licitacions que la IA ja ha llegit",
    "byCountry": "On",
@@ -1389,13 +1549,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fHome": "Països principals",
    "fHomeHelp": "{n} punts. Tria'n almenys un.",
    "fSecondary": "Països secundaris",
-   "fSecondaryHelp": "{n} punts. Una licitació d'un altre país es descarta.",
+   "fSecondaryHelp": "{n} punts. Una licitació de qualsevol altre país es descarta.",
    "fTech": "Tecnologies",
    "fTechHelp": "{n} punts si la licitació és d'una d'elles.",
-   "fScopes": "Tipus de feina que fas",
-   "fScopesHelp": "{n} punts si la licitació en demana un.",
-   "fExclude": "Tipus de feina que no fas",
-   "fExcludeHelp": "Una licitació d'aquests tipus es descarta.",
    "fMin": "Import mínim, en euros",
    "fMax": "Import màxim, en euros",
    "fValueHelp": "{n} punts dins del rang. Molt fora del rang (menys de la meitat del mínim o més del doble del màxim) en resta {m}. Un camp buit no posa límit.",
@@ -1415,7 +1571,46 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "downloadToml": "Baixa'l com a fitxer .toml",
    "tomlHelp": "Serveix per fer servir aquest perfil a la teva pròpia instal·lació del radar.",
    "privacyNote": "El teu perfil es desa només en aquest navegador.",
-   "exportCsv": "Exporta CSV"
+   "exportCsv": "Exporta CSV",
+   "deskLabel": "Les teves safates",
+   "deskTodo": "Per decidir",
+   "deskSaved": "Desades",
+   "deskDismissed": "Descartades per tu",
+   "deskAll": "Totes",
+   "save": "Desa",
+   "saved": "Desada",
+   "dismiss": "Descarta",
+   "dismissed": "Descartada per tu",
+   "undo": "Desfés",
+   "toastSaved": "Licitació desada",
+   "toastDismissed": "Licitació descartada",
+   "yourCall": "La teva decisió",
+   "yourCallHelp": "Desa les que vols seguir i descarta la resta. La decisió només s'anota en aquest navegador.",
+   "nextTodo": "Següent per decidir",
+   "noneLeft": "No en queda cap altra per decidir.",
+   "notOpened": "Sense obrir",
+   "savedTitle": "Les teves desades",
+   "seeSaved": "Veure les desades",
+   "topDone": "Ja has decidit totes les que encaixen o estan per revisar.",
+   "emptyTodo": "No en queda cap per decidir amb aquests filtres.",
+   "emptySaved": "No en tens cap de desada amb aquests filtres. Prem el marcador d'una licitació per seguir-la.",
+   "emptyDismissed": "No n'has descartat cap amb aquests filtres.",
+   "closedTitle": "Desades que ja no estan obertes",
+   "closedNow": "Ja no està oberta",
+   "forget": "Treu de desades",
+   "mkReadOf": "Llegides per la IA: {read} de {total}",
+   "readPending": "En falten {n}: la IA les llegeix a les properes actualitzacions.",
+   "countrySearch": "Cerca un país",
+   "countryNone": "Cap país amb aquest nom",
+   "countryRemove": "Treu {name}",
+   "countryOpen": "{n} obertes",
+   "isHome": "ja és principal",
+   "isSecondary": "ja és secundari",
+   "fWork": "Tipus de feina",
+   "fWorkHelp": "{n} punts si la licitació demana un tipus que fas. Un tipus que no fas descarta la licitació.",
+   "workYes": "El faig",
+   "workAny": "Sense preferència",
+   "workNo": "No el faig"
   },
   "sources": {
    "TED-Europa": "TED · Unió Europea",
@@ -1695,6 +1890,146 @@ function csvText(table) {
   return table.map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n";
 }
 /* </score-core> */
+/* <desk-core> */
+/*
+ * La mesa de trabajo del visitante: los nombres de pais en su idioma y las marcas que
+ * pone a cada licitacion (vista, guardada, descartada). Este bloque no toca la pagina
+ * ni el almacenamiento: tests/test_desk_js.py lo ejecuta con Node.
+ */
+const owns = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+
+/* Nombre de pais que escribe el pipeline (radar/processing/cleaner.py) -> codigo ISO de dos letras */
+const COUNTRY_ISO = {
+  "Albania": "AL", "Austria": "AT", "Belgium": "BE", "Bosnia and Herzegovina": "BA", "Bulgaria": "BG",
+  "Croatia": "HR", "Cyprus": "CY", "Czech Republic": "CZ", "Denmark": "DK", "Estonia": "EE", "Finland": "FI",
+  "France": "FR", "Georgia": "GE", "Germany": "DE", "Greece": "GR", "Hungary": "HU", "Iceland": "IS",
+  "Ireland": "IE", "Italy": "IT", "Latvia": "LV", "Liechtenstein": "LI", "Lithuania": "LT", "Luxembourg": "LU",
+  "Malta": "MT", "Moldova": "MD", "Montenegro": "ME", "Netherlands": "NL", "North Macedonia": "MK",
+  "Norway": "NO", "Poland": "PL", "Portugal": "PT", "Romania": "RO", "Serbia": "RS", "Slovakia": "SK",
+  "Slovenia": "SI", "Spain": "ES", "Sweden": "SE", "Switzerland": "CH", "Turkey": "TR", "Ukraine": "UA",
+  "United Kingdom": "GB",
+};
+const countryCode = (name) => (typeof name === "string" && owns(COUNTRY_ISO, name) ? COUNTRY_ISO[name] : null);
+
+/* El pais en el idioma de la pagina. Los datos y los perfiles guardan siempre el nombre en ingles. */
+const regionNames = {};
+function countryText(name, lang) {
+  const code = countryCode(name);
+  if (!code) return name;
+  try {
+    if (!regionNames[lang]) regionNames[lang] = new Intl.DisplayNames([lang], { type: "region" });
+    return regionNames[lang].of(code) || name;
+  } catch (e) { return name; }
+}
+function sortCountries(names, lang) {
+  return names.slice().sort((a, b) => countryText(a, lang).localeCompare(countryText(b, lang), lang));
+}
+/* Sin acentos y en minusculas: "belgica" encuentra "Bélgica" */
+const fold = (text) => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+function matchCountry(typed, name, lang) {
+  const needle = fold(typed || "");
+  if (!needle) return true;
+  const code = countryCode(name);
+  return fold(countryText(name, lang)).includes(needle) || fold(name).includes(needle)
+    || (code !== null && code.toLowerCase() === needle);
+}
+
+/*
+ * Marcas: { id de licitacion: { state, at } }. Sin marca, la licitacion es nueva.
+ *   seen       el visitante abrio la ficha
+ *   saved      la quiere seguir. Guarda titulo, plazo y enlace: asi sigue en su lista cuando se cierra
+ *   dismissed  no le interesa
+ */
+const MARK_STATES = ["seen", "saved", "dismissed"];
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const shortText = (value, max) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
+
+function cleanMark(raw) {
+  if (!raw || typeof raw !== "object" || !MARK_STATES.includes(raw.state)) return null;
+  const mark = { state: raw.state, at: typeof raw.at === "string" && DAY.test(raw.at) ? raw.at : "" };
+  if (raw.state === "saved") {
+    const link = shortText(raw.link, 500);
+    mark.title = shortText(raw.title, 200);
+    mark.deadline = shortText(raw.deadline, 40);
+    mark.link = /^https:\/\//.test(link) ? link : "";
+    mark.source = shortText(raw.source, 40);
+  }
+  return mark;
+}
+/* Lo guardado en el navegador se valida igual que lo que llega de fuera */
+function cleanMarks(raw) {
+  const marks = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return marks;
+  let kept = 0;
+  for (const id of Object.keys(raw)) {
+    if (!id || id === "__proto__" || id.length > 200 || kept >= 20000) continue;
+    const mark = cleanMark(raw[id]);
+    if (mark) { marks[id] = mark; kept += 1; }
+  }
+  return marks;
+}
+const markState = (marks, id) => (owns(marks, id) ? marks[id].state : "new");
+
+/* Devuelve unas marcas nuevas con la decision. decision: "saved", "dismissed" o null (deshacer) */
+function setMark(marks, tender, decision, today, title) {
+  const next = Object.assign({}, marks);
+  next[tender.id] = decision === "saved"
+    ? cleanMark({ state: "saved", at: today, title: title || tender.title, deadline: tender.deadline, link: tender.link, source: tender.source })
+    : { state: decision === "dismissed" ? "dismissed" : "seen", at: today };
+  return next;
+}
+function markSeen(marks, id, today) {
+  return owns(marks, id) ? marks : Object.assign({}, marks, { [id]: { state: "seen", at: today } });
+}
+/* Olvida las marcas de licitaciones que ya no estan abiertas. Una guardada no se olvida nunca. */
+function pruneMarks(marks, openIds) {
+  const open = new Set(openIds);
+  const next = {};
+  for (const id of Object.keys(marks)) if (marks[id].state === "saved" || open.has(id)) next[id] = marks[id];
+  return next;
+}
+
+/* Las cuatro bandejas de la lista: por decidir, guardadas, descartadas y todas */
+function inDesk(tender, marks, desk) {
+  const now = markState(marks, tender.id);
+  if (desk === "saved" || desk === "dismissed") return now === desk;
+  if (desk === "todo") return now !== "saved" && now !== "dismissed";
+  return true;
+}
+function deskCounts(tenders, marks) {
+  const counts = { todo: 0, saved: 0, dismissed: 0, all: tenders.length };
+  for (const x of tenders) {
+    const now = markState(marks, x.id);
+    counts[now === "saved" || now === "dismissed" ? now : "todo"] += 1;
+  }
+  return counts;
+}
+/* La siguiente que encaja o esta a revisar y no tiene decision. Empieza detras de `afterId` y da la vuelta. */
+function nextTodo(tenders, marks, afterId) {
+  const waits = (x) => (x.label === "fit" || x.label === "review") && inDesk(x, marks, "todo");
+  const at = tenders.findIndex((x) => x.id === afterId);
+  return tenders.slice(at + 1).concat(tenders.slice(0, Math.max(at, 0))).find(waits) || null;
+}
+/* Guardadas que ya no salen entre las abiertas: se ensenan con lo que se guardo de ellas */
+function closedSaved(marks, tenders) {
+  const open = new Set(tenders.map((x) => x.id));
+  return Object.keys(marks).filter((id) => marks[id].state === "saved" && !open.has(id))
+    .map((id) => ({ id, title: marks[id].title, deadline: marks[id].deadline, link: marks[id].link, source: marks[id].source, at: marks[id].at }))
+    .sort((a, b) => (a.at === b.at ? (a.id < b.id ? -1 : 1) : (a.at < b.at ? 1 : -1)));
+}
+
+/* Cuantas ha leido la IA. El porcentaje se redondea hacia abajo: 100 solo si estan todas. */
+function readShare(tenders) {
+  const read = tenders.filter((x) => x.technology).length;
+  return { read, total: tenders.length, percent: tenders.length ? Math.floor(100 * read / tenders.length) : 0 };
+}
+/* El dia de los datos es el de la ultima descarga, si es anterior al "hoy" del radar */
+function dataDate(status, today) {
+  const run = status && status.last_run;
+  const started = run && typeof run.started_at === "string" ? run.started_at.slice(0, 10) : "";
+  return DAY.test(started) && started < today ? started : today;
+}
+/* </desk-core> */
 
 /* Listas cerradas de tecnologias y alcances: las mismas claves que tienen texto en la pagina */
 const LISTS = { technologies: Object.keys(TEXTS.es.technologies), scopes: Object.keys(TEXTS.es.scopes) };
@@ -1705,11 +2040,13 @@ const state = {
   profiles: [],
   profile: null,
   own: loadOwn(),  /* el perfil propio del visitante, o null */
+  marks: loadMarks(),  /* lo que el visitante ha hecho con cada licitacion: vista, guardada o descartada */
   base: null,      /* el radar de un perfil cualquiera: de ahi salen los hechos para recalcular */
   draft: null,     /* el perfil que se esta editando en el formulario */
   radar: null,
   status: null,
-  filters: { label: "relevant", country: "", technology: "", source: "", q: "", read: false },
+  /* desk es la bandeja de la lista: por decidir (todo), guardadas (saved), descartadas (dismissed) o todas (all) */
+  filters: { label: "relevant", country: "", technology: "", source: "", q: "", read: false, desk: "todo" },
   shown: PAGE,
   loading: true,
   error: false,
@@ -1862,6 +2199,9 @@ async function loadRadar() {
       state.radar = await getJson("api/radar/" + encodeURIComponent(state.profile) + ".json");
       state.base = state.radar;
     }
+    /* Las marcas de licitaciones que ya se cerraron se olvidan. Las guardadas, nunca. */
+    const kept = pruneMarks(state.marks, state.base.tenders.map((x) => x.id));
+    if (Object.keys(kept).length !== Object.keys(state.marks).length) keepMarks(kept);
     state.loading = false; state.error = false;
   } catch (e) {
     state.loading = false; state.error = true;
@@ -1922,6 +2262,98 @@ function route() {
 }
 const tenderHref = (tender) => "#/licitacion/" + encodeURIComponent(tender.id);
 
+/* --- Mesa de trabajo: las marcas del visitante --- */
+
+/* Las marcas viven solo en este navegador. Lo guardado se valida igual que lo que llega de fuera. */
+function loadMarks() {
+  try { return cleanMarks(JSON.parse(stored("radar-marks"))); }
+  catch (e) { return {}; }
+}
+function keepMarks(marks) {
+  state.marks = marks;
+  store("radar-marks", JSON.stringify(marks));
+}
+/* El dia de verdad, para anotar cuando se tomo una decision */
+const realToday = () => new Date().toISOString().slice(0, 10);
+
+/* Repinta la vista sin repetir las animaciones de entrada: al guardar o descartar nada debe saltar */
+let still = false;
+function redraw() {
+  still = true;
+  try { render(); } finally { still = false; }
+}
+
+/* Aviso corto abajo, con un boton para deshacer. Se va solo. */
+let toastTimer = null;
+function toast(text, undo) {
+  const box = $("toast");
+  clearTimeout(toastTimer);
+  box.replaceChildren(
+    el("span", { text }),
+    el("button", { type: "button", text: t("undo"), onclick: () => { box.hidden = true; undo(); } }));
+  box.hidden = false;
+  toastTimer = setTimeout(() => { box.hidden = true; }, 7000);
+}
+
+/* Dos dibujos de trazo: un marcador y una equis */
+const drawing = (d) => svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, [svg("path", { d })]);
+const bookmarkIcon = () => drawing("M7 4h10v16l-5-3.5L7 20z");
+const crossIcon = () => drawing("M6 6l12 12M18 6L6 18");
+
+/* Guarda o descarta una licitacion. Pulsar otra vez el mismo boton deshace la decision. */
+function decide(tender, decision) {
+  const before = owns(state.marks, tender.id) ? state.marks[tender.id] : null;
+  const undoing = markState(state.marks, tender.id) === decision;
+  keepMarks(setMark(state.marks, tender, undoing ? null : decision, realToday(), titleParts(tender).main));
+  redraw();
+  if (undoing) return;
+  toast(t(decision === "saved" ? "toastSaved" : "toastDismissed"), () => {
+    const marks = Object.assign({}, state.marks);
+    if (before) marks[tender.id] = before; else delete marks[tender.id];
+    keepMarks(marks);
+    redraw();
+  });
+}
+/* Los dos botones de decision. compact: solo el dibujo, para las filas. */
+function decideButtons(tender, compact) {
+  const now = markState(state.marks, tender.id);
+  const button = (decision, offKey, onKey, picture) => {
+    const text = t(now === decision ? onKey : offKey);
+    return el("button", {
+      class: (compact ? "act " : "btn small ") + decision, type: "button", "aria-pressed": String(now === decision),
+      title: compact && text, "aria-label": compact && text, onclick: () => decide(tender, decision),
+    }, [picture, !compact && el("span", { text })]);
+  };
+  return el("div", { class: compact ? "acts" : "decide-btns" }, [
+    button("saved", "save", "saved", bookmarkIcon()),
+    button("dismissed", "dismiss", "dismissed", crossIcon()),
+  ]);
+}
+/* Una guardada que ya no esta abierta: lo que se guardo de ella y el enlace a la fuente */
+function closedRow(item) {
+  const forget = () => {
+    const marks = Object.assign({}, state.marks);
+    delete marks[item.id];
+    keepMarks(marks);
+    redraw();
+  };
+  return el("div", { class: "closed" }, [
+    el("div", { class: "t" }, [
+      el("div", { text: item.title || item.id }),
+      el("div", { class: "meta", text: [t("closedNow"), item.deadline && t("deadline") + ": " + dateText(item.deadline),
+                                        sourceShort(item.source)].filter(Boolean).join(" · ") }),
+    ]),
+    item.link && el("a", { class: "link", href: safeUrl(item.link), target: "_blank", rel: "noopener noreferrer",
+                           text: t(item.source === "PLACSP" ? "openPlacsp" : "openTed") }),
+    el("button", { class: "link-danger", type: "button", text: t("forget"), onclick: forget }),
+  ]);
+}
+/* Abre la lista en una bandeja concreta. Sirve de onclick en un enlace a #/licitaciones. */
+const openDesk = (desk) => () => {
+  state.filters = Object.assign({}, state.filters, { desk });
+  state.shown = PAGE;
+};
+
 /* --- Piezas --- */
 
 const RELEVANT = ["fit", "review", "no_fit"];
@@ -1946,16 +2378,23 @@ function scoreRing(tender, size, index) {
 
 function tenderRow(tender, index) {
   const days = daysLeft(tender);
-  return el("a", {
-    class: "row rise", href: tenderHref(tender), "data-id": tender.id, style: { "--i": Math.min(index, 12) },
+  const mark = markState(state.marks, tender.id);
+  return el("div", {
+    class: "row rise " + mark, "data-id": tender.id, style: { "--i": Math.min(index, 12) },
     onpointerenter: () => highlight(tender.id, true), onpointerleave: () => highlight(tender.id, false),
   }, [
     scoreRing(tender, 46, Math.min(index, 12)),
     el("div", {}, [
-      el("div", { class: "title", text: titleParts(tender).main }),
+      /* El punto marca una licitacion que todavia no se ha abierto */
+      el("a", { class: "title", href: tenderHref(tender) }, [
+        mark === "new" && el("span", { class: "fresh" }, [el("span", { class: "sr-only", text: t("notOpened") + ". " })]),
+        document.createTextNode(titleParts(tender).main),
+      ]),
       el("div", { class: "sub" }, [
+        mark === "saved" && el("b", { text: t("saved") + " · " }),
+        mark === "dismissed" && el("b", { class: "off", text: t("dismissed") + " · " }),
         readingFacts(tender) && el("b", { text: t("pliegoRead") + " · " }),
-        el("span", { text: [tender.country, tender.authority, sourceShort(tender.source)].filter(Boolean).join(" · ") }),
+        el("span", { text: [tender.country && countryText(tender.country, state.lang), tender.authority, sourceShort(tender.source)].filter(Boolean).join(" · ") }),
       ]),
     ]),
     el("div", { class: "tags" }, [
@@ -1964,7 +2403,7 @@ function tenderRow(tender, index) {
     ]),
     el("div", { class: "money num", text: money(tender.budget_eur, "€", true) || "-" }),
     el("div", { class: "days num" + (days !== null && days <= 7 ? " soon" : ""), text: daysText(days) }),
-    el("span", { class: "go", "aria-hidden": "true", text: "→" }),
+    decideButtons(tender, true),
   ]);
 }
 
@@ -1975,7 +2414,7 @@ function highlight(id, on) {
 
 /* Cuenta desde 0 hasta el valor. Sin animaciones, lo escribe directo. */
 function countUp(node, to) {
-  if (REDUCED || to === 0) { node.textContent = integer(to); return; }
+  if (REDUCED || still || to === 0) { node.textContent = integer(to); return; }
   const start = performance.now(), ms = 900;
   const step = (now) => {
     const p = Math.min(1, (now - start) / ms);
@@ -2129,7 +2568,13 @@ document.addEventListener("pointermove", (event) => {
 function viewHome() {
   const profile = currentProfile();
   const counts = state.radar.counts;
-  const best = scored().slice(0, 6);
+  /* Lo que encaja o esta a revisar y todavia no tiene decision */
+  const waiting = scored().filter((x) => x.label !== "no_fit" && inDesk(x, state.marks, "todo"));
+  const best = waiting.slice(0, 6);
+  const decidedAll = waiting.length === 0 && scored().some((x) => x.label !== "no_fit");
+  /* Las guardadas, con la que antes cierra arriba */
+  const saved = state.radar.tenders.filter((x) => markState(state.marks, x.id) === "saved")
+    .sort((a, b) => ((a.deadline || "9999") < (b.deadline || "9999") ? -1 : 1));
   const soon = scored().filter((x) => x.label !== "no_fit" && daysLeft(x) !== null && daysLeft(x) <= 7).length;
 
   const title = el("h1", { class: "rise", style: { "--i": 1 } }, [
@@ -2166,7 +2611,7 @@ function viewHome() {
       el("div", {}, [
         el("div", { class: "eyebrow rise", style: { "--i": 0 } }, [
           el("span", { class: "live" }),
-          el("span", { text: t("eyebrow", { open: integer(counts.open), date: dateText(state.radar.today) }) }),
+          el("span", { text: t("eyebrow", { open: integer(counts.open), date: dateText(dataDate(state.status, state.radar.today)) }) }),
         ]),
         title,
         el("p", { class: "lead rise", style: { "--i": 2 }, text: t("heroLead") }),
@@ -2186,16 +2631,22 @@ function viewHome() {
       counted("div", "v", value), el("div", { class: "n", text: t(key) }),
     ]))),
 
+    saved.length > 0 && el("div", { class: "section-head" }, [
+      el("h2", { text: t("savedTitle") }),
+      el("a", { class: "link", href: "#/licitaciones", onclick: openDesk("saved"), text: t("seeSaved") }),
+    ]),
+    saved.length > 0 && el("div", { class: "rows" }, saved.slice(0, 6).map(tenderRow)),
+
     el("div", { class: "section-head" }, [
       el("h2", { text: t("topTitle") }),
-      el("a", { class: "link", href: "#/licitaciones", text: t("seeAll") }),
+      el("a", { class: "link", href: "#/licitaciones", onclick: openDesk("todo"), text: t("seeAll") }),
     ]),
     best.length ? el("div", { class: "rows" }, best.map(tenderRow))
-                : el("div", { class: "state", text: t("topEmpty") }),
+                : el("div", { class: "state", text: t(decidedAll ? "topDone" : "topEmpty") }),
 
     el("div", { class: "section-head" }, [el("h2", { text: t("criteriaTitle") })]),
     profile && el("div", { class: "glass criteria" }, [
-      ["countries", list(profile.home_countries.concat(profile.secondary_countries), (c) => c)],
+      ["countries", list(profile.home_countries.concat(profile.secondary_countries), (c) => countryText(c, state.lang))],
       ["technologies", list(profile.technologies, techText)],
       ["scopes", list(profile.scopes, scopeText)],
       ["valueRange", range],
@@ -2203,7 +2654,8 @@ function viewHome() {
   ];
 }
 
-function visibleTenders() {
+/* Las licitaciones que pasan los filtros, sin mirar la bandeja */
+function filteredTenders() {
   const { label, country, technology, source, q, read } = state.filters;
   const needle = q.trim().toLowerCase();
   return state.radar.tenders.filter((x) => {
@@ -2219,6 +2671,10 @@ function visibleTenders() {
     return true;
   });
 }
+/* Lo que se ve en la lista: los filtros y, despues, la bandeja elegida */
+function visibleTenders() {
+  return filteredTenders().filter((x) => inDesk(x, state.marks, state.filters.desk));
+}
 
 /* Guarda un texto como archivo. Todo ocurre en el navegador: no se envia nada. */
 function download(filename, text, type) {
@@ -2230,13 +2686,15 @@ function download(filename, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/* La lista que se ve, con sus filtros, como CSV. Mismas columnas y nombres que `radar export`. */
+/* La lista que se ve, con sus filtros, como CSV. Mismas columnas y nombres que `radar export`,
+   mas mi_estado: lo que el visitante ha decidido, que solo existe en su navegador. */
+const MARK_CSV = { saved: "guardada", dismissed: "descartada", seen: "vista", new: "" };
 function exportCsv() {
-  const table = [["id", "titulo", "pais", "organismo", "fuente", "tecnologia", "alcance", "fecha_limite", "presupuesto_eur", "score", "etiqueta", "enlace"]];
+  const table = [["id", "titulo", "pais", "organismo", "fuente", "tecnologia", "alcance", "fecha_limite", "presupuesto_eur", "score", "etiqueta", "enlace", "mi_estado"]];
   for (const x of visibleTenders()) {
     table.push([x.id, titleOf(x), x.country, x.authority, sourceShort(x.source), x.technology, x.scope, (x.deadline || "").slice(0, 10),
                 x.budget_eur === null || x.budget_eur === undefined ? null : Math.round(x.budget_eur),
-                x.score, x.label, /^https:\/\//.test(x.link || "") ? x.link : ""]);
+                x.score, x.label, /^https:\/\//.test(x.link || "") ? x.link : "", MARK_CSV[markState(state.marks, x.id)]]);
   }
   /* La marca del principio (BOM) hace que Excel lea bien acentos y enes */
   download("radar_" + state.radar.today + ".csv", "\ufeff" + csvText(table), "text/csv");
@@ -2246,16 +2704,32 @@ function viewList() {
   const all = state.radar.tenders;
   const uniq = (key) => [...new Set(all.map((x) => x[key]).filter(Boolean))].sort();
   const results = el("div", {});
+  const desks = el("div", { class: "desk", role: "group", "aria-label": t("deskLabel") });
+  const DESKS = [["todo", "deskTodo", "emptyTodo"], ["saved", "deskSaved", "emptySaved"],
+                 ["dismissed", "deskDismissed", "emptyDismissed"], ["all", "deskAll", "noResults"]];
 
   function paint() {
-    const rows = visibleTenders();
+    const filtered = filteredTenders();
+    const counts = deskCounts(filtered, state.marks);
+    const desk = DESKS.find((entry) => entry[0] === state.filters.desk) || DESKS[0];
+    const rows = filtered.filter((x) => inDesk(x, state.marks, desk[0]));
     const page = rows.slice(0, state.shown);
-    results.replaceChildren(
-      rows.length ? el("div", { class: "rows" }, page.map(tenderRow)) : el("div", { class: "state", text: t("noResults") }),
+    /* Las guardadas que ya se cerraron no pasan por los filtros: no estan entre las abiertas */
+    const closed = desk[0] === "saved" ? closedSaved(state.marks, all) : [];
+    desks.replaceChildren(...DESKS.map(([key, text]) => el("button", {
+      class: "desk-tab", type: "button", "aria-pressed": String(key === desk[0]),
+      onclick: () => { state.filters.desk = key; state.shown = PAGE; paint(); },
+    }, [el("span", { text: t(text) }), el("span", { class: "n num", text: integer(counts[key]) })])));
+    results.replaceChildren(...[
+      rows.length > 0 && el("div", { class: "rows" }, page.map(tenderRow)),
+      rows.length === 0 && closed.length === 0 && el("div", { class: "state", text: t(desk[2]) }),
       rows.length > page.length && el("div", { class: "more" }, [
         el("button", { class: "btn", type: "button", text: t("showMore", { n: Math.min(PAGE, rows.length - page.length) }),
                        onclick: () => { state.shown += PAGE; paint(); } }),
-      ]));
+      ]),
+      closed.length > 0 && el("h2", { class: "closed-head", text: t("closedTitle") }),
+      closed.length > 0 && el("div", { class: "rows" }, closed.map(closedRow)),
+    ].filter(Boolean));
     count.textContent = t("results", { n: integer(rows.length), total: integer(all.length) });
   }
   const set = (key) => (event) => { state.filters[key] = event.target.value; state.shown = PAGE; paint(); };
@@ -2263,10 +2737,11 @@ function viewList() {
     options.map(([value, text]) => el("option", { value, text, selected: state.filters[key] === value })));
   const count = el("span", { class: "count num" });
 
-  const bar = el("div", { class: "filters rise", style: { "--i": 1 } }, [
+  const bar = el("div", { class: "filters rise", style: { "--i": 2 } }, [
     select("label", [["relevant", t("labelRelevant")], ["all", t("labelAll")]]
       .concat(["fit", "review", "no_fit", "discarded", "pending"].map((label) => [label, labelText(label)]))),
-    select("country", [["", t("allCountries")]].concat(uniq("country").map((c) => [c, c]))),
+    select("country", [["", t("allCountries")]].concat(
+      sortCountries(uniq("country"), state.lang).map((c) => [c, countryText(c, state.lang)]))),
     select("technology", [["", t("allTechnologies")]].concat(uniq("technology").map((x) => [x, techText(x)]))),
     /* TED es la fuente europea; PLACSP, la espanola. El filtro solo sale si hay mas de una. */
     uniq("source").length > 1 && select("source", [["", t("allSources")]].concat(uniq("source").map((x) => [x, sourceShort(x)]))),
@@ -2278,12 +2753,14 @@ function viewList() {
     ]),
     el("input", { type: "search", placeholder: t("search"), "aria-label": t("search"), value: state.filters.q, autocomplete: "off", oninput: set("q") }),
     count,
-    el("button", { class: "btn small", type: "button", text: t("exportCsv"), onclick: exportCsv }),
   ]);
   paint();
   return [
     el("h1", { class: "page-title rise", text: t("listTitle") }),
     el("p", { class: "page-lead rise", style: { "--i": 1 }, text: t("listLead") }),
+    el("div", { class: "desk-line rise", style: { "--i": 1 } }, [
+      desks, el("button", { class: "btn small", type: "button", text: t("exportCsv"), onclick: exportCsv }),
+    ]),
     bar, results,
   ];
 }
@@ -2291,6 +2768,10 @@ function viewList() {
 function viewTender(id) {
   const tender = state.radar.tenders.find((x) => x.id === id);
   if (!tender) return viewMissing();
+  /* Abrir la ficha cuenta como verla */
+  if (markState(state.marks, id) === "new") keepMarks(markSeen(state.marks, id, realToday()));
+  const mark = markState(state.marks, id);
+  const next = nextTodo(state.radar.tenders, state.marks, tender.id);
   const summary = summaryOf(tender);
   const fact = (key, value) => el("div", {}, [el("dt", { text: t(key) }), el("dd", { text: value || t("notInformed") })]);
   const groupOf = (code) => code.split("_")[0];
@@ -2324,6 +2805,16 @@ function viewTender(id) {
         el("span", { text: tender.source === "PLACSP" ? t("openPlacsp") : t("openTed") }), el("span", { class: "arrow", "aria-hidden": "true", text: "\u2197" }),
       ]),
     ]),
+    /* La decision del visitante, y el paso a la siguiente que espera */
+    el("div", { class: "decide" }, [
+      el("div", { class: "label-s", text: t("yourCall") }),
+      decideButtons(tender, false),
+      next ? el("a", { class: "link next", href: tenderHref(next) }, [
+               el("span", { text: t("nextTodo") }), el("span", { "aria-hidden": "true", text: "→" }),
+             ])
+           : el("p", { class: "note", text: t("noneLeft") }),
+      el("p", { class: "note", text: t("yourCallHelp") }),
+    ]),
   ]);
 
   return [
@@ -2331,8 +2822,9 @@ function viewTender(id) {
     el("div", { class: "sheet" }, [
       el("article", {}, [
         el("span", { class: "chip rise " + tender.label, text: labelText(tender.label) }),
+        (mark === "saved" || mark === "dismissed") && el("span", { class: "chip rise", text: t(mark) }),
         el("h1", { class: "rise" + (titleParts(tender).main.length > 150 ? " long" : ""), style: { "--i": 1 }, text: titleParts(tender).main }),
-        el("div", { class: "by rise", style: { "--i": 1 }, text: [tender.authority, tender.country, titleParts(tender).lead].filter(Boolean).join(" · ") }),
+        el("div", { class: "by rise", style: { "--i": 1 }, text: [tender.authority, tender.country && countryText(tender.country, state.lang), titleParts(tender).lead].filter(Boolean).join(" · ") }),
         el("h2", { class: "rise", style: { "--i": 2 }, text: t("summary") }),
         el("p", { class: "summary rise", style: { "--i": 2 }, text: summary || t("noSummary") }),
         el("h2", { class: "rise", style: { "--i": 3 }, text: t("data") }),
@@ -2344,7 +2836,7 @@ function viewTender(id) {
           fact("originalValue", money(tender.budget, tender.currency)),
           fact("deadline", tender.deadline ? dateText(tender.deadline) + " · " + daysText(daysLeft(tender)) : null),
           fact("published", dateText(tender.publication_date)),
-          fact("country", tender.country),
+          fact("country", tender.country && countryText(tender.country, state.lang)),
           fact("authority", tender.authority),
           fact("source", sourceText(tender.source)),
         ]),
@@ -2530,6 +3022,7 @@ function readingSection(tender) {
 function viewMarket() {
   const all = state.radar.tenders;
   const read = all.filter((x) => x.technology);
+  const share = readShare(all);
   const tally = (items, keyOf) => {
     const counts = new Map();
     for (const item of items) { const key = keyOf(item); if (key) counts.set(key, (counts.get(key) || 0) + 1); }
@@ -2537,7 +3030,7 @@ function viewMarket() {
   };
   /* Al pulsar una barra se abre la lista con ese filtro puesto */
   const openList = (changes) => () => {
-    state.filters = Object.assign({ label: "all", country: "", technology: "", q: "", read: false }, changes);
+    state.filters = Object.assign({ label: "all", country: "", technology: "", source: "", q: "", read: false, desk: "all" }, changes);
     state.shown = PAGE;
     location.hash = "#/licitaciones";
   };
@@ -2574,16 +3067,19 @@ function viewMarket() {
     el("h1", { class: "page-title rise", text: t("marketTitle") }),
     el("p", { class: "page-lead rise", style: { "--i": 1 }, text: t("marketLead") }),
     el("section", { class: "kpis rise", style: { "--i": 2 } }, [
-      ["open", integer(all.length)], ["mkCountries", integer(new Set(all.map((x) => x.country).filter(Boolean)).size)],
-      ["mkValue", money(known, "€", true)], ["mkRead", integer(read.length)],
-    ].map(([key, value], i) => el("div", { class: "kpi" + (i === 0 ? " hi" : "") }, [
-      el("div", { class: "v", text: value }), el("div", { class: "n", text: t(key) }),
+      [t("open"), integer(all.length)], [t("mkCountries"), integer(new Set(all.map((x) => x.country).filter(Boolean)).size)],
+      [t("mkValue"), money(known, "€", true)],
+      /* Las leidas se dicen sobre el total: un numero suelto no dice si son muchas o pocas */
+      [t("mkReadOf", { read: integer(share.read), total: integer(share.total) }), share.percent + " %"],
+    ].map(([name, value], i) => el("div", { class: "kpi" + (i === 0 ? " hi" : "") }, [
+      el("div", { class: "v", text: value }), el("div", { class: "n", text: name }),
     ]))),
     el("div", { class: "duo" }, [
-      card(3, t("byTech"), t("byTechNote", { n: integer(read.length) }),
+      card(3, t("byTech"), t("byTechNote", { n: integer(read.length) })
+          + (share.total > share.read ? ". " + t("readPending", { n: integer(share.total - share.read) }) : ""),
         barList(tally(read, (x) => x.technology), techText, (key) => ({ technology: key }))),
       card(4, t("byCountry"), t("byCountryNote"),
-        barList(tally(all, (x) => x.country).slice(0, 10), (key) => key, (key) => ({ country: key }))),
+        barList(tally(all, (x) => x.country).slice(0, 10), (key) => countryText(key, state.lang), (key) => ({ country: key }))),
       card(5, t("byWeek"), t("byWeekNote"), el("div", { class: "cols" }, columns.map(([name, count], i) =>
         el("div", { class: "col" + (count === tallest ? " top" : ""), style: { "--i": i } }, [
           el("span", { class: "n num", text: integer(count) }),
@@ -2695,22 +3191,144 @@ function viewProfile(encoded) {
       + (counts.pending ? " " + t("previewPending", { n: integer(counts.pending) }) : "");
   }
 
-  /* Un grupo de botones que se marcan. `other` es la lista en la que el mismo valor no puede estar a la vez. */
+  /* Cada campo de eleccion deja aqui como repintarse cuando el borrador cambia */
   const repaint = [];
-  function picks(label, field, options, textOf, other) {
-    const buttons = options.map((value) => el("button", { class: "pick", type: "button", text: textOf(value), onclick: () => {
-      const on = draft[field].includes(value);
-      draft[field] = on ? draft[field].filter((v) => v !== value) : draft[field].concat([value]);
-      if (!on && other) draft[other] = draft[other].filter((v) => v !== value);
-      repaint.forEach((paint) => paint());
-      refresh();
-    } }));
-    repaint.push(() => buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(draft[field].includes(options[i])))));
-    return el("div", { class: "chips", role: "group", "aria-label": label }, buttons);
+  const changed = () => { repaint.forEach((paint) => paint()); refresh(); };
+
+  /* Los paises que conoce el radar, mas los que traiga el perfil, por orden alfabetico en el idioma de la pagina */
+  const openIn = new Map();
+  for (const x of state.base.tenders) if (x.country) openIn.set(x.country, (openIn.get(x.country) || 0) + 1);
+  const countries = sortCountries([...new Set(Object.keys(COUNTRY_ISO).concat([...openIn.keys()],
+    draft.home_countries, draft.secondary_countries))], state.lang);
+
+  /*
+   * Selector de paises: un campo que busca y una lista con casillas. Los elegidos quedan dentro
+   * del campo. `other` es la otra lista: un pais no puede estar en las dos a la vez.
+   */
+  function countryPicker(title, help, field, other) {
+    const id = "pick-" + field;
+    const chosen = el("div", { class: "combo-chosen" });
+    const list = el("ul", { class: "combo-list", id: id + "-list", role: "listbox", "aria-multiselectable": "true",
+                            "aria-label": title, hidden: true, onmousedown: (event) => event.preventDefault() });
+    const input = el("input", { id, type: "text", role: "combobox", autocomplete: "off", spellcheck: "false",
+                                "aria-expanded": "false", "aria-controls": id + "-list", "aria-autocomplete": "list",
+                                placeholder: t("countrySearch") });
+    let shown = [], active = 0;
+
+    const toggle = (name) => {
+      const on = draft[field].includes(name);
+      draft[field] = on ? draft[field].filter((v) => v !== name) : draft[field].concat([name]);
+      if (!on) draft[other] = draft[other].filter((v) => v !== name);
+      changed();
+    };
+    function paintList() {
+      /* Primero los paises que empiezan por lo escrito; despues, los que lo llevan dentro */
+      const typed = fold(input.value);
+      const found = countries.filter((name) => matchCountry(input.value, name, state.lang));
+      const starts = (name) => fold(countryText(name, state.lang)).startsWith(typed);
+      shown = found.filter(starts).concat(found.filter((name) => !starts(name)));
+      active = Math.max(0, Math.min(active, shown.length - 1));
+      list.replaceChildren(...(shown.length ? shown.map((name, i) => el("li", {
+        id: id + "-o" + i, role: "option", class: i === active ? "on" : null, "aria-selected": String(draft[field].includes(name)),
+        onclick: () => { active = i; toggle(name); input.focus(); },
+      }, [
+        el("span", { class: "tick", "aria-hidden": "true" }),
+        el("span", { class: "name", text: countryText(name, state.lang) }),
+        draft[other].includes(name) && el("span", { class: "hint", text: t(other === "home_countries" ? "isHome" : "isSecondary") }),
+        openIn.get(name) && el("span", { class: "hint num", text: t("countryOpen", { n: integer(openIn.get(name)) }) }),
+      ])) : [el("li", { class: "none", role: "presentation", text: t("countryNone") })]));
+      if (shown.length) input.setAttribute("aria-activedescendant", id + "-o" + active);
+      else input.removeAttribute("aria-activedescendant");
+      /* La opcion activa se mantiene a la vista dentro de la lista */
+      const node = shown.length ? list.children[active] : null;
+      if (node && node.offsetTop < list.scrollTop) list.scrollTop = node.offsetTop - 6;
+      else if (node && node.offsetTop + node.offsetHeight > list.scrollTop + list.clientHeight) {
+        list.scrollTop = node.offsetTop + node.offsetHeight - list.clientHeight + 6;
+      }
+    }
+    const open = (yes) => {
+      list.hidden = !yes;
+      input.setAttribute("aria-expanded", String(yes));
+      if (yes) paintList();
+    };
+    const move = (step) => {
+      if (list.hidden) { open(true); return; }
+      if (shown.length) { active = (active + step + shown.length) % shown.length; paintList(); }
+    };
+    input.addEventListener("focus", () => open(true));
+    input.addEventListener("click", () => open(true));
+    input.addEventListener("input", () => { active = 0; open(true); });
+    input.addEventListener("blur", () => { open(false); input.value = ""; });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") { event.preventDefault(); move(1); }
+      else if (event.key === "ArrowUp") { event.preventDefault(); move(-1); }
+      else if (event.key === "Enter") { event.preventDefault(); if (!list.hidden && shown[active]) toggle(shown[active]); }
+      else if (event.key === "Escape" && !list.hidden) { event.preventDefault(); open(false); }
+      else if (event.key === "Backspace" && input.value === "" && draft[field].length) {
+        toggle(sortCountries(draft[field], state.lang).slice(-1)[0]);
+      }
+    });
+    repaint.push(() => {
+      chosen.replaceChildren(...sortCountries(draft[field], state.lang).map((name) => el("span", { class: "tag" }, [
+        el("span", { text: countryText(name, state.lang) }),
+        el("button", { type: "button", "aria-label": t("countryRemove", { name: countryText(name, state.lang) }),
+                       onmousedown: (event) => event.preventDefault(), onclick: () => toggle(name) }, [crossIcon()]),
+      ])));
+      if (!list.hidden) paintList();
+    });
+    return el("div", { class: "field" }, [
+      el("label", { for: id, text: title }),
+      el("p", { class: "help", text: help }),
+      el("div", { class: "combo" }, [
+        el("div", { class: "combo-box", onmousedown: (event) => { if (event.target !== input) { event.preventDefault(); input.focus(); } } }, [chosen, input]),
+        list,
+      ]),
+    ]);
   }
-  const group = (title, help, ...choices) => el("div", { class: "field" }, [
-    el("h2", { text: title }), el("p", { class: "help", text: help }), picks(title, ...choices),
-  ]);
+
+  /* Una lista de casillas */
+  function checkField(title, help, field, options, textOf) {
+    const boxes = options.map((value) => {
+      const box = el("input", { type: "checkbox", onchange: () => {
+        draft[field] = box.checked ? draft[field].filter((v) => v !== value).concat([value]) : draft[field].filter((v) => v !== value);
+        changed();
+      } });
+      return { value, box, node: el("label", { class: "tick-opt" }, [box, el("span", { text: textOf(value) })]) };
+    });
+    repaint.push(() => boxes.forEach((entry) => { entry.box.checked = draft[field].includes(entry.value); }));
+    return el("div", { class: "field" }, [
+      el("h2", { text: title }), el("p", { class: "help", text: help }),
+      el("div", { class: "ticks", role: "group", "aria-label": title }, boxes.map((entry) => entry.node)),
+    ]);
+  }
+
+  /* Tipos de trabajo: cada uno tiene una respuesta de tres. "No lo hago" descarta la licitacion. */
+  function workField() {
+    const rows = LISTS.scopes.map((scope) => {
+      const answers = [["yes", "workYes"], ["any", "workAny"], ["no", "workNo"]].map(([value, key]) => {
+        const radio = el("input", { type: "radio", name: "work-" + scope, value, onchange: () => {
+          draft.scopes = draft.scopes.filter((v) => v !== scope);
+          draft.exclude_scopes = draft.exclude_scopes.filter((v) => v !== scope);
+          if (value === "yes") draft.scopes = draft.scopes.concat([scope]);
+          if (value === "no") draft.exclude_scopes = draft.exclude_scopes.concat([scope]);
+          changed();
+        } });
+        return { value, radio, node: el("label", { class: "seg-opt " + value }, [radio, el("span", { text: t(key) })]) };
+      });
+      repaint.push(() => {
+        const now = draft.scopes.includes(scope) ? "yes" : draft.exclude_scopes.includes(scope) ? "no" : "any";
+        answers.forEach((answer) => { answer.radio.checked = answer.value === now; });
+      });
+      return el("div", { class: "work-row", role: "radiogroup", "aria-label": scopeText(scope) }, [
+        el("span", { class: "work-name", text: scopeText(scope) }),
+        el("div", { class: "seg" }, answers.map((answer) => answer.node)),
+      ]);
+    });
+    return el("div", { class: "field" }, [
+      el("h2", { text: t("fWork") }), el("p", { class: "help", text: t("fWorkHelp", { n: points.scope }) }),
+      el("div", { class: "work" }, rows),
+    ]);
+  }
   const input = (id, label, help, props, cls) => el("div", { class: "field" + (cls || "") }, [
     el("label", { for: id, text: label }),
     el("input", Object.assign({ id, autocomplete: "off" }, props)),
@@ -2744,10 +3362,6 @@ function viewProfile(encoded) {
     location.hash = "#/";
   }
 
-  /* Los paises son los que tienen licitaciones abiertas, mas los que ya trae el perfil */
-  const countries = [...new Set(state.base.tenders.map((x) => x.country).filter(Boolean)
-    .concat(draft.home_countries, draft.secondary_countries))].sort();
-  const same = (value) => value;
 
   const linkBox = el("input", { type: "text", readonly: true, hidden: true, "aria-label": t("copyLink"), onfocus: (event) => event.target.select() });
   const copy = el("button", { class: "btn small", type: "button", text: t("copyLink"), onclick: async () => {
@@ -2782,11 +3396,12 @@ function viewProfile(encoded) {
     el("div", { class: "glass form rise", style: { "--i": 3 } }, [
       input("own-name", t("fName"), null, { type: "text", maxlength: "80", value: draft.name,
                                            oninput: (event) => { draft.name = event.target.value; } }, " narrow"),
-      group(t("fHome"), t("fHomeHelp", { n: points.country_home }), "home_countries", countries, same, "secondary_countries"),
-      group(t("fSecondary"), t("fSecondaryHelp", { n: points.country_secondary }), "secondary_countries", countries, same, "home_countries"),
-      group(t("fTech"), t("fTechHelp", { n: points.technology }), "technologies", LISTS.technologies, techText),
-      group(t("fScopes"), t("fScopesHelp", { n: points.scope }), "scopes", LISTS.scopes, scopeText, "exclude_scopes"),
-      group(t("fExclude"), t("fExcludeHelp"), "exclude_scopes", LISTS.scopes, scopeText, "scopes"),
+      el("div", { class: "field-row two" }, [
+        countryPicker(t("fHome"), t("fHomeHelp", { n: points.country_home }), "home_countries", "secondary_countries"),
+        countryPicker(t("fSecondary"), t("fSecondaryHelp", { n: points.country_secondary }), "secondary_countries", "home_countries"),
+      ]),
+      checkField(t("fTech"), t("fTechHelp", { n: points.technology }), "technologies", LISTS.technologies, techText),
+      workField(),
       el("div", { class: "field-row" }, [
         number("own-min", t("fMin"), t("fValueHelp", { n: points.value_in_range, m: -points.value_far_out }), "min_value_eur", 1e12),
         number("own-max", t("fMax"), null, "max_value_eur", 1e12),
@@ -2895,6 +3510,7 @@ function render(animate) {
   const paint = () => {
     renderChrome(now.name);
     const view = $("view");
+    view.classList.toggle("still", still);
     let nodes;
     if (state.loading) nodes = viewLoading();
     else if (state.error) nodes = viewError();

@@ -339,3 +339,78 @@ def test_method_page_shows_the_ai_next_to_both_rules_in_every_language():
         ui = i18n()[lang]["ui"]
         assert ui["evalRule"] and ui["evalWords"] and ui["evalRule"] != ui["evalWords"], lang
     assert '["ai", "evalAi"], ["cpv", "evalRule"], ["words", "evalWords"]' in HTML
+
+
+# --- Mesa de trabajo: decidir, guardar y descartar ---
+
+def test_marks_never_leave_the_browser():
+    assert 'store("radar-marks"' in HTML
+    # Lo guardado se valida al leerlo, igual que el perfil propio
+    assert 'cleanMarks(JSON.parse(stored("radar-marks")))' in HTML
+
+
+def test_the_list_has_four_desks_with_a_text_in_every_language():
+    keys = ("deskTodo", "deskSaved", "deskDismissed", "deskAll", "save", "saved", "dismiss", "dismissed",
+            "undo", "nextTodo", "emptyTodo", "emptySaved", "emptyDismissed", "closedNow")
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert [key for key in keys if not ui.get(key)] == [], lang
+    assert "deskCounts(" in HTML and "inDesk(" in HTML
+
+
+def test_the_sheet_offers_the_next_tender_to_decide():
+    assert "nextTodo(state.radar.tenders, state.marks, tender.id)" in HTML
+
+
+def test_opening_a_sheet_marks_the_tender_as_seen():
+    assert "markSeen(state.marks, id, realToday())" in HTML
+
+
+def test_csv_says_what_the_visitor_decided():
+    assert '"mi_estado"' in HTML
+
+
+def test_a_list_never_writes_the_word_false_on_the_page():
+    # replaceChildren(false) escribe el texto "false" en la pagina. Una lista de nodos con
+    # condiciones se filtra antes y se pasa con "...": replaceChildren(...[a, b && c].filter(Boolean))
+    assert re.findall(r"replaceChildren\((?!\.\.\.)[^;]*?&&", HTML) == []
+
+
+# --- Paises ---
+
+def test_countries_are_chosen_in_a_search_box_not_with_one_button_per_country():
+    assert 'role: "combobox"' in HTML and 'role: "listbox"' in HTML
+    assert "function picks(" not in HTML
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert ui.get("countrySearch") and ui.get("countryNone") and "{name}" in ui["countryRemove"], lang
+
+
+def test_the_page_shows_every_country_in_the_visitor_language():
+    # Los datos y los perfiles guardan el nombre en ingles. La fila, la ficha (dos sitios),
+    # el filtro de la lista, el mercado y el resumen del perfil lo ensenan traducido.
+    assert len(re.findall(r"countryText\(tender\.country, state\.lang\)", HTML)) == 3
+    assert "(c) => [c, countryText(c, state.lang)]" in HTML
+    assert "(key) => countryText(key, state.lang), (key) => ({ country: key })" in HTML
+    assert "(c) => countryText(c, state.lang))]," in HTML
+
+
+def test_work_types_are_one_list_with_three_answers():
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert ui.get("workYes") and ui.get("workAny") and ui.get("workNo") and "{n}" in ui["fWorkHelp"], lang
+        assert "fExclude" not in ui, lang
+
+
+# --- Cuantas ha leido la IA y de cuando son los datos ---
+
+def test_the_page_says_how_many_tenders_the_ai_has_read_out_of_the_total():
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert "{read}" in ui["mkReadOf"] and "{total}" in ui["mkReadOf"], lang
+        assert "{n}" in ui["readPending"], lang
+    assert "readShare(" in HTML
+
+
+def test_the_date_on_the_cover_is_the_date_of_the_data():
+    assert "dataDate(state.status, state.radar.today)" in HTML
