@@ -9,6 +9,7 @@ import json
 from datetime import datetime, timezone
 
 from radar.ai_layer.extractor import PROMPT_VERSION
+from radar.processing.cleaner import normalize_country
 from radar.processing.database import get_meta, latest_pliego_readings, open_tenders_with_extraction
 from radar.scoring.profiles import Profile
 from radar.scoring.score import score_tender
@@ -72,6 +73,10 @@ def build_radar(profile: Profile, today: str | None = None) -> list[dict]:
     readings = latest_pliego_readings()
     rows = []
     for tender in open_tenders_with_extraction(PROMPT_VERSION, today):
+        # Una fila antigua puede llevar el codigo ("NOR") en lugar del nombre ("Norway").
+        # Se corrige al leer: asi vale para la nota, para los filtros y para la pagina.
+        if tender.get("country"):
+            tender["country"] = normalize_country(tender["country"])
         row = {field: tender.get(field) for field in ROW_FIELDS}
         row["link"] = tender.get("tender_link")
         # Solo PLACSP: condiciones publicadas como datos y lectura del PDF por la IA
