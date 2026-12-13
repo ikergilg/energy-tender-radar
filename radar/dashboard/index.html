@@ -24,6 +24,7 @@
   --accent-soft: rgba(168, 224, 99, 0.12);
   --accent-line: rgba(168, 224, 99, 0.42);
   --glow: rgba(168, 224, 99, 0.16);
+  --no: #f08a78; --no-soft: rgba(240, 138, 120, 0.1); --no-line: rgba(240, 138, 120, 0.4);
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 60px -24px rgba(0, 12, 8, 0.9);
   --r-s: 8px; --r-m: 14px; --r-l: 22px;
   --display: "Segoe UI Variable Display", "SF Pro Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -47,6 +48,7 @@
   --accent-soft: rgba(63, 125, 18, 0.1);
   --accent-line: rgba(63, 125, 18, 0.4);
   --glow: rgba(120, 190, 60, 0.22);
+  --no: #a8321f; --no-soft: rgba(168, 50, 31, 0.07); --no-line: rgba(168, 50, 31, 0.36);
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 50px -28px rgba(20, 50, 30, 0.35);
   color-scheme: light;
 }
@@ -418,6 +420,29 @@ main:focus { outline: none; }
 .claim .src { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; color: var(--muted); }
 .claim .src a { color: var(--accent); }
 .claim .src a:hover { text-decoration: underline; }
+.bid { display: grid; gap: 16px; padding: 20px 22px; max-width: 88ch; }
+.bid-result { display: grid; gap: 12px; }
+.bid-verdict { justify-self: start; margin: 0; padding: 6px 14px; font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--text-2); }
+.bid-verdict.yes { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.bid-verdict.no { color: var(--no); border-color: var(--no-line); background: var(--no-soft); }
+.bid-ask { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--text-2); max-width: 62ch; }
+.bid-lines { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bid-lines li { display: grid; grid-template-columns: 18px minmax(120px, 200px) minmax(0, 1fr); gap: 2px 12px; align-items: baseline; font-size: 14.5px; line-height: 1.5; }
+.bid-lines .mark { font-weight: 700; text-align: center; color: var(--muted); }
+.bid-lines li.r-ok .mark { color: var(--accent); }
+.bid-lines li.r-fail .mark, .bid-lines li.r-fail .v { color: var(--no); }
+.bid-lines .k { color: var(--muted); }
+.bid-lines .v { color: var(--text); overflow-wrap: anywhere; }
+.bid-form summary { width: fit-content; cursor: pointer; font-size: 13.5px; color: var(--text-2); }
+.bid-form summary:hover { color: var(--text); }
+.bid-form .company { margin-top: 14px; }
+.bid .reading-note { margin: 0; }
+.bid-form .reading-note { margin-top: 12px; }
+.field .help.bad { color: var(--no); }
+.row .sub b.bid-no { color: var(--no); }
+.company-box { display: grid; gap: 14px; margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--line); }
+.company-box h2 { margin: 0; font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.company-box .note { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 70ch; }
 .reading-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 88ch; }
 .reading-state { padding: 14px 16px; border: 1px dashed var(--line-strong); border-radius: var(--r-m); font-size: 14px; line-height: 1.5; color: var(--text-2); max-width: 62ch; }
 .row .sub b { font-weight: 500; color: var(--accent); }
@@ -597,6 +622,8 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
   .steps::before { display: none; }
 }
 @media (max-width: 640px) {
+  .bid-lines li { grid-template-columns: 18px minmax(0, 1fr); }
+  .bid-lines .v { grid-column: 2; }
   .nav { border-radius: var(--r-l); flex-wrap: wrap; top: 8px; padding: 8px 10px; }
   .brand { margin-right: 0; }
   .nav-links { order: 3; width: 100%; justify-content: space-between; }
@@ -950,7 +977,35 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fWorkHelp": "{n} puntos si la licitación pide un tipo que haces. Un tipo que no haces descarta la licitación.",
    "workYes": "Lo hago",
    "workAny": "Sin preferencia",
-   "workNo": "No lo hago"
+   "workNo": "No lo hago",
+   "bidTitle": "¿Puedes presentarte?",
+   "bidYes": "Llegas a lo comprobado",
+   "bidNo": "No llegas",
+   "bidUnknown": "Sin comprobar",
+   "bidRowYes": "Llegas",
+   "bidAsk": "Pon dos datos de tu empresa. El radar los compara con lo que pide este pliego.",
+   "bidTurnover": "Facturación anual",
+   "bidNeedHave": "El pliego pide {need}. Tú tienes {have}.",
+   "bidNeedOnly": "El pliego pide {need}. Falta tu facturación.",
+   "bidCovered": "El pliego pide {need}. Tu clasificación lo cubre.",
+   "bidClassHeld": "Tienes {codes}. La clasificación acredita tu solvencia.",
+   "bidClassMissing": "El pliego exige {codes}. No la tienes.",
+   "bidClassAsk": "El pliego exige {codes}. Faltan tus clasificaciones.",
+   "bidClassPart": "El pliego pide {codes}. No se puede comparar con tus datos: compruébalo tú.",
+   "bidClassNoCodes": "El pliego exige clasificación. La lectura no trae el código: compruébalo tú.",
+   "bidClassFree": "No se exige.",
+   "bidClassAlt": "No se exige. Si tienes {codes}, acredita tu solvencia.",
+   "bidManual": "Compruébalo tú.",
+   "bidNote": "La clasificación acredita la solvencia: artículo 77.1 de la Ley 9/2017. El dato del pliego lo leyó una IA y su frase está debajo. No se cuentan los lotes ni una UTE.",
+   "coTitle": "Tu empresa",
+   "coLead": "Con dos datos, cada licitación con pliego leído dice si llegas a lo que pide. Se guardan al escribir, solo en este navegador.",
+   "coTurnover": "Facturación anual, en euros",
+   "coTurnoverHelp": "La mejor de tus tres últimos años.",
+   "coClasses": "Clasificaciones de contratista",
+   "coClassesHelp": "Grupo, subgrupo y categoría. Ejemplo: I-5-2, C-4-3. Vacío si no tienes.",
+   "coBad": "No lo entiendo: {text}",
+   "coPrivacy": "Se guarda solo en este navegador.",
+   "coEdit": "Los datos de tu empresa"
   },
   "sources": {
    "TED-Europa": "TED · Unión Europea",
@@ -1289,7 +1344,35 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fWorkHelp": "{n} points if the tender asks for a type you do. A type you do not do discards the tender.",
    "workYes": "We do it",
    "workAny": "No preference",
-   "workNo": "We do not"
+   "workNo": "We do not",
+   "bidTitle": "Can you bid?",
+   "bidYes": "You meet what was checked",
+   "bidNo": "You fall short",
+   "bidUnknown": "Not checked",
+   "bidRowYes": "You qualify",
+   "bidAsk": "Enter two facts about your company. The radar compares them with what this tender asks for.",
+   "bidTurnover": "Annual turnover",
+   "bidNeedHave": "The tender asks for {need}. You have {have}.",
+   "bidNeedOnly": "The tender asks for {need}. Your turnover is missing.",
+   "bidCovered": "The tender asks for {need}. Your classification covers it.",
+   "bidClassHeld": "You hold {codes}. The classification proves your solvency.",
+   "bidClassMissing": "The tender requires {codes}. You do not hold it.",
+   "bidClassAsk": "The tender requires {codes}. Your classifications are missing.",
+   "bidClassPart": "The tender asks for {codes}. It cannot be compared with your data: check it yourself.",
+   "bidClassNoCodes": "The tender requires a classification. The reading has no code: check it yourself.",
+   "bidClassFree": "Not required.",
+   "bidClassAlt": "Not required. If you hold {codes}, it proves your solvency.",
+   "bidManual": "Check it yourself.",
+   "bidNote": "A classification proves solvency: article 77.1 of Spanish Law 9/2017. An AI read the tender data and its sentence is below. Lots and joint ventures are not counted.",
+   "coTitle": "Your company",
+   "coLead": "With two facts, each tender whose terms were read says whether you meet what it asks for. They are saved as you type, only in this browser.",
+   "coTurnover": "Annual turnover, in euros",
+   "coTurnoverHelp": "The best of your last three years.",
+   "coClasses": "Contractor classifications",
+   "coClassesHelp": "Group, subgroup and category. Example: I-5-2, C-4-3. Empty if you have none.",
+   "coBad": "Not understood: {text}",
+   "coPrivacy": "Saved only in this browser.",
+   "coEdit": "Your company data"
   },
   "sources": {
    "TED-Europa": "TED · European Union",
@@ -1628,7 +1711,35 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "fWorkHelp": "{n} punts si la licitació demana un tipus que fas. Un tipus que no fas descarta la licitació.",
    "workYes": "El faig",
    "workAny": "Sense preferència",
-   "workNo": "No el faig"
+   "workNo": "No el faig",
+   "bidTitle": "Et pots presentar?",
+   "bidYes": "Arribes al que s'ha comprovat",
+   "bidNo": "No hi arribes",
+   "bidUnknown": "Sense comprovar",
+   "bidRowYes": "Hi arribes",
+   "bidAsk": "Posa dues dades de la teva empresa. El radar les compara amb el que demana aquest plec.",
+   "bidTurnover": "Facturació anual",
+   "bidNeedHave": "El plec demana {need}. Tu tens {have}.",
+   "bidNeedOnly": "El plec demana {need}. Falta la teva facturació.",
+   "bidCovered": "El plec demana {need}. La teva classificació ho cobreix.",
+   "bidClassHeld": "Tens {codes}. La classificació acredita la teva solvència.",
+   "bidClassMissing": "El plec exigeix {codes}. No la tens.",
+   "bidClassAsk": "El plec exigeix {codes}. Falten les teves classificacions.",
+   "bidClassPart": "El plec demana {codes}. No es pot comparar amb les teves dades: comprova-ho tu.",
+   "bidClassNoCodes": "El plec exigeix classificació. La lectura no porta el codi: comprova-ho tu.",
+   "bidClassFree": "No s'exigeix.",
+   "bidClassAlt": "No s'exigeix. Si tens {codes}, acredita la teva solvència.",
+   "bidManual": "Comprova-ho tu.",
+   "bidNote": "La classificació acredita la solvència: article 77.1 de la Llei 9/2017. La dada del plec l'ha llegit una IA i la seva frase és a sota. No es compten els lots ni una UTE.",
+   "coTitle": "La teva empresa",
+   "coLead": "Amb dues dades, cada licitació amb el plec llegit diu si arribes al que demana. Es desen en escriure, només en aquest navegador.",
+   "coTurnover": "Facturació anual, en euros",
+   "coTurnoverHelp": "La millor dels teus tres últims anys.",
+   "coClasses": "Classificacions de contractista",
+   "coClassesHelp": "Grup, subgrup i categoria. Exemple: I-5-2, C-4-3. Buit si no en tens.",
+   "coBad": "No ho entenc: {text}",
+   "coPrivacy": "Es desa només en aquest navegador.",
+   "coEdit": "Les dades de la teva empresa"
   },
   "sources": {
    "TED-Europa": "TED · Unió Europea",
@@ -2071,6 +2182,111 @@ function scrollAfter(from, to, left) {
 }
 /* </desk-core> */
 
+/* <bid-core> */
+/* "¿Puedes presentarte?": dos datos de la empresa del visitante contra lo que la IA leyo en el pliego.
+   No toca la pagina y no usa nada de fuera del bloque: tests/test_bid_js.py lo ejecuta con Node.
+
+   La regla de la clasificacion es el articulo 77.1 de la Ley 9/2017 (BOE-A-2017-12902, texto
+   consolidado consultado el 13/12/2026): la clasificacion en el grupo o subgrupo del contrato, con
+   categoria igual o superior, acredita la solvencia. En obras de 500.000 euros o mas es indispensable. */
+const BID_CLASS = /^([A-Za-z])[\s.\-/]*0*(\d{1,2})(?:[\s.\-/]+([1-6]))?$/;
+const bidAmount = (value) => (typeof value === "number" && isFinite(value) && value > 0 ? value : null);
+function bidClass(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const category = raw.category === null || raw.category === undefined || raw.category === "" ? "" : String(raw.category);
+  const found = BID_CLASS.exec([raw.group, raw.subgroup].join("-") + (category ? "-" + category : ""));
+  /* Una categoria que no va de 1 a 6 (las letras de antes de 2015) se queda sin comparar */
+  if (!found && category) {
+    const bare = BID_CLASS.exec([raw.group, raw.subgroup].join("-"));
+    return bare ? { group: bare[1].toUpperCase(), subgroup: bare[2], category: NaN } : null;
+  }
+  return found ? { group: found[1].toUpperCase(), subgroup: found[2], category: found[3] ? Number(found[3]) : null } : null;
+}
+const bidCode = (item) => [item.group, item.subgroup, item.category].filter((part) => part !== null && part === part).join("-");
+
+/* Lo que el visitante escribe: "I-5-2, C-4-3". Lo que no es una clasificacion se devuelve aparte. */
+function parseClasses(text) {
+  const classes = [], bad = [];
+  for (const piece of String(text || "").split(/[,;\n]+/).map((part) => part.trim()).filter(Boolean)) {
+    const found = BID_CLASS.exec(piece);
+    if (found) classes.push({ group: found[1].toUpperCase(), subgroup: found[2], category: found[3] ? Number(found[3]) : null });
+    else bad.push(piece);
+  }
+  return { classes, bad };
+}
+
+/* Lo que guardo el navegador, limpio. Sin ningun dato valido no hay empresa: null. */
+function cleanCompany(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const turnover = bidAmount(raw.turnover);
+  const classes = (Array.isArray(raw.classes) ? raw.classes : []).map(bidClass)
+    .filter((item) => item && item.category === item.category);
+  return turnover === null && classes.length === 0 ? null : { turnover, classes };
+}
+
+/* Cada codigo del pliego contra las clasificaciones de la empresa: held, missing, part o unsure */
+function bidHeld(codes, classes) {
+  const each = codes.map((need) => {
+    const same = classes.filter((have) => have.group === need.group && have.subgroup === need.subgroup);
+    if (same.length === 0) return "missing";
+    if (need.category === null) return "held";
+    if (need.category !== need.category) return "unsure";
+    if (same.some((have) => have.category !== null && have.category >= need.category)) return "held";
+    return same.some((have) => have.category === null) ? "unsure" : "missing";
+  });
+  if (each.every((one) => one === "held")) return "held";
+  if (each.every((one) => one === "missing")) return "missing";
+  return each.includes("unsure") && !each.includes("missing") ? "unsure" : "part";
+}
+
+/* company: lo que devuelve cleanCompany, o null. facts: los datos leidos en el pliego. budget: euros.
+   Devuelve verdict ("yes", "no" o "unknown"), checks (lo comparado) y manual (lo que queda para el visitante). */
+function canBid(company, facts, budget) {
+  const have = company || { turnover: null, classes: [] };
+  const fact = (key) => (facts && facts[key] && typeof facts[key] === "object" ? facts[key] : null);
+  const checks = [];
+  if (fact("no_solvency")) checks.push({ key: "solvency", result: "ok" });
+
+  let covered = false;  /* la clasificacion acredita la solvencia: cubre la facturacion y la obra similar */
+  const classification = fact("classification");
+  if (classification) {
+    const required = classification.required === true;
+    const codes = (Array.isArray(classification.codes) ? classification.codes : []).map(bidClass).filter(Boolean);
+    const names = codes.map(bidCode);
+    const held = codes.length > 0 ? bidHeld(codes, have.classes) : null;
+    covered = held === "held";
+    if (covered) checks.push({ key: "classification", result: "ok", state: "held", codes: names });
+    else if (!required && (classification.required === false || codes.length > 0)) {
+      checks.push({ key: "classification", result: "skip", state: "free", codes: names });
+    } else if (required) {
+      const state = codes.length === 0 ? "nocodes" : !company ? "ask" : held;
+      checks.push({ key: "classification", result: state === "missing" ? "fail" : "unknown", state, codes: names });
+    }
+  }
+
+  const amount = (item) => {
+    if (!item) return null;
+    const times = bidAmount(item.times), base = bidAmount(budget);
+    return bidAmount(item.eur) || bidAmount(item.computed_eur) || (times && base ? times * base : null);
+  };
+  const need = amount(fact("annual_turnover"));
+  if (need !== null) {
+    if (covered) checks.push({ key: "turnover", result: "ok", need, have: have.turnover, via: "classification" });
+    else if (have.turnover === null) checks.push({ key: "turnover", result: "unknown", need, have: null });
+    else checks.push({ key: "turnover", result: have.turnover >= need ? "ok" : "fail", need, have: have.turnover });
+  }
+
+  const manual = [];
+  if (!covered && amount(fact("similar_work")) !== null) manual.push("similar");
+  if (fact("site_visit") && fact("site_visit").status === "mandatory") manual.push("visit");
+  if (Array.isArray(facts && facts.other) && facts.other.some((item) => item && item.text)) manual.push("other");
+
+  const results = checks.map((item) => item.result);
+  const verdict = results.includes("fail") ? "no" : results.includes("ok") && !results.includes("unknown") ? "yes" : "unknown";
+  return { verdict, checks, manual };
+}
+/* </bid-core> */
+
 /* Listas cerradas de tecnologias y alcances: las mismas claves que tienen texto en la pagina */
 const LISTS = { technologies: Object.keys(TEXTS.es.technologies), scopes: Object.keys(TEXTS.es.scopes) };
 
@@ -2080,6 +2296,7 @@ const state = {
   profiles: [],
   profile: null,
   own: loadOwn(),  /* el perfil propio del visitante, o null */
+  company: loadCompany(),  /* facturacion y clasificaciones de su empresa, o null */
   marks: loadMarks(),  /* lo que el visitante ha hecho con cada licitacion: vista, guardada o descartada */
   /* Las marcas tal como estaban al entrar en la vista. Reparten las filas entre las listas:
      asi una fila recien guardada o descartada se queda en su sitio hasta cambiar de pagina o de bandeja. */
@@ -2460,6 +2677,7 @@ function tenderRow(tender, index) {
         mark === "saved" && el("b", { text: t("saved") + " · " }),
         mark === "dismissed" && el("b", { class: "off", text: t("dismissed") + " · " }),
         readingFacts(tender) && el("b", { text: t("pliegoRead") + " · " }),
+        bidMark(tender),
         facts.length > 0 && el("span", { class: "inline-facts", text: facts.join(" · ") + " · " }),
         el("span", { text: [tender.country && countryText(tender.country, state.lang), tender.authority, sourceShort(tender.source)].filter(Boolean).join(" · ") }),
       ]),
@@ -2909,6 +3127,7 @@ function viewTender(id) {
           fact("authority", tender.authority),
           fact("source", sourceText(tender.source)),
         ]),
+        ...bidSection(tender),
         ...readingSection(tender),
         ...termsSection(tender),
       ]),
@@ -2932,6 +3151,122 @@ function readingFacts(tender) {
 }
 function pcapOf(tender) {
   return listOf(tender.terms && tender.terms.documents).find((doc) => doc && doc.kind === "pcap") || null;
+}
+
+/* --- ¿Puedes presentarte? --- */
+
+/* Los dos datos de la empresa viven solo en este navegador y aparte del perfil: valen con cualquier perfil */
+function loadCompany() {
+  try { return cleanCompany(JSON.parse(stored("radar-company"))); }
+  catch (e) { return null; }
+}
+function keepCompany(company) {
+  state.company = company;
+  if (company) store("radar-company", JSON.stringify(company)); else forget("radar-company");
+}
+
+/* Los dos campos. Se guardan al escribir; onChange repinta lo que dependa de ellos. */
+function companyForm(onChange) {
+  const now = state.company || { turnover: null, classes: [] };
+  const bad = el("p", { class: "help under bad", "aria-live": "polite", hidden: true });
+  const changed = () => {
+    const parsed = parseClasses(classes.value);
+    const amount = turnover.value.trim() === "" ? null : Number(turnover.value);
+    keepCompany(cleanCompany({ turnover: amount, classes: parsed.classes }));
+    bad.hidden = parsed.bad.length === 0;
+    bad.textContent = parsed.bad.length ? t("coBad", { text: parsed.bad.join(", ") }) : "";
+    onChange();
+  };
+  const turnover = el("input", {
+    id: "co-turnover", type: "number", min: "0", inputmode: "numeric", autocomplete: "off", oninput: changed,
+    value: now.turnover === null ? "" : String(now.turnover),
+  });
+  const classes = el("input", {
+    id: "co-classes", type: "text", maxlength: "120", autocomplete: "off", spellcheck: "false", oninput: changed,
+    value: now.classes.map((item) => [item.group, item.subgroup, item.category].filter((part) => part !== null).join("-")).join(", "),
+  });
+  return el("div", { class: "field-row two company" }, [
+    el("div", { class: "field" }, [
+      el("label", { for: "co-turnover", text: t("coTurnover") }), turnover,
+      el("p", { class: "help under", text: t("coTurnoverHelp") }),
+    ]),
+    el("div", { class: "field" }, [
+      el("label", { for: "co-classes", text: t("coClasses") }), classes,
+      el("p", { class: "help under", text: t("coClassesHelp") }), bad,
+    ]),
+  ]);
+}
+
+/* En la fila, el resultado en una palabra. Solo si el visitante dio sus datos y hay algo comparado. */
+function bidMark(tender) {
+  const facts = state.company && readingFacts(tender);
+  if (!facts) return null;
+  const verdict = canBid(state.company, facts, tender.budget_eur).verdict;
+  if (verdict === "unknown") return null;
+  return el("b", { class: verdict === "no" ? "bid-no" : null, text: (verdict === "no" ? t("bidNo") : t("bidRowYes")) + " · " });
+}
+
+/* En la ficha: la respuesta arriba, y debajo cada requisito con lo que pide el pliego y lo que tiene la empresa.
+   Las frases del pliego estan justo debajo, en "Lo que dice el pliego". */
+function bidSection(tender) {
+  const facts = readingFacts(tender);
+  if (!facts) return [];
+  const eur = (value) => money(value, "€");
+  const line = (result, label, text) => el("li", { class: "r-" + result }, [
+    el("span", { class: "mark", "aria-hidden": "true", text: result === "ok" ? "✓" : result === "fail" ? "✕" : result === "skip" ? "-" : "?" }),
+    el("span", { class: "k", text: label }),
+    el("span", { class: "v", text }),
+  ]);
+  const sentence = (text) => String(text).trim().replace(/[.\s]+$/, "") + ". " + t("bidManual");
+  const box = el("div", { class: "bid-result", "aria-live": "polite" });
+  const paint = () => {
+    const bid = canBid(state.company, facts, tender.budget_eur);
+    const lines = bid.checks.map((check) => {
+      if (check.key === "solvency") return line("ok", t("factSolvency"), t("solvencyNotRequired"));
+      if (check.key === "turnover") {
+        const vars = { need: eur(check.need), have: check.have === null ? "" : eur(check.have) };
+        return line(check.result, t("bidTurnover"),
+          check.via ? t("bidCovered", vars) : check.result === "unknown" ? t("bidNeedOnly", vars) : t("bidNeedHave", vars));
+      }
+      const vars = { codes: check.codes.join(", ") };
+      const texts = {
+        held: t("bidClassHeld", vars), missing: t("bidClassMissing", vars), ask: t("bidClassAsk", vars),
+        nocodes: t("bidClassNoCodes"), free: vars.codes ? t("bidClassAlt", vars) : t("bidClassFree"),
+      };
+      return line(check.result, t("factClassification"), texts[check.state] || t("bidClassPart", vars));
+    });
+    for (const key of bid.manual) {
+      if (key === "similar") {
+        const similar = facts.similar_work;
+        const value = isNumber(similar.eur) ? eur(similar.eur) : isNumber(similar.computed_eur) ? eur(similar.computed_eur)
+          : t("timesValue", { n: decimal(similar.times) });
+        lines.push(line("unknown", t("factSimilar"), sentence(value)));
+      } else if (key === "visit") {
+        lines.push(line("unknown", t("factVisit"), sentence(t("visitMandatory"))));
+      } else {
+        for (const other of listOf(facts.other)) if (other && other.text) lines.push(line("unknown", t("factOther"), sentence(other.text)));
+      }
+    }
+    const verdicts = { yes: t("bidYes"), no: t("bidNo"), unknown: t("bidUnknown") };
+    box.replaceChildren(...[
+      el("p", { class: "bid-verdict " + bid.verdict, text: verdicts[bid.verdict] }),
+      !state.company ? el("p", { class: "bid-ask", text: t("bidAsk") }) : null,
+      lines.length > 0 ? el("ul", { class: "bid-lines" }, lines) : null,
+    ].filter(Boolean));
+  };
+  paint();
+  return [
+    el("h2", { class: "rise", style: { "--i": 4 }, text: t("bidTitle") }),
+    el("div", { class: "bid glass rise", style: { "--i": 4 } }, [
+      box,
+      el("details", { class: "bid-form", open: !state.company }, [
+        el("summary", { text: t("coEdit") }),
+        companyForm(paint),
+        el("p", { class: "reading-note", text: t("coPrivacy") }),
+      ]),
+      el("p", { class: "reading-note", text: t("bidNote") }),
+    ]),
+  ];
 }
 
 /* Lo que el organismo escribio en el anuncio. Son datos: aqui no hay IA. */
@@ -3478,6 +3813,11 @@ function viewProfile(encoded) {
       ]),
     ]),
     el("div", { class: "form-bar" }, [preview, save]),
+    /* Aparte del perfil: vale con cualquier perfil y se guarda al escribir */
+    el("section", { class: "company-box" }, [
+      el("h2", { text: t("coTitle") }), el("p", { class: "note", text: t("coLead") }),
+      companyForm(() => {}),
+    ]),
     el("section", { class: "takeaway" }, [
       el("h2", { text: t("moreOptions") }),
       el("div", { class: "item" }, [copy, el("p", { text: t("linkHelp") }), linkBox]),
