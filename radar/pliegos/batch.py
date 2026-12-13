@@ -2,8 +2,8 @@
 La tanda diaria de lectura de pliegos.
 
 Cada ejecucion lee unos pocos: un pliego gasta la cuota de unas tres
-extracciones de etiquetas. Van primero las licitaciones que mejor encajan
-con algun perfil de empresa.
+extracciones de etiquetas. Van primero las licitaciones que encajan con
+algun perfil de empresa, y entre ellas la que cierra antes.
 
 Que se guarda en cada caso:
   - "ok": la IA leyo el pliego. facts lleva los datos que pasaron la comprobacion.
@@ -22,7 +22,7 @@ import json
 import re
 import time
 from collections.abc import Callable, Iterable
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from groq import Groq
 from loguru import logger
@@ -34,11 +34,14 @@ from radar.pliegos.reader import PLIEGO_PROMPT_VERSION, read_pliego
 from radar.pliegos.text import has_text, pdf_pages
 from radar.processing.database import open_tenders_with_extraction, tenders_with_pliego_reading
 from radar.scoring.profiles import Profile
-from radar.scoring.score import score_tender
+from radar.scoring.score import REVIEW_THRESHOLD, score_tender
 from radar.settings import GROQ_API_KEY, GROQ_MAX_RETRIES, GROQ_MODEL
 
 # Descargas fallidas seguidas de mas: la plataforma esta caida y no se insiste
 MAX_FAILED_DOWNLOADS = 5
+# Con menos dias que estos hasta el cierre no da tiempo a preparar una oferta:
+# esa lectura vale menos y va detras de las que si dejan tiempo
+MIN_DAYS_TO_BID = 2
 
 
 def pcap_document(terms) -> dict | None:
@@ -96,9 +99,9 @@ def pliego_candidates(today: str, profiles: Iterable[Profile]) -> list[dict]:
     Licitaciones abiertas de PLACSP con pliego administrativo y sin leer con
     el prompt actual. Cada fila lleva en "pcap" el documento que se lee.
 
-    Orden: primero la mejor nota para cualquiera de los perfiles; con la
-    misma nota, el plazo mas proximo. Las que aun no tienen etiquetas de la
-    IA no tienen nota y van al final.
+    Orden (ver _reading_order): las que encajan con algun perfil, la que
+    cierra antes primero; despues las que cierran hoy o manana; al final
+    las que no encajan con ninguno y las que aun no tienen nota.
     """
     profiles = list(profiles)
     done = tenders_with_pliego_reading(PLIEGO_PROMPT_VERSION)
@@ -113,8 +116,31 @@ def pliego_candidates(today: str, profiles: Iterable[Profile]) -> list[dict]:
         scores = [score_tender(tender, profile, today)["score"] for profile in profiles]
         best = max((score for score in scores if score is not None), default=-1)
         rows.append({**tender, "pcap": document, "annex": annex_document(terms), "best_score": best})
-    rows.sort(key=lambda row: (-row["best_score"], row.get("deadline") or "9999", row["id"]))
+    rows.sort(key=lambda row: _reading_order(row, today))
     return rows
+
+
+def _reading_order(row: dict, today: str) -> tuple:
+    """
+    La clave que ordena la tanda. Un pliego leido sirve mientras la licitacion
+    esta abierta, y se leen pocos al dia: entre las que encajan con algun
+    perfil ("encaja" o "a revisar"), la que cierra antes no puede esperar.
+
+      0. Encaja y deja tiempo para ofertar: por plazo; con el mismo plazo, mejor nota.
+      1. Encaja y cierra hoy o manana: la que mas tiempo deja, primero.
+      2. No encaja con ningun perfil, o aun no tiene nota: mejor nota, y despues plazo.
+    """
+    deadline = row.get("deadline") or ""
+    score = row["best_score"]
+    try:
+        days = (date.fromisoformat(deadline[:10]) - date.fromisoformat(today)).days
+    except ValueError:
+        days = None  # sin plazo conocido: va al final de su grupo
+    if score < REVIEW_THRESHOLD:
+        return (2, -score, deadline or "9999", row["id"])
+    if days is not None and days < MIN_DAYS_TO_BID:
+        return (1, -days, -score, row["id"])
+    return (0, deadline[:10] or "9999", -score, row["id"])
 
 
 def _row(tender: dict, status: str, pages: int | None, facts: dict) -> dict:

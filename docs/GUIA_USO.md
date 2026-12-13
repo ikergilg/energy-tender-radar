@@ -71,8 +71,8 @@ el tema claro u oscuro.
    2. Limpia los datos, comprueba su calidad y calcula el importe en euros.
    3. Guarda en la base de datos, cierra las licitaciones de PLACSP que ya no
       están en plazo y oculta las que están también en TED.
-   4. Lee con IA unos pocos pliegos de PLACSP (5 por defecto), primero los
-      de las licitaciones que mejor encajan con algún perfil.
+   4. Lee con IA unos pocos pliegos de PLACSP (5 por defecto): los de las
+      licitaciones que encajan con algún perfil, y primero la que cierra antes.
    5. Extrae con IA los hechos de las que aún no los tienen, por orden de
       prioridad y con la cuota repartida por turnos entre las dos fuentes.
 
