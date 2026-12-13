@@ -358,6 +358,73 @@ def test_the_list_has_four_desks_with_a_text_in_every_language():
     assert "deskCounts(" in HTML and "inDesk(" in HTML
 
 
+def js_function(name: str) -> str:
+    """El cuerpo de una funcion de la pagina, hasta la siguiente linea que cierra en la columna 0."""
+    found = re.search(r"^function " + name + r"\(.*?^\}", HTML, flags=re.S | re.M)
+    assert found, name
+    return found.group(0)
+
+
+def test_a_decided_row_stays_in_place_until_the_visitor_leaves_the_view():
+    # Guardar o descartar no saca la fila de la lista que se esta mirando. Las listas se
+    # reparten con las marcas tal como estaban al entrar en la vista (state.placed);
+    # los numeros de las bandejas y el dibujo de la fila usan las marcas de ahora.
+    assert "inDesk(x, state.marks, desk[0])" not in HTML
+    assert "inDesk(x, state.placed, desk[0])" in HTML
+    assert 'inDesk(x, state.placed, "todo")' in HTML
+    assert 'markState(state.placed, x.id) === "saved"' in HTML
+    assert "deskCounts(filtered, state.marks)" in HTML
+    # Tomar una decision no recoloca nada. Cambiar de pagina o de bandeja, si.
+    assert "state.placed" not in js_function("decide")
+    assert re.search(r'addEventListener\("hashchange", \(\) => \{[^}]*state\.placed = state\.marks;[^}]*render\(\);', HTML)
+    assert "state.filters.desk = key; state.placed = state.marks;" in HTML
+
+
+def test_saving_plays_a_short_animation_on_the_icon_and_on_the_tray_number():
+    # El boton recien pulsado lleva la clase "just" una sola vez; el numero de su bandeja, "bump"
+    assert "state.just = { id: tender.id, decision };" in js_function("decide")
+    assert "state.just = null;" in js_function("decide")
+    assert '" just"' in js_function("decideButtons")
+    assert '" bump"' in HTML
+    css = re.search(r"<style>(.*?)</style>", HTML, flags=re.S).group(1)
+    assert "@keyframes stamp" in css and "@keyframes bump" in css
+    assert re.search(r"\.just svg \{[^}]*animation: stamp", css)
+    assert re.search(r"\.bump \{[^}]*animation: bump", css)
+
+
+def test_the_saved_toast_says_where_the_tender_is_and_opens_that_tray():
+    for lang, tray in (("es", "Guardadas"), ("en", "Saved"), ("ca", "Desades")):
+        ui = i18n()[lang]["ui"]
+        assert ui["deskSaved"] == tray
+        assert tray in ui["toastSaved"], lang
+    body = js_function("decide")
+    assert 't("seeSaved")' in body and "showDesk(\"saved\")" in body
+
+
+def test_the_header_shows_the_logo_alone_and_a_way_to_the_saved_tenders():
+    header = re.search(r'<header class="nav">(.*?)</header>', HTML, flags=re.S).group(1)
+    # El nombre sigue en la pagina para quien usa un lector de pantalla, pero no se ve
+    assert '<span class="sr-only">Energy Tender Radar</span>' in header
+    assert 'id="saved"' in header and header.index('id="saved"') < header.index('id="lang"')
+    assert "savedCount(state.marks)" in js_function("renderChrome")
+    assert '$("saved").addEventListener("click", showDesk("saved"));' in HTML
+
+
+def test_going_back_to_a_list_keeps_the_place():
+    # El navegador no recoloca la pagina por su cuenta: lo hace la pagina, despues de pintar
+    assert 'history.scrollRestoration = "manual"' in HTML
+    assert "scrollAfter(lastView, now.name, leftAt)" in js_function("render")
+    assert "leftAt[lastView] = window.scrollY;" in HTML
+
+
+def test_a_row_shows_the_ai_summary_and_keeps_the_official_title_one_hover_away():
+    row = js_function("tenderRow")
+    assert "headline(summaryOf(tender), state.lang) || official" in row
+    assert "title: head !== official ? official : null" in row
+    # Lo que se ve en la fila se puede buscar
+    assert 'summaryOf(x)).toLowerCase()' in HTML
+
+
 def test_the_sheet_offers_the_next_tender_to_decide():
     assert "nextTodo(state.radar.tenders, state.marks, tender.id)" in HTML
 

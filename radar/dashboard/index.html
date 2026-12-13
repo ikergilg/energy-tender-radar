@@ -94,7 +94,7 @@ a { color: inherit; }
   border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow);
 }
 .brand { display: flex; align-items: center; gap: 9px; font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; margin-right: 10px; }
-.brand svg { width: 22px; height: 22px; }
+.brand svg { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line-strong); }
 .nav-links { display: flex; gap: 2px; }
 .nav-links a {
   padding: 7px 13px; border-radius: 999px; text-decoration: none; color: var(--text-2); font-size: 14px;
@@ -111,6 +111,12 @@ a { color: inherit; }
 .icon-btn:hover { color: var(--text); background: var(--surface-2); border-color: var(--line-strong); }
 .icon-btn:active { transform: scale(0.9); }
 .icon-btn.code { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
+.saved-btn { position: relative; }
+.saved-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.saved-btn.has { color: var(--accent); }
+.saved-btn.has svg { fill: currentColor; }
+.saved-btn .badge { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px; display: grid; place-items: center; font-size: 10px; font-weight: 700; line-height: 1; border-radius: 9px; background: var(--accent); color: var(--bg); }
+.saved-btn .badge[hidden] { display: none; }
 /* Un solo boton de tema: el sol se convierte en luna y al reves */
 .theme svg { width: 18px; height: 18px; overflow: visible; }
 .theme .orb, .theme .cut, .theme .rays { transform-origin: 12px 12px; transition: transform 520ms var(--ease), opacity 320ms var(--ease); }
@@ -150,6 +156,11 @@ main:focus { outline: none; }
   @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
   /* Al guardar o descartar se repinta la vista: nada vuelve a entrar */
   .still .rise, .still svg * { animation: none !important; }
+  /* Al guardar o descartar, el dibujo del boton da un salto corto y el numero de su bandeja tambien */
+  @keyframes stamp { 0% { transform: scale(0.5); } 55% { transform: scale(1.4); } }
+  .just svg { animation: stamp 480ms var(--ease); }
+  @keyframes bump { 40% { transform: scale(1.45); opacity: 1; } }
+  .bump { display: inline-block; animation: bump 560ms var(--ease); }
 }
 
 .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-2); padding: 5px 12px 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
@@ -309,6 +320,7 @@ main:focus { outline: none; }
 .row .tags { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--text-2); }
 .row .tags span:last-child { color: var(--muted); }
 .row .money { text-align: right; font-size: 14px; }
+.row .inline-facts { display: none; }
 .row .days { text-align: right; font-size: 13px; color: var(--muted); }
 .row .days.soon { color: var(--accent); font-weight: 600; }
 
@@ -517,7 +529,7 @@ main:focus { outline: none; }
 .decide .next { display: inline-flex; align-items: center; gap: 8px; width: fit-content; font-size: 14px; }
 .decide .note { margin: 0; }
 
-.toast { position: fixed; left: 50%; bottom: 22px; z-index: 40; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: calc(100% - 28px); padding: 11px 18px; font-size: 14px; background: var(--text); color: var(--bg); border-radius: var(--r-m); box-shadow: 0 18px 40px -18px rgba(0, 10, 6, 0.7); }
+.toast { flex-wrap: wrap; justify-content: center; row-gap: 6px; position: fixed; left: 14px; right: 14px; bottom: 22px; z-index: 40; width: fit-content; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 11px 18px; font-size: 14px; background: var(--text); color: var(--bg); border-radius: var(--r-m); box-shadow: 0 18px 40px -18px rgba(0, 10, 6, 0.7); }
 .toast button { padding: 0; cursor: pointer; background: none; border: 0; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 .closed-head { margin: 30px 0 10px; font-size: 13px; font-weight: 500; color: var(--muted); }
@@ -578,6 +590,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
   .criteria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .row { grid-template-columns: 52px minmax(0, 1fr) 60px 68px; }
   .row .tags, .row .money { display: none; }
+  .row .inline-facts { display: inline; color: var(--text-2); }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .duo { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: minmax(0, 1fr); }
@@ -585,7 +598,6 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
 }
 @media (max-width: 640px) {
   .nav { border-radius: var(--r-l); flex-wrap: wrap; top: 8px; padding: 8px 10px; }
-  .brand span { display: none; }
   .brand { margin-right: 0; }
   .nav-links { order: 3; width: 100%; justify-content: space-between; }
   .profile-btn { flex-wrap: wrap; }
@@ -617,13 +629,19 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
 <a class="skip" href="#view" data-t="skip"></a>
 
 <header class="nav">
-  <a class="brand" href="#/">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5"/><circle cx="22" cy="10" r="3" fill="var(--accent)"/></svg>
-    <span>Energy Tender Radar</span>
+  <a class="brand" href="#/" title="Energy Tender Radar">
+    <!-- El mismo dibujo que el icono de la pestana. El nombre no se ve: lo lee un lector de pantalla. -->
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b1014"/><circle cx="16" cy="16" r="10" fill="none" stroke="#a8e063" stroke-opacity=".35" stroke-width="1.5"/><circle cx="16" cy="16" r="5" fill="none" stroke="#a8e063" stroke-opacity=".6" stroke-width="1.5"/><circle cx="21" cy="11" r="2.6" fill="#a8e063"/></svg>
+    <span class="sr-only">Energy Tender Radar</span>
   </a>
   <nav class="nav-links" id="links" aria-label="Principal"></nav>
   <div class="spacer"></div>
   <button class="btn small" id="update" type="button" hidden></button>
+  <!-- Las guardadas, a un clic desde cualquier pagina -->
+  <button class="icon-btn saved-btn" id="saved" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg>
+    <span class="badge num" id="saved-n" hidden></span>
+  </button>
   <button class="icon-btn code" id="lang" type="button"></button>
   <button class="icon-btn theme" id="theme" type="button">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -690,7 +708,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "desde",
    "upTo": "hasta",
    "listTitle": "Todas las licitaciones abiertas",
-   "listLead": "Ordenadas por score para el perfil elegido. Guarda las que quieres seguir y descarta las demás: la lista se queda con lo que te falta por decidir.",
+   "listLead": "Ordenadas por score para el perfil elegido. Guarda las que quieres seguir y descarta las demás: la lista se queda con lo que te falta por decidir. El titular de cada fila es el resumen de la IA; el título oficial está en la ficha.",
    "labelRelevant": "Con score",
    "labelAll": "Todas",
    "allCountries": "Todos los países",
@@ -904,7 +922,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "dismiss": "Descartar",
    "dismissed": "Descartada por ti",
    "undo": "Deshacer",
-   "toastSaved": "Licitación guardada",
+   "toastSaved": "Guardada. La tienes en la bandeja Guardadas.",
    "toastDismissed": "Licitación descartada",
    "yourCall": "Tu decisión",
    "yourCallHelp": "Guarda las que quieres seguir y descarta las demás. La decisión se anota solo en este navegador.",
@@ -1029,7 +1047,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "from",
    "upTo": "up to",
    "listTitle": "All open tenders",
-   "listLead": "Sorted by score for the chosen profile. Save the ones you want to follow and dismiss the rest: the list keeps what you still have to decide.",
+   "listLead": "Sorted by score for the chosen profile. Save the ones you want to follow and dismiss the rest: the list keeps what you still have to decide. Each row headline is the AI summary; the official title is on the tender sheet.",
    "labelRelevant": "With a score",
    "labelAll": "All",
    "allCountries": "All countries",
@@ -1243,7 +1261,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "dismiss": "Dismiss",
    "dismissed": "Dismissed by you",
    "undo": "Undo",
-   "toastSaved": "Tender saved",
+   "toastSaved": "Saved. It is in the Saved tray.",
    "toastDismissed": "Tender dismissed",
    "yourCall": "Your decision",
    "yourCallHelp": "Save the ones you want to follow and dismiss the rest. Your decision is kept only in this browser.",
@@ -1368,7 +1386,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "des de",
    "upTo": "fins a",
    "listTitle": "Totes les licitacions obertes",
-   "listLead": "Ordenades per score per al perfil triat. Desa les que vols seguir i descarta la resta: la llista es queda amb el que et falta per decidir.",
+   "listLead": "Ordenades per score per al perfil triat. Desa les que vols seguir i descarta la resta: la llista es queda amb el que et falta per decidir. El titular de cada fila és el resum de la IA; el títol oficial és a la fitxa.",
    "labelRelevant": "Amb score",
    "labelAll": "Totes",
    "allCountries": "Tots els països",
@@ -1582,7 +1600,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "dismiss": "Descarta",
    "dismissed": "Descartada per tu",
    "undo": "Desfés",
-   "toastSaved": "Licitació desada",
+   "toastSaved": "Desada. La tens a la safata Desades.",
    "toastDismissed": "Licitació descartada",
    "yourCall": "La teva decisió",
    "yourCallHelp": "Desa les que vols seguir i descarta la resta. La decisió només s'anota en aquest navegador.",
@@ -2029,6 +2047,28 @@ function dataDate(status, today) {
   const started = run && typeof run.started_at === "string" ? run.started_at.slice(0, 10) : "";
   return DAY.test(started) && started < today ? started : today;
 }
+/* El titular de una fila: el resumen de la IA sin sus primeras palabras ("Se compra la...").
+   El titulo oficial es largo y esta escrito para un boletin; el resumen dice que se compra.
+   En ingles los resumenes no empiezan siempre igual: solo pierden el punto final. */
+const HEAD_CUTS = {
+  es: [/^se (?:compra|contrata|adjudica|licita)n? /i, /^(?:la|el|los|las|un|una|unos|unas) /i],
+  ca: [/^es (?:compra|compren|contracta|contracten|adjudica|adjudiquen|licita|liciten) /i,
+       /^(?:la |el |els |les |un |una |uns |unes |l['’])/i],
+};
+function headline(summary, lang) {
+  let text = typeof summary === "string" ? summary.trim().replace(/\.$/, "") : "";
+  const cuts = owns(HEAD_CUTS, lang) ? HEAD_CUTS[lang] : null;
+  if (cuts && cuts[0].test(text)) text = text.replace(cuts[0], "").replace(cuts[1], "");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+/* Cuantas guardadas hay, abiertas o cerradas: el numero del marcador de la cabecera */
+const savedCount = (marks) => Object.keys(marks).filter((id) => marks[id].state === "saved").length;
+/* A que altura poner la pagina al cambiar de vista. Al volver de una ficha a la lista o a la
+   portada, donde se dejo; en cualquier otro cambio, arriba. left: altura guardada por vista. */
+function scrollAfter(from, to, left) {
+  const back = from === "tender" && (to === "list" || to === "home");
+  return back && owns(left, to) && left[to] > 0 ? left[to] : 0;
+}
 /* </desk-core> */
 
 /* Listas cerradas de tecnologias y alcances: las mismas claves que tienen texto en la pagina */
@@ -2041,6 +2081,10 @@ const state = {
   profile: null,
   own: loadOwn(),  /* el perfil propio del visitante, o null */
   marks: loadMarks(),  /* lo que el visitante ha hecho con cada licitacion: vista, guardada o descartada */
+  /* Las marcas tal como estaban al entrar en la vista. Reparten las filas entre las listas:
+     asi una fila recien guardada o descartada se queda en su sitio hasta cambiar de pagina o de bandeja. */
+  placed: null,
+  just: null,  /* el boton de decision recien pulsado: se anima una sola vez */
   base: null,      /* el radar de un perfil cualquiera: de ahi salen los hechos para recalcular */
   draft: null,     /* el perfil que se esta editando en el formulario */
   radar: null,
@@ -2051,6 +2095,7 @@ const state = {
   loading: true,
   error: false,
 };
+state.placed = state.marks;
 
 function stored(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 function store(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* sin almacenamiento */ } }
@@ -2283,14 +2328,17 @@ function redraw() {
   try { render(); } finally { still = false; }
 }
 
-/* Aviso corto abajo, con un boton para deshacer. Se va solo. */
+/* Aviso corto abajo, con un boton para deshacer y, si hace falta, otro que lleva a algun sitio. Se va solo. */
 let toastTimer = null;
-function toast(text, undo) {
+function toast(text, undo, more) {
   const box = $("toast");
   clearTimeout(toastTimer);
-  box.replaceChildren(
+  const button = (label, run) => el("button", { type: "button", text: label, onclick: () => { box.hidden = true; run(); } });
+  box.replaceChildren(...[
     el("span", { text }),
-    el("button", { type: "button", text: t("undo"), onclick: () => { box.hidden = true; undo(); } }));
+    more ? button(more.text, more.run) : null,
+    button(t("undo"), undo),
+  ].filter(Boolean));
   box.hidden = false;
   toastTimer = setTimeout(() => { box.hidden = true; }, 7000);
 }
@@ -2305,22 +2353,29 @@ function decide(tender, decision) {
   const before = owns(state.marks, tender.id) ? state.marks[tender.id] : null;
   const undoing = markState(state.marks, tender.id) === decision;
   keepMarks(setMark(state.marks, tender, undoing ? null : decision, realToday(), titleParts(tender).main));
+  /* La fila no se mueve: cambia su dibujo. El boton pulsado se anima en este repintado y en ninguno mas. */
+  if (!undoing) state.just = { id: tender.id, decision };
   redraw();
-  if (undoing) return;
-  toast(t(decision === "saved" ? "toastSaved" : "toastDismissed"), () => {
+  state.just = null;
+  if (undoing) { $("toast").hidden = true; return; }
+  const undo = () => {
     const marks = Object.assign({}, state.marks);
     if (before) marks[tender.id] = before; else delete marks[tender.id];
     keepMarks(marks);
     redraw();
-  });
+  };
+  if (decision === "saved") toast(t("toastSaved"), undo, { text: t("seeSaved"), run: showDesk("saved") });
+  else toast(t("toastDismissed"), undo);
 }
 /* Los dos botones de decision. compact: solo el dibujo, para las filas. */
 function decideButtons(tender, compact) {
   const now = markState(state.marks, tender.id);
   const button = (decision, offKey, onKey, picture) => {
     const text = t(now === decision ? onKey : offKey);
+    const just = state.just && state.just.id === tender.id && state.just.decision === decision;
     return el("button", {
-      class: (compact ? "act " : "btn small ") + decision, type: "button", "aria-pressed": String(now === decision),
+      class: (compact ? "act " : "btn small ") + decision + (just ? " just" : ""), type: "button",
+      "aria-pressed": String(now === decision),
       title: compact && text, "aria-label": compact && text, onclick: () => decide(tender, decision),
     }, [picture, !compact && el("span", { text })]);
   };
@@ -2348,6 +2403,12 @@ function closedRow(item) {
     el("button", { class: "link-danger", type: "button", text: t("forget"), onclick: forget }),
   ]);
 }
+/* Abre la lista en una bandeja desde cualquier pagina, tambien desde la propia lista */
+const showDesk = (desk) => () => {
+  state.filters = Object.assign({}, state.filters, { desk });
+  state.shown = PAGE; state.placed = state.marks;
+  if (route().name === "list") render(); else location.hash = "#/licitaciones";
+};
 /* Abre la lista en una bandeja concreta. Sirve de onclick en un enlace a #/licitaciones. */
 const openDesk = (desk) => () => {
   state.filters = Object.assign({}, state.filters, { desk });
@@ -2379,6 +2440,11 @@ function scoreRing(tender, size, index) {
 function tenderRow(tender, index) {
   const days = daysLeft(tender);
   const mark = markState(state.marks, tender.id);
+  /* El titular es el resumen de la IA. El titulo oficial sale al pasar el raton y en la ficha. */
+  const official = titleParts(tender).main;
+  const head = headline(summaryOf(tender), state.lang) || official;
+  /* En pantallas estrechas las columnas de tecnologia e importe no caben: van en la linea de abajo */
+  const facts = [tender.technology && techText(tender.technology), money(tender.budget_eur, "€", true)].filter(Boolean);
   return el("div", {
     class: "row rise " + mark, "data-id": tender.id, style: { "--i": Math.min(index, 12) },
     onpointerenter: () => highlight(tender.id, true), onpointerleave: () => highlight(tender.id, false),
@@ -2386,14 +2452,15 @@ function tenderRow(tender, index) {
     scoreRing(tender, 46, Math.min(index, 12)),
     el("div", {}, [
       /* El punto marca una licitacion que todavia no se ha abierto */
-      el("a", { class: "title", href: tenderHref(tender) }, [
+      el("a", { class: "title", href: tenderHref(tender), title: head !== official ? official : null }, [
         mark === "new" && el("span", { class: "fresh" }, [el("span", { class: "sr-only", text: t("notOpened") + ". " })]),
-        document.createTextNode(titleParts(tender).main),
+        document.createTextNode(head),
       ]),
       el("div", { class: "sub" }, [
         mark === "saved" && el("b", { text: t("saved") + " · " }),
         mark === "dismissed" && el("b", { class: "off", text: t("dismissed") + " · " }),
         readingFacts(tender) && el("b", { text: t("pliegoRead") + " · " }),
+        facts.length > 0 && el("span", { class: "inline-facts", text: facts.join(" · ") + " · " }),
         el("span", { text: [tender.country && countryText(tender.country, state.lang), tender.authority, sourceShort(tender.source)].filter(Boolean).join(" · ") }),
       ]),
     ]),
@@ -2569,11 +2636,11 @@ function viewHome() {
   const profile = currentProfile();
   const counts = state.radar.counts;
   /* Lo que encaja o esta a revisar y todavia no tiene decision */
-  const waiting = scored().filter((x) => x.label !== "no_fit" && inDesk(x, state.marks, "todo"));
+  const waiting = scored().filter((x) => x.label !== "no_fit" && inDesk(x, state.placed, "todo"));
   const best = waiting.slice(0, 6);
   const decidedAll = waiting.length === 0 && scored().some((x) => x.label !== "no_fit");
   /* Las guardadas, con la que antes cierra arriba */
-  const saved = state.radar.tenders.filter((x) => markState(state.marks, x.id) === "saved")
+  const saved = state.radar.tenders.filter((x) => markState(state.placed, x.id) === "saved")
     .sort((a, b) => ((a.deadline || "9999") < (b.deadline || "9999") ? -1 : 1));
   const soon = scored().filter((x) => x.label !== "no_fit" && daysLeft(x) !== null && daysLeft(x) <= 7).length;
 
@@ -2665,7 +2732,7 @@ function filteredTenders() {
     if (source && x.source !== source) return false;
     if (read && !readingFacts(x)) return false;
     if (needle) {
-      const haystack = (titleOf(x) + " " + (x.title || "") + " " + (x.authority || "")).toLowerCase();
+      const haystack = (titleOf(x) + " " + (x.title || "") + " " + (x.authority || "") + " " + summaryOf(x)).toLowerCase();
       if (!haystack.includes(needle)) return false;
     }
     return true;
@@ -2673,7 +2740,7 @@ function filteredTenders() {
 }
 /* Lo que se ve en la lista: los filtros y, despues, la bandeja elegida */
 function visibleTenders() {
-  return filteredTenders().filter((x) => inDesk(x, state.marks, state.filters.desk));
+  return filteredTenders().filter((x) => inDesk(x, state.placed, state.filters.desk));
 }
 
 /* Guarda un texto como archivo. Todo ocurre en el navegador: no se envia nada. */
@@ -2712,14 +2779,16 @@ function viewList() {
     const filtered = filteredTenders();
     const counts = deskCounts(filtered, state.marks);
     const desk = DESKS.find((entry) => entry[0] === state.filters.desk) || DESKS[0];
-    const rows = filtered.filter((x) => inDesk(x, state.marks, desk[0]));
+    const rows = filtered.filter((x) => inDesk(x, state.placed, desk[0]));
     const page = rows.slice(0, state.shown);
     /* Las guardadas que ya se cerraron no pasan por los filtros: no estan entre las abiertas */
     const closed = desk[0] === "saved" ? closedSaved(state.marks, all) : [];
     desks.replaceChildren(...DESKS.map(([key, text]) => el("button", {
       class: "desk-tab", type: "button", "aria-pressed": String(key === desk[0]),
-      onclick: () => { state.filters.desk = key; state.shown = PAGE; paint(); },
-    }, [el("span", { text: t(text) }), el("span", { class: "n num", text: integer(counts[key]) })])));
+      onclick: () => { state.filters.desk = key; state.placed = state.marks; state.shown = PAGE; paint(); },
+    }, [el("span", { text: t(text) }),
+        el("span", { class: "n num" + (state.just && state.just.decision === key ? " bump" : ""),
+                     text: integer(counts[key]) })])));
     results.replaceChildren(...[
       rows.length > 0 && el("div", { class: "rows" }, page.map(tenderRow)),
       rows.length === 0 && closed.length === 0 && el("div", { class: "state", text: t(desk[2]) }),
@@ -3468,6 +3537,17 @@ function renderChrome(current) {
                                  ["market", "#/mercado", "navMarket"], ["method", "#/metodo", "navMethod"]].map(([name, href, key]) =>
     el("a", { href, text: t(key), "aria-current": (current === name || (name === "list" && current === "tender")) ? "page" : null })));
 
+  /* El marcador de la cabecera: cuantas guardadas hay. Al guardar una, el numero da un salto. */
+  const saved = savedCount(state.marks);
+  $("saved").classList.toggle("has", saved > 0);
+  $("saved").title = t("seeSaved");
+  $("saved").setAttribute("aria-label", t("seeSaved") + (saved ? ": " + integer(saved) : ""));
+  const badge = $("saved-n");
+  badge.hidden = saved === 0;
+  badge.textContent = integer(saved);
+  badge.classList.remove("bump");
+  if (state.just && state.just.decision === "saved") { void badge.offsetWidth; badge.classList.add("bump"); }
+
   $("lang").textContent = state.lang.toUpperCase();
   $("lang").setAttribute("aria-label", t("switchLang"));
   $("theme").setAttribute("aria-label", t(state.theme === "dark" ? "toLight" : "toDark"));
@@ -3504,6 +3584,10 @@ function renderChrome(current) {
 }
 
 let lastRoute = null;
+let lastView = null;  /* la vista que hay pintada */
+const leftAt = {};    /* por vista, la altura de la pagina al salir de ella */
+/* La pagina se recoloca aqui, despues de pintar. El navegador lo intenta antes, con la vista vieja. */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 function render(animate) {
   const now = route();
   const key = now.name + (now.id || "");
@@ -3523,18 +3607,26 @@ function render(animate) {
     else if (now.name === "profile") nodes = viewProfile(now.id);
     else nodes = viewMissing();
     view.replaceChildren(...nodes.filter(Boolean));
+    if (changed) window.scrollTo({ top, behavior: "instant" });
   };
   const changed = key !== lastRoute;
-  lastRoute = key;
+  /* Al volver de una ficha, la lista sigue donde se dejo. En otro cambio de vista, arriba. */
+  const top = changed ? scrollAfter(lastView, now.name, leftAt) : 0;
+  lastRoute = key; lastView = now.name;
   if ((changed || animate) && document.startViewTransition && !REDUCED) document.startViewTransition(paint);
   else paint();
   /* Al salir del formulario del perfil se suelta el borrador: la proxima vez empieza limpio */
   if (now.name !== "profile") state.draft = null;
-  if (changed) window.scrollTo(0, 0);
 }
 
-window.addEventListener("hashchange", () => render());
+/* Cambiar de pagina recoloca las filas: lo decidido pasa a su bandeja */
+window.addEventListener("hashchange", () => {
+  leftAt[lastView] = window.scrollY;
+  state.placed = state.marks;
+  render();
+});
 $("update").addEventListener("click", runUpdate);
+$("saved").addEventListener("click", showDesk("saved"));
 /* Un boton por ajuste: el idioma pasa al siguiente, el tema cambia entre claro y oscuro */
 $("lang").addEventListener("click", () => {
   const all = Object.keys(TEXTS);
