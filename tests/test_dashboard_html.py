@@ -481,3 +481,21 @@ def test_the_page_says_how_many_tenders_the_ai_has_read_out_of_the_total():
 
 def test_the_date_on_the_cover_is_the_date_of_the_data():
     assert "dataDate(state.status, state.radar.today)" in HTML
+
+
+def test_the_sheet_says_whether_the_company_of_the_visitor_can_bid():
+    # El resultado va antes de los datos del pliego: es la respuesta, y los datos son la prueba
+    sheet = js_function("viewTender")
+    assert "...bidSection(tender)," in sheet
+    assert sheet.index("...bidSection(tender),") < sheet.index("...readingSection(tender),")
+    assert "canBid(state.company, facts, tender.budget_eur)" in HTML
+    # La fila dice el resultado en una palabra, y solo si el visitante dio sus datos
+    assert "bidMark(tender)" in js_function("tenderRow")
+
+
+def test_the_company_data_stays_in_the_browser_and_is_asked_in_two_places():
+    assert 'store("radar-company", JSON.stringify(' in HTML
+    assert 'cleanCompany(JSON.parse(stored("radar-company")))' in HTML
+    # En la ficha, donde hace falta, y en el perfil, donde se busca
+    assert "companyForm(" in js_function("bidSection")
+    assert "companyForm(" in js_function("viewProfile")
