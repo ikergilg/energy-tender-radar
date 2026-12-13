@@ -103,14 +103,34 @@ def test_a_reading_from_an_older_prompt_does_not_count():
     assert ids(candidates()) == ["PLACSP-1"]
 
 
-def test_the_best_fit_for_any_profile_goes_first_then_the_nearest_deadline():
-    add_tender("PLACSP-lubricantes", technology="other", scope="equipment")
+def test_among_the_tenders_that_fit_a_profile_the_one_that_closes_first_is_read_first():
+    # Un pliego leido sirve mientras la licitacion esta abierta. Con pocas lecturas al dia,
+    # la que cierra antes no puede esperar; la que cierra en dos meses, si.
+    add_tender("PLACSP-solar-tarde", deadline="2027-02-20")                              # nota 100
+    add_tender("PLACSP-otra-obra-pronto", technology="other", deadline="2026-12-10")      # nota 60: a revisar
+    add_tender("PLACSP-solar-medio", deadline="2027-01-25")                              # nota 100
+    assert ids(candidates()) == ["PLACSP-otra-obra-pronto", "PLACSP-solar-medio", "PLACSP-solar-tarde"]
+
+
+def test_with_the_same_deadline_the_best_fit_goes_first():
+    add_tender("PLACSP-otra-obra", technology="other", deadline="2026-12-10")
+    add_tender("PLACSP-solar", deadline="2026-12-10")
+    assert ids(candidates()) == ["PLACSP-solar", "PLACSP-otra-obra"]
+
+
+def test_a_tender_that_fits_no_profile_waits_even_if_it_closes_first():
+    add_tender("PLACSP-lubricantes-ya", technology="other", scope="equipment", deadline="2026-12-05")  # nota 35
+    add_tender("PLACSP-sin-ia", technology=None, deadline="2026-12-05")
     add_tender("PLACSP-solar-tarde", deadline="2027-02-20")
-    add_tender("PLACSP-solar-pronto", deadline="2027-01-25")
-    add_tender("PLACSP-sin-ia", technology=None)
-    assert ids(candidates()) == [
-        "PLACSP-solar-pronto", "PLACSP-solar-tarde", "PLACSP-lubricantes", "PLACSP-sin-ia",
-    ]
+    assert ids(candidates()) == ["PLACSP-solar-tarde", "PLACSP-lubricantes-ya", "PLACSP-sin-ia"]
+
+
+def test_a_tender_that_closes_tomorrow_goes_after_the_ones_that_leave_time_to_bid():
+    # Con menos de dos dias no da tiempo a preparar una oferta: esa lectura vale menos
+    add_tender("PLACSP-solar-manana", deadline="2026-12-04")
+    add_tender("PLACSP-otra-obra-con-tiempo", technology="other", deadline="2026-12-05")
+    add_tender("PLACSP-lubricantes", technology="other", scope="equipment", deadline="2026-12-05")
+    assert ids(candidates()) == ["PLACSP-otra-obra-con-tiempo", "PLACSP-solar-manana", "PLACSP-lubricantes"]
 
 
 # --- La tanda ---

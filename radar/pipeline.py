@@ -8,8 +8,8 @@ Orden de las fases:
      (Espana, las que no llegan a TED).
   2. Limpieza, control de calidad e importe en euros, fuente por fuente.
   3. Guardado de las licitaciones en la base de datos.
-  4. Lectura con IA de unos pocos pliegos de PLACSP, los de las licitaciones
-     que mejor encajan con algun perfil.
+  4. Lectura con IA de unos pocos pliegos de PLACSP: los de las licitaciones
+     que encajan con algun perfil, y primero la que cierra antes.
   5. Extraccion con IA de las pendientes, por orden de prioridad y con la
      cuota repartida por turnos entre las fuentes.
 
