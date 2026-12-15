@@ -2,13 +2,15 @@
 Tests de la descarga de un pliego. No salen a la red: la sesion es falsa.
 
 La direccion del pliego viene de un dato publicado por terceros. Por eso la
-descarga solo acepta los servidores de la Plataforma de Contratacion, por
-https, y pone un tope al tamano.
+descarga solo acepta los servidores de las plataformas oficiales que estan en
+la lista, por https, y pone un tope al tamano.
 """
+from datetime import datetime, timezone
+
 import pytest
 import requests
 
-from radar.pliegos.fetch import DownloadError, allowed, download_pliego
+from radar.pliegos.fetch import TIMEOUT_SECONDS, DownloadError, allowed, download_pliego, open_now
 
 URL = "https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?DocumentIdParam=abc&cifrado=x"
 PDF = b"%PDF-1.7\n" + b"x" * 2000
@@ -141,3 +143,52 @@ def test_a_network_error_is_a_failed_download():
     session = FakeSession({URL: requests.ConnectionError("sin red")})
     with pytest.raises(DownloadError):
         download_pliego(URL, session=session)
+
+
+# --- Plataformas autonomicas ---
+
+CATALONIA = "https://contractaciopublica.cat/portal-api/descarrega-document/302859878/1F9E110E0A8C6C1A16AE0C6FEF14E3C4"
+EUSKADI = ("https://www.contratacion.euskadi.eus/ac70cPublicidadWar/downloadDokusiREST/"
+           "descargaFicheroPublicadoPorIdFichero?idFichero=14074524&R01HNoPortal=true")
+MADRID = "https://contratos-publicos.comunidad.madrid/sites/default/files/PCON/2026-12/2025_018_3_pcap_fdo_cs.pdf"
+
+
+@pytest.mark.parametrize("url", [CATALONIA, EUSKADI])
+def test_the_regional_platforms_that_let_robots_in_are_allowed(url):
+    assert allowed(url)
+    assert download_pliego(url, session=FakeSession({url: FakeResponse(body=PDF)})) == PDF
+
+
+def test_the_platform_of_madrid_is_left_out_because_its_robots_file_says_no():
+    """robots.txt del 15/12/2026: "Disallow: /sites/default/files/PCON/*", la carpeta de los pliegos."""
+    assert not allowed(MADRID)
+
+
+@pytest.mark.parametrize("url", [
+    "https://contractaciopublica.cat.example.com/x.pdf",
+    "https://falsacontractaciopublica.cat/x.pdf",
+    "http://contractaciopublica.cat/x.pdf",
+    "https://www.euskadi.eus/x.pdf",
+])
+def test_a_lookalike_of_a_regional_platform_is_refused(url):
+    assert not allowed(url)
+
+
+def test_a_redirect_from_a_regional_platform_to_another_site_is_refused():
+    session = FakeSession({CATALONIA: FakeResponse(status=302, headers={"Location": "https://example.com/x.pdf"})})
+    with pytest.raises(DownloadError):
+        download_pliego(CATALONIA, session=session)
+    assert len(session.calls) == 1
+
+
+@pytest.mark.parametrize("hour, is_open", [(18, True), (23, True), (0, True), (6, True), (7, False), (12, False), (17, False)])
+def test_the_visiting_hours_of_the_catalan_platform_are_respected(hour, is_open):
+    """Su robots.txt pide las visitas automaticas de 18:00 a 07:00 (UTC)."""
+    now = datetime(2026, 12, 15, hour, 30, tzinfo=timezone.utc)
+    assert open_now(CATALONIA, now) is is_open
+    assert open_now(EUSKADI, now) and open_now(URL, now)
+
+
+def test_the_timeout_leaves_room_for_a_slow_platform():
+    # Medido el 15/12/2026: la de Euskadi tarda 53 segundos en empezar a contestar
+    assert TIMEOUT_SECONDS >= 100

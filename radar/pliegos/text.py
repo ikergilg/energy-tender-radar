@@ -38,18 +38,20 @@ ANCHORS = tuple((re.compile(pattern, re.IGNORECASE), weight) for pattern, weight
     (r"cifra anual de negocio", 3),
     (r"solv[eè]ncia econ[oòó]mica", 2),
     (r"solv[eè]ncia t[eèé]cnica", 2),
-    (r"relaci[oó]n? de (?:las |los |les |els )?(?:principales |principals )?(?:obras|obres|servicios|serveis|suministros|subministraments|trabajos|traballos)", 2),
+    (r"relaci[oó]n? (?:de (?:las |los |les |els )?|dels |d['’])(?:principales |principals )?"
+     r"(?:obras|obres|servicios|serveis|suministros|subministraments|trabajos|traballos|treballs)", 2),
     (r"\bgrup[o]?\b[^.]{0,40}\bsubgrup[o]?\b", 4),
     (r"clas{1,2}ificaci[oó]n?", 1),
-    (r"\bvisitas?\b", 2),
+    (r"\bvisit(?:as?|es)\b", 2),
     (r"habilitaci[oó]n?", 1),
-    (r"adscripci[oó]n? de (?:los |els )?medios|compromiso de adscripci[oó]n", 1),
+    (r"adscripci[oó]n? de (?:los |els )?(?:medios|mitjans)|compromiso de adscripci[oó]n|comprom[ií]s d['’]adscripci[oó]", 1),
 ))
 # Un parrafo con una cifra o un grupo de clasificacion dice algo concreto.
 # Uno sin nada de esto suele ser el texto general de la ley.
 VALUE = re.compile(
     r"\d{1,3}(?:\.\d{3})+(?:,\d+)?\s*(?:€|euros?\b|eur\b)|\d+(?:,\d+)?\s*(?:€|euros?\b)"
     r"|vez y media|veces y media|veces el (?:valor|importe|presupuesto)"
+    r"|vegada i mitja|vegades el (?:valor|import|pressupost)"
     r"|\bgrup[o]?\b[^.]{0,40}\bsubgrup[o]?\b",
     re.IGNORECASE,
 )

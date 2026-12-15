@@ -121,6 +121,32 @@ def test_a_multiple_is_worked_out_from_the_budget(script):
     assert call(script, "canBid", company(300000), facts, None) == {"verdict": "unknown", "checks": [], "manual": []}
 
 
+def test_a_multiple_of_the_yearly_average_is_not_compared(script):
+    """El importe oficial es el de todos los anos. Compararlo daba un "No llegas" falso."""
+    facts = {"annual_turnover": {"eur": None, "times": 1.5, "base": "annual"}}
+    result = call(script, "canBid", company(200000), facts, 194183.58)
+    assert result["verdict"] == "unknown"
+    turnover = check(result, "turnover")
+    assert turnover["result"] == "unknown" and turnover["need"] is None and turnover["times"] == 1.5
+
+
+def test_the_yearly_average_leaves_the_answer_open_even_if_the_rest_is_fine(script):
+    facts = {"annual_turnover": {"eur": None, "times": 1.5, "base": "annual"}, "no_solvency": {"quote": "x"}}
+    assert call(script, "canBid", company(200000), facts, 194183.58)["verdict"] == "unknown"
+
+
+def test_a_classification_that_proves_solvency_also_covers_the_yearly_average(script):
+    facts = {"annual_turnover": {"eur": None, "times": 1.5, "base": "annual"},
+             "classification": {"required": False, "codes": [code("I", "9", "2")]}}
+    result = call(script, "canBid", company(None, ("I", "9", 2)), facts, 194183.58)
+    assert result["verdict"] == "yes" and check(result, "turnover")["via"] == "classification"
+
+
+def test_similar_work_measured_by_the_yearly_average_is_still_listed(script):
+    facts = {"similar_work": {"eur": None, "times": 0.7, "base": "annual"}}
+    assert call(script, "canBid", company(200000), facts, 194183.58)["manual"] == ["similar"]
+
+
 def test_without_the_visitor_figure_nothing_is_decided(script):
     facts = {"annual_turnover": {"eur": 251000.0}}
     for who in (None, company(None, ("I", "5", 2))):

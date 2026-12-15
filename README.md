@@ -223,12 +223,17 @@ measure missing facts. It is not an exam like the ones in the next section.
 
 Limits of the reading:
 
-- **PLACSP only.** TED does not publish the document with the notice. The file
-  of aggregated regional platforms carries less data: its tenders show fewer
-  conditions or none.
-- **A few documents a day.** On the free tier the radar reads 5 per run, first
-  those of the tenders that best fit an example profile. The sheet says when a
-  document has not been read yet.
+- **PLACSP, Catalonia and the Basque Country only.** TED does not publish the
+  document with the notice. Tenders from regional platforms keep the document
+  on the regional server. The radar downloads from the Catalan and Basque ones,
+  and at the hours that the Catalan one asks for. The Madrid one forbids
+  automatic downloads in its `robots.txt`, so the radar does not read it and
+  the sheet says so. Other regions are not read yet.
+- **A few documents a day.** On the free tier the radar reads 5 per run: those
+  of the tenders that fit an example profile, starting with the one that closes
+  first. The sheet says when a document has not been read yet.
+- **A requirement tied to the average yearly value is not turned into euros.**
+  The notice publishes the value of the whole contract, not of one year.
 - **A fact can be missing.** The check drops what is doubtful, and a
   requirement written in a section without the words the code looks for is not
   found. Nobody has measured yet how many are missing.

@@ -197,6 +197,37 @@ def test_snapshot_carries_the_terms_and_the_reading_and_load_restores_them(tmp_p
     assert db.tenders_with_pliego_reading("p1") == {"PLACSP-1"}
 
 
+def test_an_old_reading_with_the_yearly_average_is_corrected_when_it_is_published():
+    """Las lecturas guardadas antes de la correccion llevan la cuenta mal hecha. No hace falta leerlas otra vez."""
+    quote = "Volumen anual de negocios de una vez y media el valor anual medio del contrato"
+    db.insert_tenders([placsp("PLACSP-1", terms=TERMS)])
+    db.save_extractions([extraction("PLACSP-1")])
+    db.save_pliego_readings([reading("PLACSP-1", version="p2", facts={
+        "annual_turnover": {"eur": None, "times": 1.5, "computed_eur": 291275.37, "quote": quote, "page": 7}})])
+    fact = {r["id"]: r for r in build_radar(PROFILE, TODAY)}["PLACSP-1"]["pliego"]["facts"]["annual_turnover"]
+    assert fact == {"eur": None, "times": 1.5, "base": "annual", "quote": quote, "page": 7}
+
+
+def test_an_old_reading_with_an_impossible_classification_is_corrected_when_it_is_published():
+    """Visto en la demo (PLACSP-20867183): obra de 159.007 euros con la clasificacion como obligatoria."""
+    db.insert_tenders([{**placsp("PLACSP-1", terms=TERMS), "budget": 159006.74, "budget_eur": 159006.74, "contract_nature": "works"}])
+    db.save_extractions([extraction("PLACSP-1")])
+    db.save_pliego_readings([reading("PLACSP-1", version="p2", facts={
+        "classification": {"required": True, "codes": [], "quote": "Clasificación Grupo: I", "page": 7}})])
+    assert build_radar(PROFILE, TODAY)[0]["pliego"]["facts"]["classification"]["required"] is False
+
+
+@pytest.mark.parametrize("url, readable", [
+    ("https://contrataciondelestado.es/doc", True),
+    ("https://contractaciopublica.cat/portal-api/descarrega-document/1/A", True),
+    ("https://contratos-publicos.comunidad.madrid/sites/default/files/PCON/x.pdf", False),
+])
+def test_the_radar_says_whether_it_can_read_the_pliego_of_each_tender(url, readable):
+    db.insert_tenders([placsp("PLACSP-1", terms={"documents": [{"kind": "pcap", "name": "PCAP.pdf", "url": url}]})])
+    db.save_extractions([extraction("PLACSP-1")])
+    assert build_radar(PROFILE, TODAY)[0]["pliego_readable"] is readable
+
+
 def test_snapshot_keeps_the_latest_reading_of_each_tender_in_it():
     db.insert_tenders([placsp("PLACSP-1", terms=TERMS), placsp("PLACSP-OLD", deadline="2026-11-01")])
     db.save_extractions([extraction("PLACSP-1"), extraction("PLACSP-OLD")])
