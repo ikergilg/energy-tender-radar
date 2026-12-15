@@ -9,6 +9,8 @@ import json
 from datetime import datetime, timezone
 
 from radar.ai_layer.extractor import PROMPT_VERSION
+from radar.pliegos.corrections import correct_facts
+from radar.pliegos.fetch import allowed
 from radar.processing.cleaner import normalize_country
 from radar.processing.database import get_meta, latest_pliego_readings, open_tenders_with_extraction
 from radar.scoring.profiles import Profile
@@ -56,12 +58,22 @@ def _terms(raw: str | None) -> dict | None:
     return terms if isinstance(terms, dict) and terms else None
 
 
-def _pliego(reading: dict | None) -> dict | None:
+def _pliego(reading: dict | None, tender: dict) -> dict | None:
     """Lo que la pagina necesita de una lectura del pliego."""
     if reading is None:
         return None
-    return {key: reading.get(key) for key in
-            ("status", "doc_name", "doc_url", "pages", "facts", "model", "prompt_version", "read_at")}
+    row = {key: reading.get(key) for key in
+           ("status", "doc_name", "doc_url", "pages", "facts", "model", "prompt_version", "read_at")}
+    row["facts"] = correct_facts(row["facts"] or {}, tender)
+    return row
+
+
+def _readable(terms: dict | None) -> bool | None:
+    """Si el radar puede descargar el pliego administrativo. None si la licitacion no lo publica."""
+    documents = terms.get("documents") if terms else None
+    urls = [document.get("url") for document in documents if isinstance(document, dict)
+            and document.get("kind") == "pcap"] if isinstance(documents, list) else []
+    return any(allowed(url) for url in urls) if urls else None
 
 
 def build_radar(profile: Profile, today: str | None = None) -> list[dict]:
@@ -81,7 +93,8 @@ def build_radar(profile: Profile, today: str | None = None) -> list[dict]:
         row["link"] = tender.get("tender_link")
         # Solo PLACSP: condiciones publicadas como datos y lectura del PDF por la IA
         row["terms"] = _terms(tender.get("terms"))
-        row["pliego"] = _pliego(readings.get(tender["id"]))
+        row["pliego"] = _pliego(readings.get(tender["id"]), tender)
+        row["pliego_readable"] = _readable(row["terms"])
         row.update(score_tender(tender, profile, today))
         rows.append(row)
     rows.sort(key=_sort_key)

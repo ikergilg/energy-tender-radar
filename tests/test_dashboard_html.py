@@ -499,3 +499,13 @@ def test_the_company_data_stays_in_the_browser_and_is_asked_in_two_places():
     # En la ficha, donde hace falta, y en el perfil, donde se busca
     assert "companyForm(" in js_function("bidSection")
     assert "companyForm(" in js_function("viewProfile")
+
+
+def test_the_sheet_does_not_promise_to_read_a_pliego_it_cannot_download():
+    body = js_function("readingSection")
+    assert "pliego_readable === false" in body and 't("' in HTML
+    assert '"readingElsewhere"' in body and '"readingPending"' in body
+
+
+def test_the_yearly_average_is_shown_as_such_and_not_as_an_amount():
+    assert 't("timesAnnual"' in HTML and 't("bidNeedAnnual"' in HTML

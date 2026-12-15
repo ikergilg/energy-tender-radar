@@ -24,11 +24,15 @@ from groq import RateLimitError
 from loguru import logger
 
 from radar.ai_layer.extractor import DailyQuotaExceeded
+from radar.pliegos.corrections import correct_facts
 from radar.pliegos.text import PASSAGE_BUDGET, locate_quote, normalize, one_line, original_form, select_passages
 from radar.settings import GROQ_MODEL, GROQ_PLIEGO_MAX_TOKENS
 
 # Cambia con el prompt o con las reglas de comprobacion. Se guarda con cada lectura.
-PLIEGO_PROMPT_VERSION = "p2"
+PLIEGO_PROMPT_VERSION = "p3"
+# Versiones anteriores que no se leen otra vez. p3 anade el catalan y las casillas en
+# minusculas: ninguna lectura publicada con p2 cambia. Repetirlas gastaria una semana de cuota.
+STILL_VALID_VERSIONS = ("p2",)
 
 MAX_TEXT_CHARS = 200
 MAX_OTHER = 3
@@ -36,13 +40,13 @@ MAX_OTHER = 3
 MIN_OTHER_WORDS = 8
 VISIT_STATUS = ("mandatory", "optional")
 
-SYSTEM_PROMPT = """Eres un lector de pliegos de contratacion publica espanola. Recibes fragmentos de un pliego de clausulas administrativas, cada uno con su numero de pagina. Extraes lo que el pliego exige a una empresa para presentarse. No opinas, no resumes y no calculas.
+SYSTEM_PROMPT = """Eres un lector de pliegos de contratacion publica espanola. Recibes fragmentos de un pliego de clausulas administrativas, cada uno con su numero de pagina. El pliego puede estar en castellano, en catalan o en gallego. Extraes lo que el pliego exige a una empresa para presentarse. No opinas, no resumes y no calculas.
 
 Responde con un unico objeto JSON con exactamente estos campos. Cada campo es un objeto o null:
 
 - annual_turnover: el volumen anual de negocios minimo que se exige (solvencia economica).
   {"eur": numero o null, "times_contract_value": numero o null, "quote": "..."}
-  Si el pliego da un importe en euros, ponlo en eur. Si lo da como multiplo del valor estimado del contrato ("una vez y media el valor estimado" es 1.5; "el 70 % del valor estimado" es 0.7), ponlo en times_contract_value. Si da las dos cosas, pon las dos. No multipliques: si solo da el multiplo, eur es null.
+  Si el pliego da un importe en euros, ponlo en eur. Si lo da como multiplo del valor estimado del contrato ("una vez y media el valor estimado" y "una vegada i mitja el valor estimat" son 1.5; "el 70 % del valor estimado" es 0.7), ponlo en times_contract_value. Si da las dos cosas, pon las dos. No multipliques: si solo da el multiplo, eur es null.
 - similar_work: el importe minimo de obras, servicios o suministros similares que se exige haber hecho (solvencia tecnica).
   {"eur": numero o null, "times_contract_value": numero o null, "years": numero de anos del periodo o null, "quote": "..."}
 - no_solvency: solo si el pliego dice de forma expresa que en este contrato no se exige acreditar la solvencia (pasa en el procedimiento abierto simplificado abreviado, tambien llamado supersimplificado).
@@ -53,11 +57,11 @@ Responde con un unico objeto JSON con exactamente estos campos. Cada campo es un
 - site_visit: la visita a las instalaciones antes de ofertar.
   {"status": "mandatory" o "optional", "quote": "..."}
 - other: lista de hasta 3 requisitos propios de este contrato que una empresa debe cumplir para presentarse: una habilitacion o autorizacion concreta (por ejemplo, empresa instaladora de baja tension), un certificado concreto (por ejemplo, ISO 9001) o un seguro con su importe.
-  [{"text": "el requisito en una frase corta, en espanol", "quote": "..."}]
+  [{"text": "el requisito en una frase corta, siempre en castellano aunque el pliego este en otro idioma", "quote": "..."}]
   No incluyas los requisitos generales que la ley pide en cualquier contrato: capacidad de obrar, no estar en prohibicion de contratar, estar al corriente con Hacienda y con la Seguridad Social, la declaracion responsable, la inscripcion en el registro de licitadores, ni una habilitacion "que en su caso sea exigible" sin decir cual. Si no hay requisitos propios, other es [].
 
 Reglas:
-- quote es una copia literal de un trozo seguido de los fragmentos: la frase completa que da el requisito, de 400 caracteres como maximo. No cambies ni una palabra y no unas trozos separados.
+- quote es una copia literal de un trozo seguido de los fragmentos, en el idioma del pliego y sin traducir: la frase completa que da el requisito, de 400 caracteres como maximo. No cambies ni una palabra y no unas trozos separados.
 - La cifra que pongas tiene que estar escrita dentro de su quote. El quote de annual_turnover y el de similar_work tienen que incluir la cifra o el multiplo.
 - Si los fragmentos no dicen algo con claridad, ese campo es null. Un parrafo general que repite la ley sin dar una cifra no es un requisito: null. Una frase que dice que el requisito "no excedera" de un limite es el tope que marca la ley, no el requisito: null.
 - Si hay varios lotes con cifras distintas, da las del primer lote.
@@ -73,13 +77,17 @@ _KEYWORDS = {
     # una empresa instaladora o un registro de empresas del sector. Sin esto suele ser
     # relleno. "Adscribir medios" no entra: la frase no dice cuales, y a veces son ninguno.
     "other": re.compile(r"\bseguro\b|\basseguran|p[oó]liza|p[oò]lissa|\biso\b|\bune\b"
-                        r"|instal(?:·l)?ador|carn[eé]|\brea\b|empresas acreditadas"),
+                        r"|instal(?:·l|\.l|l)?ador|carn[eé]|\brea\b|empres[ae]s acreditad[ae]s"),
 }
 # Un formulario de casillas ("NO SÍ"): el texto del PDF no trae cual esta marcada.
 # Se busca en la cita y justo detras: la IA a veces corta la cita en "...: NO"
-_CHECKBOX = re.compile(r"\bNO\s+S[IÍ]\b|\bS[IÍ]\s+NO\b")
+# En minusculas solo cuenta con la mayuscula inicial ("Sí No") o con el dibujo de la
+# casilla ("☐ Sí ☒ No") o con una barra ("Sí/No"): "y si no se hace" es una frase normal.
+_BOX = "[☐☑☒□■]"
+_CHECKBOX = re.compile(r"\bNO\s+S[IÍ]\b|\bS[IÍ]\s+NO\b|\bNo\s+Sí\b|\bSí\s+No\b|\b(?i:s[ií]\s*/\s*no)\b"
+                       rf"|{_BOX}\s*(?i:s[ií]|no)\b|\b(?i:s[ií]|no)\s*{_BOX}")
 # Las instrucciones de un formulario ("Indicar en caso afirmativo") no son su respuesta
-_FORM = re.compile(r"\ben caso afirmativo\b")
+_FORM = re.compile(r"\ben caso afirmativo\b|\ben cas afirmatiu\b")
 # Un campo sin rellenar: "importe minimo de ______ €", "de ( €)", "de: ---------- euros".
 # El organismo no eligio ese requisito: es una opcion del modelo.
 _BLANK = re.compile(r"_{3,}|-{4,}|\.{5,}|\(\s*(?:€|euros?)?\s*\)")
@@ -91,25 +99,33 @@ HEADING_REACH = 120
 # obras (60.000 en suministros y servicios). Se usa el umbral mas alto.
 NO_SOLVENCY_LIMIT_EUR = 80_000
 # El pliego lo dice de este contrato y en presente. "Se eximira" es la copia de la ley.
+# En catalan no entra "exempts": "estaran exempts d'acreditar la solvencia durant el
+# procediment" (visto en un pliego real) quiere decir que se exige y se acredita despues.
 _NOT_REQUIRED = re.compile(r"no se exig|no se requier|no procede|no es exigible|no resulta exigible"
-                           r"|no es necesari|no s'exigeix|\bexent[oa]s?\b|\beximid[oa]s?\b")
+                           r"|no es necesari|no s'exigeix|no es requereix|no [eé]s exigible|\bexent[oa]s?\b|\beximid[oa]s?\b")
 _NUMBER = re.compile(r"\d[\d.,]*")
 # La ley pone un tope a la solvencia que se puede pedir ("no excedera de una vez y
 # media el valor estimado"). Esa frase esta en muchos pliegos y no es el requisito.
-_CEILING = re.compile(r"no exceder|no podr[aá]n? exceder|no podr[aá]n? ser superior|no superar[aá]")
+# En catalan, "la durada no excedeix d'un any" habla de la duracion: no entra.
+_CEILING = re.compile(r"no exceder|no podr[aá]n? exceder|no podr[aàá]n? ser superior|no superar[aàá]"
+                      r"|no excedir|no podr[aà]n? (?:excedir|superar)|no pot (?:excedir|superar|ser superior)")
 # Frases que copian la ley y valen para cualquier contrato. La IA las da a veces
 # como "otro requisito". "En su caso" es la marca: el pliego no dice que se exija aqui.
 _GENERIC = re.compile(r"\ben su caso\b|\bprohibici[oó]n(?:es)?\b[^.]{0,60}\bcontratar\b|\bcapacidad de obrar\b"
-                      r"|\bmedios\b[^.]{0,40}\bsuficientes\b")
+                      r"|\bmedios\b[^.]{0,40}\bsuficientes\b"
+                      r"|\bsi (?:s')?escau\b|\bprohibici(?:ó|ons)\b[^.]{0,60}\bcontractar\b|\bcapacitat d'obrar\b"
+                      r"|\bmitjans\b[^.]{0,40}\bsuficients\b")
 _TIMES_PHRASES = {
-    0.5: re.compile(r"la mitad"),
-    1.0: re.compile(r"\buna vez\b(?! y media)|igual(?: o superior)? al (?:valor|importe|presupuesto)"),
-    1.5: re.compile(r"vez y media"),
-    2.0: re.compile(r"dos veces|el doble"),
-    3.0: re.compile(r"tres veces|el triple"),
+    0.5: re.compile(r"la mitad|la meitat"),
+    # "Una vegada" suelta es "una vez que": solo vale delante del valor del contrato
+    1.0: re.compile(r"\buna vez\b(?! y media)|igual(?: o superior)? al (?:valor|importe|presupuesto|pressupost)"
+                    r"|\buna vegada (?:el|l'|del) ?(?:valor|import|pressupost)"),
+    1.5: re.compile(r"vez y media|vegada i mitja"),
+    2.0: re.compile(r"dos veces|dues vegades|el doble"),
+    3.0: re.compile(r"tres veces|tres vegades|el triple"),
 }
-_YEAR_WORDS = {1: r"un|uno|una", 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco",
-               6: "seis", 7: "siete", 8: "ocho", 9: "nueve", 10: "diez"}
+_YEAR_WORDS = {1: r"un|uno|una", 2: "dos|dues", 3: "tres", 4: "cuatro|quatre", 5: "cinco|cinc",
+               6: "seis|sis", 7: "siete|set", 8: "ocho|vuit", 9: "nueve|nou", 10: "diez|deu"}
 
 
 def build_user_message(tender: dict, passages: list[dict]) -> str:
@@ -193,7 +209,7 @@ def _amount(data: dict, quote: str, tender: dict) -> dict | None:
     if _is_number(times) and 0 < times <= 20:
         times = float(times)
         phrase = _TIMES_PHRASES.get(times)
-        percent = "%" in low or "por cien" in low
+        percent = "%" in low or "por cien" in low or "per cent" in low
         if not (_written(times, numbers, 1e-6) or (percent and _written(times * 100, numbers, 1e-6))
                 or (phrase is not None and phrase.search(low))):
             times = None
@@ -289,11 +305,14 @@ def validate_reading(data, pages: list[str], tender: dict) -> dict:
         else:
             quote, page = checked
             required = raw.get("required")
-            facts["classification"] = {
-                "required": required if isinstance(required, bool) else None,
-                "codes": _codes(raw.get("codes"), quote),
-                "quote": quote, "page": page,
-            }
+            codes = _codes(raw.get("codes"), quote)
+            if not codes and _GENERIC.search(normalize(quote)):
+                dropped += 1  # "la clasificacion que corresponda, en su caso" no dice si se exige
+            else:
+                facts["classification"] = {
+                    "required": required if isinstance(required, bool) else None,
+                    "codes": codes, "quote": quote, "page": page,
+                }
 
     raw = data.get("site_visit")
     if raw is not None:
@@ -317,7 +336,7 @@ def validate_reading(data, pages: list[str], tender: dict) -> dict:
         facts["other"] = other
 
     facts["dropped"] = dropped
-    return facts
+    return correct_facts(facts, tender)
 
 
 def _ask(client, tender: dict, passages: list[dict]):

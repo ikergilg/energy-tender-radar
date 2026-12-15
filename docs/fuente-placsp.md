@@ -169,6 +169,17 @@ clasificación y visita, hasta 12.000 caracteres, y manda solo eso.
 El fichero `agregadas` (plataformas autonómicas) trae menos campos. Sus
 licitaciones salen con menos condiciones, o sin ellas.
 
+El pliego de esas licitaciones está en el servidor de cada comunidad. En la demo
+del 14/12/2026 eran 17 de 79. Lo medido el 15/12/2026:
+
+| Plataforma | Pliegos | `robots.txt` | El radar |
+|---|---|---|---|
+| `contractaciopublica.cat` | 14 | Permite. Pide visitas de 18:00 a 07:00 | Los lee a esas horas (UTC) |
+| `contratacion.euskadi.eus` | 2 | Permite esa ruta | Los lee. Tarda más de 50 segundos en contestar |
+| `contratos-publicos.comunidad.madrid` | 1 | Prohíbe la carpeta de los pliegos | No los lee |
+
+Los 17 son PDF con texto, de 21 a 168 páginas. Los catalanes están en catalán.
+
 Muchos pliegos son un modelo general y dejan las cifras en un anexo aparte. De
 38 licitaciones abiertas con pliego, 3 publicaban un anexo con un nombre
 reconocible ("ANEXO I PCAP", "ANEXOS_PCAP"). El radar lee ese anexo detrás del

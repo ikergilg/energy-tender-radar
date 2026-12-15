@@ -29,8 +29,8 @@ from loguru import logger
 
 from radar.ai_layer.extractor import PROMPT_VERSION, DailyQuotaExceeded
 from radar.ingestion.placsp_fetcher import SOURCE as PLACSP
-from radar.pliegos.fetch import DownloadError, allowed, download_pliego
-from radar.pliegos.reader import PLIEGO_PROMPT_VERSION, read_pliego
+from radar.pliegos.fetch import DownloadError, allowed, download_pliego, open_now
+from radar.pliegos.reader import PLIEGO_PROMPT_VERSION, STILL_VALID_VERSIONS, read_pliego
 from radar.pliegos.text import has_text, pdf_pages
 from radar.processing.database import open_tenders_with_extraction, tenders_with_pliego_reading
 from radar.scoring.profiles import Profile
@@ -47,7 +47,7 @@ MIN_DAYS_TO_BID = 2
 def pcap_document(terms) -> dict | None:
     """
     El pliego de clausulas administrativas de una licitacion, o None si no lo
-    tiene o no esta en la plataforma. Es el documento que dice la solvencia,
+    tiene o no esta en una plataforma de la lista. Es el documento que dice la solvencia,
     la clasificacion y las garantias. El pliego tecnico no se lee.
     """
     documents = terms.get("documents") if isinstance(terms, dict) else None
@@ -97,14 +97,15 @@ def _terms(raw) -> dict:
 def pliego_candidates(today: str, profiles: Iterable[Profile]) -> list[dict]:
     """
     Licitaciones abiertas de PLACSP con pliego administrativo y sin leer con
-    el prompt actual. Cada fila lleva en "pcap" el documento que se lee.
+    una version que valga. Cada fila lleva en "pcap" el documento que se lee.
 
     Orden (ver _reading_order): las que encajan con algun perfil, la que
     cierra antes primero; despues las que cierran hoy o manana; al final
     las que no encajan con ninguno y las que aun no tienen nota.
     """
     profiles = list(profiles)
-    done = tenders_with_pliego_reading(PLIEGO_PROMPT_VERSION)
+    done = set().union(*(tenders_with_pliego_reading(version)
+                         for version in (PLIEGO_PROMPT_VERSION, *STILL_VALID_VERSIONS)))
     rows = []
     for tender in open_tenders_with_extraction(PROMPT_VERSION, today):
         if tender.get("source") != PLACSP or tender["id"] in done:
@@ -202,6 +203,7 @@ def read_batch(
     read: Callable = read_pliego,
     on_reading: Callable[[dict], None] | None = None,
     delay_seconds: float = 1.0,
+    now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
 ) -> tuple[list[dict], list[str]]:
     """
     Lee los pliegos de las primeras licitaciones de candidates, hasta hacer
@@ -220,7 +222,7 @@ def read_batch(
     logger.info(f"Lectura de pliegos ({GROQ_MODEL}, prompt {PLIEGO_PROMPT_VERSION}): "
                 f"hasta {max_items} de {len(candidates)} pendientes")
     rows, errors = [], []
-    calls = failed_downloads = failed_reads = 0
+    calls = failed_downloads = failed_reads = closed = 0
 
     def keep(row: dict) -> None:
         rows.append(row)
@@ -230,6 +232,9 @@ def read_batch(
     for tender in candidates:
         if calls >= max_items or failed_downloads >= MAX_FAILED_DOWNLOADS:
             break
+        if not open_now(tender["pcap"]["url"], now()):
+            closed += 1
+            continue
         title = (tender.get("title") or "")[:60]
         try:
             data = download(tender["pcap"]["url"])
@@ -265,6 +270,8 @@ def read_batch(
             keep(_row(tender, reading["status"], len(pages), facts))
         time.sleep(delay_seconds)
 
+    if closed:
+        logger.info(f"{closed} pliegos esperan: su plataforma pide que no se la visite a esta hora")
     if failed_downloads:
         errors.append(f"{failed_downloads} pliegos sin descargar (ver log)")
     if failed_reads:

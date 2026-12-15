@@ -505,3 +505,168 @@ def test_equal_or_above_the_base_budget_is_once_the_contract_value():
     fact = {"eur": None, "times_contract_value": 1.0, "quote": page}
     facts = check({"annual_turnover": fact}, pages=[page])
     assert facts["annual_turnover"]["times"] == 1.0 and facts["annual_turnover"]["computed_eur"] == 300000.0
+
+
+# --- Pliegos en catalan (frases reales de contractaciopublica.cat, 15/12/2026) ---
+
+TURNOVER_CA = ("el volum anual de negocis referit al millor exercici dels tres últims conclosos ha de ser igual o "
+               "superior a una vegada i mitja el valor estimat del contracte, atès que la durada del contracte no "
+               "excedeix d’un any")
+
+
+def turnover(page, times=None, eur=None, **extra):
+    fact = {"eur": eur, "times_contract_value": times, "quote": page}
+    return check({"annual_turnover": fact}, pages=[page], **extra)
+
+
+def test_once_and_a_half_is_understood_in_catalan():
+    # "la durada no excedeix d'un any" habla de la duracion: no es el tope de la ley
+    fact = turnover(TURNOVER_CA, times=1.5)["annual_turnover"]
+    assert fact["times"] == 1.5 and fact["computed_eur"] == 450000.0
+
+
+@pytest.mark.parametrize("phrase, times, ok", [
+    ("una vegada el valor estimat", 1, True),
+    ("igual o superior a l'import del contracte, una vegada el valor estimat", 1, True),
+    ("dues vegades el valor estimat", 2, True),
+    ("la meitat del valor estimat", 0.5, True),
+    ("el 70 per cent del valor estimat", 0.7, True),
+    ("una vegada i mitja el valor estimat", 1, False),
+    ("una vegada esmenats els defectes, el valor estimat", 1, False),
+])
+def test_a_multiple_in_catalan_must_also_be_written_in_the_quote(phrase, times, ok):
+    facts = turnover(f"Volum anual de negocis de com a mínim {phrase} del contracte en el millor exercici.", times=times)
+    assert ("annual_turnover" in facts) is ok
+
+
+@pytest.mark.parametrize("ceiling", ["no excedirà d'", "no podrà excedir d'", "no podrà superar ", "no pot ser superior a "])
+def test_the_legal_ceiling_is_not_the_requirement_in_catalan(ceiling):
+    facts = turnover(f"El volum de negocis mínim anual exigit {ceiling}una vegada i mitja el valor estimat del contracte.", times=1.5)
+    assert "annual_turnover" not in facts and facts["dropped"] == 1
+
+
+def test_years_written_in_catalan_are_read():
+    page = "Relació de les obres executades en els darrers cinc anys per un import mínim de 210.000 euros."
+    fact = {"eur": 210000, "times_contract_value": None, "years": 5, "quote": page}
+    assert check({"similar_work": fact}, pages=[page])["similar_work"]["years"] == 5
+
+
+def test_being_exempt_from_proving_it_during_the_procedure_is_not_having_no_requirement():
+    """Caso real (PLACSP-AG-21048293): la solvencia se exige, y solo se acredita mas tarde."""
+    page = ("Els licitadors estaran exempts d’acreditar la seva solvència econòmica durant el procediment "
+            "de contractació, d’acord amb el que preveu l’article 169.6.b)")
+    facts = check({"no_solvency": {"quote": page}}, tender=SMALL, pages=[page])
+    assert "no_solvency" not in facts and facts["dropped"] == 1
+
+
+@pytest.mark.parametrize("phrase", ["no s'exigeix", "no es requereix", "no és exigible"])
+def test_no_solvency_is_understood_in_catalan(phrase):
+    page = f"En aquest contracte {phrase} l'acreditació de la solvència econòmica i financera ni tècnica."
+    facts = check({"no_solvency": {"quote": page.rstrip(".")}}, tender=SMALL, pages=[page])
+    assert facts["no_solvency"]["page"] == 1 and facts["dropped"] == 0
+
+
+@pytest.mark.parametrize("sentence", [
+    "Disposar de l'habilitació d'empresa instal·ladora que, si s'escau, sigui exigible per fer les obres",
+    "No estar sotmès a cap prohibició de contractar i disposar d'una pòlissa d'assegurança vigent",
+    "Tenir capacitat d'obrar i disposar d'una pòlissa d'assegurança de responsabilitat civil",
+])
+def test_a_general_sentence_of_the_law_in_catalan_is_not_another_requirement(sentence):
+    facts = check({"other": [{"text": "x", "quote": sentence}]}, pages=[sentence + "."])
+    assert "other" not in facts and facts["dropped"] == 1
+
+
+def test_an_insurance_asked_in_catalan_is_kept():
+    page = "L'empresa ha de disposar d'una pòlissa d'assegurança de responsabilitat civil de 300.000 euros."
+    facts = check({"other": [{"text": "Seguro de 300.000 €", "quote": page.rstrip(".")}]}, pages=[page])
+    assert facts["other"][0]["page"] == 1
+
+
+@pytest.mark.parametrize("boxes", ["☐ Sí ☒ No", "☒ Sí ☐ No", "Sí No", "□ SÍ ■ NO", "Sí/No", "SI / NO"])
+@pytest.mark.parametrize("cut", ["Visita obligatòria a les obres", "Visita obligatòria a les obres: {}"])
+def test_boxes_with_small_letters_or_with_a_drawing_are_not_an_answer(boxes, cut):
+    """Visto en PLACSP-AG-21038395: "Visita obligatòria: ☐ Sí ☒ No". La IA puede leer la casilla que no es."""
+    page = f"U. Visita d'obra, consultes i aclariments. Visita obligatòria a les obres: {boxes} Les consultes es fan per escrit."
+    facts = check({"site_visit": {"status": "mandatory", "quote": cut.format(boxes)}}, pages=[page])
+    assert "site_visit" not in facts and facts["dropped"] == 1
+
+
+def test_the_prompt_says_that_the_pliego_can_be_in_catalan():
+    assert "catalan" in reader.SYSTEM_PROMPT and "una vegada i mitja" in reader.SYSTEM_PROMPT
+    # Visto en PLACSP-AG-21030487: el resumen del seguro salio en catalan en la web en castellano
+    assert "siempre en castellano" in reader.SYSTEM_PROMPT
+
+
+# --- "Valor anual medio": no es el importe de la licitacion ---
+
+@pytest.mark.parametrize("base", [
+    "una vez y media el valor anual medio del contrato",
+    "una vez y media el valor estimado medio anual del contrato",
+    "una vez y media la anualidad media del contrato",
+    "una vegada i mitja el valor anual mig del contracte",
+    "una vegada i mitja l’anualitat mitjana del contracte",
+    "una vegada i mitja l’anualitat mitja del contracte",
+    "una vez y media el valor anual estimado del contrato",
+    "una vegada i mitja el valor anual estimat del present contracte",
+])
+def test_a_multiple_of_the_yearly_average_is_not_computed_with_the_whole_amount(base):
+    """
+    El importe oficial es el de todos los anos y puede incluir prorrogas. En PLACSP-21061582
+    el 70 % de la anualidad media son 11.550 euros; con el importe entero salian 23.100.
+    """
+    fact = turnover(f"Volumen anual de negocios, en el mejor ejercicio, de al menos {base}.", times=1.5)["annual_turnover"]
+    assert fact["times"] == 1.5 and fact["base"] == "annual" and "computed_eur" not in fact
+
+
+def test_a_yearly_figure_written_in_euros_is_kept():
+    page = "Volumen anual de negocios de una vez y media el valor anual medio del contrato: 145.637,69 euros."
+    fact = turnover(page, times=1.5, eur=145637.69)["annual_turnover"]
+    assert fact["eur"] == 145637.69 and "base" not in fact
+
+
+def test_the_yearly_turnover_of_the_company_is_not_the_yearly_average_of_the_contract():
+    page = "El volumen medio anual de negocios será al menos una vez y media el valor estimado del contrato."
+    fact = turnover(page, times=1.5)["annual_turnover"]
+    assert fact["computed_eur"] == 450000.0 and "base" not in fact
+
+
+# --- La clasificacion solo es obligatoria en obras desde 500.000 euros ---
+
+CLASS_PAGE = "Clasificación empresarial del contratista para este contrato: Grupo I, Subgrupo 5, Categoría 1."
+
+
+@pytest.mark.parametrize("nature, budget, required", [
+    ("works", 500000.0, True),
+    ("works", 499999.99, False),
+    ("works", 57840.08, False),      # PLACSP-AG-20997755: la IA dijo que era obligatoria
+    ("services", 900000.0, False),
+    ("supplies", 900000.0, False),
+    (None, 900000.0, True),
+    (None, 57840.08, False),
+    ("works", None, True),
+    ("works,supplies", 900000.0, True),
+])
+def test_a_classification_is_only_mandatory_when_the_law_allows_it(nature, budget, required):
+    """
+    Ley 9/2017, art. 77.1 (BOE-A-2017-12902, texto consolidado consultado el 15/12/2026): es requisito
+    indispensable en obras de 500.000 euros o mas. En obras mas pequenas acredita la solvencia,
+    pero no es la unica via. En servicios, suministros y demas contratos no es exigible.
+    """
+    fact = {"required": True, "codes": [{"group": "I", "subgroup": "5", "category": "1"}], "quote": CLASS_PAGE.rstrip(".")}
+    tender = {"id": "X", "budget_eur": budget, "contract_nature": nature}
+    got = check({"classification": fact}, tender=tender, pages=[CLASS_PAGE])["classification"]
+    assert got["required"] is required
+    assert got["codes"] == [{"group": "I", "subgroup": "5", "category": "1"}]
+
+
+@pytest.mark.parametrize("page, kept", [
+    # Visto en PLACSP-AG-21030487: la IA contesto "no se exige" con esta frase general
+    ("Que disposa de la classificació corresponent, si s'escau.", False),
+    ("Que dispone de la clasificación correspondiente, en su caso.", False),
+    ("La classificació no és exigible, perquè el valor estimat és inferior a 500.000 euros.", True),
+    ("Clasificación, en su caso: Grupo I, Subgrupo 5, Categoría 1.", True),
+])
+def test_a_general_sentence_without_a_code_says_nothing_about_the_classification(page, kept):
+    codes = [{"group": "I", "subgroup": "5", "category": "1"}]
+    facts = check({"classification": {"required": False, "codes": codes, "quote": page.rstrip(".")}}, pages=[page])
+    assert ("classification" in facts) is kept and facts["dropped"] == (0 if kept else 1)

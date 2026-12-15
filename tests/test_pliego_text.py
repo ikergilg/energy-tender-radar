@@ -165,3 +165,14 @@ def test_catalan_and_galician_pliegos_also_match():
 def test_passage_text_is_on_one_line():
     passages = select_passages(["Solvencia técnica:\n\nrelación de   obras\nde 80.000 euros"])
     assert passages[0]["text"] == "Solvencia técnica: relación de obras de 80.000 euros"
+
+
+@pytest.mark.parametrize("sentence", [
+    "Es recomana fer les visites a les instal·lacions abans de presentar l'oferta.",
+    "Relació dels principals serveis executats en els tres darrers anys.",
+    "Relació d'obres executades en els cinc darrers anys, avalada per certificats.",
+    "Compromís d'adscripció de mitjans personals i materials a l'execució del contracte.",
+])
+def test_the_sections_of_a_pliego_in_catalan_are_found(sentence):
+    passages = select_passages(["Text general del plec. " * 5, sentence])
+    assert [passage["page"] for passage in passages] == [2]

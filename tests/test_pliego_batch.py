@@ -3,6 +3,8 @@ Tests de la tanda diaria de lectura de pliegos: que licitaciones se eligen,
 en que orden, y que se guarda en cada caso. No hay red ni IA: la descarga y
 el lector son falsos.
 """
+from datetime import datetime, timezone
+
 import pytest
 
 import radar.processing.database as db
@@ -10,7 +12,7 @@ from pdf_helper import make_pdf
 from radar.ai_layer.extractor import PROMPT_VERSION, DailyQuotaExceeded
 from radar.pliegos.batch import annex_document, pcap_document, pliego_candidates, read_batch
 from radar.pliegos.fetch import DownloadError
-from radar.pliegos.reader import PLIEGO_PROMPT_VERSION
+from radar.pliegos.reader import PLIEGO_PROMPT_VERSION, STILL_VALID_VERSIONS
 from radar.scoring.profiles import load_profiles
 
 TODAY = "2026-12-03"
@@ -96,6 +98,15 @@ def test_a_tender_already_read_with_this_prompt_is_not_a_candidate():
     assert ids(candidates()) == ["PLACSP-2"]
 
 
+def test_a_reading_from_an_older_version_that_is_still_valid_is_not_repeated():
+    """p3 solo anade las frases en catalan: lo leido con p2 vale, y repetirlo gastaria una semana de cuota."""
+    assert PLIEGO_PROMPT_VERSION == "p3" and STILL_VALID_VERSIONS == ("p2",)
+    add_tender("PLACSP-1")
+    db.save_pliego_readings([{"tender_id": "PLACSP-1", "prompt_version": "p2",
+                              "status": "ok", "facts": {}, "read_at": "2026-12-02T08:00:00+00:00"}])
+    assert candidates() == []
+
+
 def test_a_reading_from_an_older_prompt_does_not_count():
     add_tender("PLACSP-1")
     db.save_pliego_readings([{"tender_id": "PLACSP-1", "prompt_version": "p0",
@@ -158,8 +169,12 @@ def reader(answers=None, seen=None):
     return read
 
 
-def run(max_items=5, download=None, read=None, saved=None):
-    return read_batch(candidates(), max_items=max_items, client=object(), delay_seconds=0,
+NIGHT = datetime(2026, 12, 3, 20, 0, tzinfo=timezone.utc)
+MIDDAY = datetime(2026, 12, 3, 12, 0, tzinfo=timezone.utc)
+
+
+def run(max_items=5, download=None, read=None, saved=None, now=NIGHT):
+    return read_batch(candidates(), max_items=max_items, client=object(), delay_seconds=0, now=lambda: now,
                       download=download or downloader(), read=read or reader(),
                       on_reading=saved.append if saved is not None else None)
 
@@ -364,3 +379,27 @@ def test_the_annex_of_a_scanned_pliego_is_not_downloaded():
     urls = []
     rows, _ = run(download=downloader({PCAP.format("PLACSP-1"): make_pdf([""])}, seen=urls))
     assert rows[0]["status"] == "no_text" and urls == [PCAP.format("PLACSP-1")]
+
+
+# --- Plataformas autonomicas ---
+
+def catalan_terms(tender_id):
+    return {"documents": [{"kind": "pcap", "name": "PCAP.pdf",
+                           "url": f"https://contractaciopublica.cat/portal-api/descarrega-document/{tender_id}/A1"}]}
+
+
+def test_a_pliego_in_the_catalan_platform_is_a_candidate_and_is_read():
+    add_tender("PLACSP-AG-1", terms=catalan_terms("1"))
+    rows, errors = run()
+    assert [row["tender_id"] for row in rows] == ["PLACSP-AG-1"] and errors == []
+
+
+def test_outside_the_visiting_hours_the_pliego_waits_and_the_next_one_is_read():
+    """No es un fallo: no se pide nada a la plataforma, no hay aviso, y otro dia se lee."""
+    add_tender("PLACSP-AG-1", terms=catalan_terms("1"), deadline="2027-01-10")
+    add_tender("PLACSP-2", deadline="2027-01-20")
+    seen = []
+    rows, errors = run(now=MIDDAY, download=downloader(seen=seen))
+    assert [row["tender_id"] for row in rows] == ["PLACSP-2"] and errors == []
+    assert seen == [PCAP.format("PLACSP-2")]
+    assert ids(candidates())[0] == "PLACSP-AG-1"

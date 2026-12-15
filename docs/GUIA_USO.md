@@ -48,6 +48,9 @@ Tiene seis páginas. Cinco están en el menú de arriba. La del perfil propio se
     clasificación, visita y otros requisitos. Cada dato lleva la frase del
     pliego, su página y un enlace al documento. Comprueba la frase antes de
     decidir. Si el pliego aún no se ha leído, o es un escaneado, la ficha lo dice.
+    También lo dice si el pliego está en una plataforma que el radar no lee,
+    como la de Madrid. Si el pliego pide un múltiplo del "valor anual medio", la
+    ficha no da una cifra en euros: el anuncio no publica el valor de un año.
     Si la licitación publica el anexo del pliego ("Anexo I", "cuadro de
     características"), la IA lo lee también, y el dato dice "Anexo del pliego"
     y enlaza al anexo. Si el pliego dice que no se exige solvencia, la ficha
@@ -73,6 +76,8 @@ el tema claro u oscuro.
       están en plazo y oculta las que están también en TED.
    4. Lee con IA unos pocos pliegos de PLACSP (5 por defecto): los de las
       licitaciones que encajan con algún perfil, y primero la que cierra antes.
+      Los pliegos de la plataforma catalana solo se descargan de 18:00 a 07:00
+      (UTC), como pide su `robots.txt`. Fuera de esas horas esperan.
    5. Extrae con IA los hechos de las que aún no los tienen, por orden de
       prioridad y con la cuota repartida por turnos entre las dos fuentes.
 
