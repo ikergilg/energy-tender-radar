@@ -717,3 +717,10 @@ actualiza al cerrar cada fase.
 - **Alternativas descartadas.** Ocultar por procedimiento y título sin mirar la marca: hay un caso real (Morón de la Frontera, 824847-2026 y 826861-2026) con dos plazos y sin marca, y no se sabe cuál vale; se enseñan los dos. Quedarse con el plazo más largo: es una suposición, y la marca de TED es un dato.
 - **Límite.** Si la corrección adelanta el plazo, el anuncio nuevo vence antes, sale de la descarga y el antiguo puede volver a verse unos días. En los 63 procedimientos con marca no hay ningún caso. Quien guardó el anuncio antiguo en su navegador conserva su copia, con el plazo antiguo.
 - **Cuándo cambiaría.** Si TED retira de la búsqueda los anuncios corregidos.
+
+## 113. La ficha empieza por importe, plazo y organismo; la portada, por las licitaciones
+
+- **Motivo.** Una crítica de diseño (17/12/2026) midió la página a 1440 × 900. En la portada no se veía ninguna licitación sin bajar. En la ficha, los títulos de sección medían 12 px, menos que el texto, y "¿Puedes presentarte?" empezaba en el píxel 912, detrás de una tabla con datos repetidos o "no informado".
+- **Qué hace.** En la portada, las mejores licitaciones van antes que las cifras, y el botón lleva al lado cuántas cierran en 7 días. En la ficha, primero van el resumen (con su aviso de que es de la IA), el importe, el plazo y el organismo; después "¿Puedes presentarte?" y el pliego; la tabla completa queda plegada al final. El plazo corto tiene un color propio: el verde queda para lo que encaja. En el móvil, al bajar queda solo el menú.
+- **Alternativa descartada.** Hacer el radar más pequeño o bajarlo: es la imagen del producto. Se queda igual, con los rótulos más grandes.
+- **Cuándo cambiaría.** Si alguien que usa la página busca en la tabla plegada un dato que debería estar arriba.

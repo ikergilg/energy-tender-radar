@@ -527,3 +527,23 @@ def test_a_reading_whose_facts_all_failed_the_check_does_not_say_it_found_nothin
         assert "readingAllDropped" in i18n()[lang]["ui"]
     section = js_function("readingSection")
     assert section.index('"readingAllDropped"') < section.index('stateBox("readingEmpty")')
+
+
+def test_the_sheet_opens_with_amount_deadline_and_authority_and_folds_the_full_table():
+    sheet = js_function("viewTender")
+    order = [sheet.index(piece) for piece in (
+        't("summary")', 'key("amount"', 'key("deadline"', 'key("authority"', "bidSection(tender)",
+        "readingSection(tender)", "termsSection(tender)", 'class: "alldata"', 'class: "facts"')]
+    assert order == sorted(order)
+
+
+def test_the_home_shows_the_best_tenders_before_the_totals():
+    home = js_function("viewHome")
+    assert home.index('t("topTitle")') < home.index('class: "kpis rise"') < home.index('t("criteriaTitle")')
+
+
+def test_days_are_written_with_the_right_number():
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert "{n}" in ui["daysLeft"] and "{n}" not in ui["dayLeft"] + ui["closesToday"]
+        assert ui["soonOne"] != ui["soonMany"]
