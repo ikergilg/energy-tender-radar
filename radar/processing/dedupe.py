@@ -86,10 +86,14 @@ def ted_twins(placsp_rows: list[dict], ted_rows: list[dict]) -> dict[str, str]:
     Cada fila de PLACSP que es la misma licitacion que una fila de TED, con el
     id de esa fila de TED: {id de PLACSP: id de TED}.
     Cada fila necesita: id, title, deadline, procedure_id y country.
-    Si TED tiene varios anuncios de la misma licitacion, vale el mas nuevo.
+    Si TED tiene varios anuncios de la misma licitacion, vale el que da el mismo
+    plazo que PLACSP; si ninguno lo da, el mas nuevo.
     """
     ted_rows = sorted(ted_rows, key=lambda row: _publication_order(row["id"]))
-    procedures = {row["procedure_id"]: row["id"] for row in ted_rows if row.get("procedure_id")}
+    procedures: dict[str, list[dict]] = {}
+    for row in ted_rows:
+        if row.get("procedure_id"):
+            procedures.setdefault(row["procedure_id"], []).append(row)
     # Titulos de TED en Espana, agrupados por dia de plazo, con el id de su fila
     titles_by_deadline: dict[str, list[tuple[str, str]]] = {}
     for row in ted_rows:
@@ -100,11 +104,14 @@ def ted_twins(placsp_rows: list[dict], ted_rows: list[dict]) -> dict[str, str]:
 
     twins = {}
     for row in placsp_rows:
-        if row.get("procedure_id") and row["procedure_id"] in procedures:
-            twins[row["id"]] = procedures[row["procedure_id"]]
+        deadline = (row.get("deadline") or "")[:10]
+        notices = procedures.get(row.get("procedure_id") or "")
+        if notices:
+            same_deadline = [n for n in notices if (n.get("deadline") or "")[:10] == deadline]
+            twins[row["id"]] = (same_deadline or notices)[-1]["id"]
             continue
         title = _normalize(row.get("title"))
-        candidates = titles_by_deadline.get((row.get("deadline") or "")[:10], [])
+        candidates = titles_by_deadline.get(deadline, [])
         match = next((ted_id for other, ted_id in reversed(candidates) if _same_title(title, other)), None)
         if match:
             twins[row["id"]] = match

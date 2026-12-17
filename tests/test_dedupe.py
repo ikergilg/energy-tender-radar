@@ -107,3 +107,11 @@ def test_another_title_or_another_procedure_is_not_a_correction_of_the_same_noti
     assert superseded_notices([notice("1-2026"), notice("2-2026", "1-2026", title="Otro lote")]) == {}
     assert superseded_notices([notice("1-2026"), notice("2-2026", "1-2026", procedure_id="otro")]) == {}
     assert superseded_notices([notice("1-2026", procedure_id=""), notice("2-2026", "1-2026", procedure_id="")]) == {}
+
+
+def test_between_two_ted_notices_the_twin_is_the_one_with_the_same_deadline():
+    # Moron de la Frontera: TED tiene dos anuncios sin marca y PLACSP da el plazo del primero
+    teds = [ted("824847-2026", procedure_id=UUID, deadline="2027-01-04"),
+            ted("826861-2026", procedure_id=UUID, deadline="2026-12-29")]
+    assert ted_twins([placsp(procedure_id=UUID, deadline="2027-01-04")], teds) == {"PLACSP-1": "824847-2026"}
+    assert ted_twins([placsp(procedure_id=UUID, deadline="2027-02-01")], teds) == {"PLACSP-1": "826861-2026"}
