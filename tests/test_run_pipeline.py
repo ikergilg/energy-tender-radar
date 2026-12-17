@@ -2,6 +2,7 @@
 Tests del orquestador: orden de las fases, estado final de la ejecucion
 y que licitaciones se envian a la IA. No llaman a TED, al BCE ni a Groq.
 """
+import json
 import pytest
 
 import radar.pipeline as rp
@@ -422,7 +423,8 @@ def test_a_placsp_tender_that_ted_also_gave_us_is_hidden_as_a_duplicate(monkeypa
     ted = [{"id": "776749-2026", "title": "Spain – Natural gas – Suministro de Biometano", "country": "ESP",
             "form_type": "competition", "source": "TED-Europa", "procedure_id": "uuid-1",
             "deadline": "2999-01-01"}]
-    placsp = [{**PLACSP_ROWS[0], "id": "PLACSP-1", "procedure_id": "uuid-1"},
+    terms = {"documents": [{"kind": "pcap", "name": "PCAP.pdf", "url": PCAP_URL}]}
+    placsp = [{**PLACSP_ROWS[0], "id": "PLACSP-1", "procedure_id": "uuid-1", "terms": terms},
               {**PLACSP_ROWS[0], "id": "PLACSP-2", "procedure_id": "uuid-que-ted-no-nos-ha-dado"}]
     monkeypatch.setattr(rp, "TedFetcher", fetcher_returning(ted))
     monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(placsp))
@@ -431,6 +433,8 @@ def test_a_placsp_tender_that_ted_also_gave_us_is_hidden_as_a_duplicate(monkeypa
     rp.run_pipeline()
     forms = {row["id"]: row["form_type"] for row in db.query_tenders()}
     assert forms == {"776749-2026": "competition", "PLACSP-1": "duplicate", "PLACSP-2": "competition"}
+    # TED no publica el pliego: la fila de TED se queda con el de su gemela de PLACSP
+    assert json.loads({row["id"]: row["terms"] for row in db.query_tenders()}["776749-2026"]) == terms
     # El duplicado no gasta cuota de IA
     assert sorted(seen) == ["776749-2026", "PLACSP-2"]
 

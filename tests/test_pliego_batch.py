@@ -78,14 +78,17 @@ def test_without_an_administrative_document_on_the_platform_there_is_nothing_to_
 
 # --- Que licitaciones se leen ---
 
-def test_candidates_are_open_placsp_tenders_with_their_document():
+def test_candidates_are_open_tenders_with_their_document():
     add_tender("PLACSP-1")
+    # Una fila de TED tiene pliego si lo heredo de su gemela de PLACSP
     add_tender("TED-1", source="TED-Europa")
+    add_tender("TED-sin-doc", source="TED-Europa", terms=None)
     add_tender("PLACSP-sin-doc", terms=None)
     add_tender("PLACSP-vencida", deadline="2026-12-01")
     add_tender("PLACSP-cerrada", form_type="closed")
+    add_tender("PLACSP-duplicada", form_type="duplicate")
     rows = candidates()
-    assert ids(rows) == ["PLACSP-1"]
+    assert ids(rows) == ["PLACSP-1", "TED-1"]
     assert rows[0]["pcap"]["url"] == PCAP.format("PLACSP-1")
     assert rows[0]["title"] and rows[0]["budget_eur"] == 300_000.0
 

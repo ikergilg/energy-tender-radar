@@ -28,7 +28,6 @@ from groq import Groq
 from loguru import logger
 
 from radar.ai_layer.extractor import PROMPT_VERSION, DailyQuotaExceeded
-from radar.ingestion.placsp_fetcher import SOURCE as PLACSP
 from radar.pliegos.fetch import DownloadError, allowed, download_pliego, open_now
 from radar.pliegos.reader import PLIEGO_PROMPT_VERSION, STILL_VALID_VERSIONS, read_pliego
 from radar.pliegos.text import has_text, pdf_pages
@@ -96,7 +95,7 @@ def _terms(raw) -> dict:
 
 def pliego_candidates(today: str, profiles: Iterable[Profile]) -> list[dict]:
     """
-    Licitaciones abiertas de PLACSP con pliego administrativo y sin leer con
+    Licitaciones abiertas con pliego administrativo y sin leer con
     una version que valga. Cada fila lleva en "pcap" el documento que se lee.
 
     Orden (ver _reading_order): las que encajan con algun perfil, la que
@@ -108,7 +107,8 @@ def pliego_candidates(today: str, profiles: Iterable[Profile]) -> list[dict]:
                          for version in (PLIEGO_PROMPT_VERSION, *STILL_VALID_VERSIONS)))
     rows = []
     for tender in open_tenders_with_extraction(PROMPT_VERSION, today):
-        if tender.get("source") != PLACSP or tender["id"] in done:
+        # Una fila de TED tiene pliego si lo heredo de su gemela de PLACSP (ver dedupe)
+        if tender["id"] in done:
             continue
         terms = _terms(tender.get("terms"))
         document = pcap_document(terms)

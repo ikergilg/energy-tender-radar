@@ -2,7 +2,7 @@
 Tests de la regla de duplicados entre PLACSP y TED. Es una funcion pura:
 recibe filas y devuelve los ids de PLACSP que sobran. Sin red ni base de datos.
 """
-from radar.processing.dedupe import ted_duplicates
+from radar.processing.dedupe import ted_duplicates, ted_twins
 
 UUID = "3087d549-becd-4d8d-8282-ab0c6b2e8a0a"
 LONG_TITLE = "Servicio de mantenimiento integral del alumbrado público y de las instalaciones eléctricas"
@@ -69,3 +69,12 @@ def test_ted_title_without_the_three_parts_is_compared_whole():
 def test_each_duplicate_is_reported_once_and_in_order():
     rows = [placsp("PLACSP-2", procedure_id=UUID), placsp("PLACSP-1"), placsp("PLACSP-3", title="Otra obra distinta de todo lo demas, bien larga")]
     assert ted_duplicates(rows, [ted(procedure_id=UUID)]) == ["PLACSP-1", "PLACSP-2"]
+
+
+def test_each_duplicate_comes_with_the_id_of_its_ted_row():
+    # La fila de TED recibe el pliego de su gemela de PLACSP: hace falta saber cual es
+    rows = [placsp("PLACSP-1", procedure_id=UUID), placsp("PLACSP-2", title=LONG_TITLE + " de Sant Joan"),
+            placsp("PLACSP-3", title="Otra licitacion distinta de todas las de TED")]
+    teds = [ted("111-2026", procedure_id=UUID, title="Spain – Gas – Otra cosa"), ted("222-2026")]
+    assert ted_twins(rows, teds) == {"PLACSP-1": "111-2026", "PLACSP-2": "222-2026"}
+    assert ted_duplicates(rows, teds) == ["PLACSP-1", "PLACSP-2"]

@@ -2,6 +2,7 @@
 Tests del modulo de base de datos: guardado de licitaciones sin perder datos
 y migracion de bases creadas por versiones anteriores.
 """
+import json
 import sqlite3
 
 import pytest
@@ -348,3 +349,35 @@ def test_close_tenders_can_mark_duplicates():
 def test_tenders_by_source_returns_only_that_source():
     insert_tenders([_tender("PLACSP-1", source="PLACSP"), _tender("1-2026", source="TED-Europa")])
     assert [row["id"] for row in db.tenders_by_source("PLACSP")] == ["PLACSP-1"]
+
+
+TWIN_TERMS = {"documents": [{"kind": "pcap", "name": "PCAP.pdf",
+                             "url": "https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?x=1"}]}
+
+
+def test_a_ted_row_takes_the_terms_of_its_placsp_twin():
+    insert_tenders([
+        _tender("PLACSP-1", source="PLACSP", form_type="duplicate", terms=TWIN_TERMS),
+        _tender("PLACSP-2", source="PLACSP", form_type="duplicate"),
+        _tender("TED-1", source="TED-Europa"), _tender("TED-2", source="TED-Europa"),
+    ])
+    # Una gemela sin condiciones no borra nada; un id que no existe no cuenta
+    assert db.adopt_twin_terms({"PLACSP-1": "TED-1", "PLACSP-2": "TED-2", "PLACSP-9": "TED-1"}) == 1
+    terms = {row["id"]: row["terms"] for row in query_tenders()}
+    assert json.loads(terms["TED-1"]) == TWIN_TERMS
+    assert terms["TED-2"] is None
+
+
+def test_terms_only_go_from_a_placsp_row_to_a_ted_row():
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", terms=TWIN_TERMS),
+                    _tender("PLACSP-2", source="PLACSP")])
+    assert db.adopt_twin_terms({"PLACSP-1": "PLACSP-2"}) == 0
+    assert {row["id"]: row["terms"] for row in query_tenders()}["PLACSP-2"] is None
+
+
+def test_a_new_ted_download_keeps_the_terms_of_the_twin():
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", terms=TWIN_TERMS), _tender("TED-1", source="TED-Europa")])
+    db.adopt_twin_terms({"PLACSP-1": "TED-1"})
+    # TED se descarga entero cada dia, sin condiciones: no deben perderse
+    insert_tenders([_tender("TED-1", source="TED-Europa", title="Titulo nuevo")])
+    assert json.loads({row["id"]: row["terms"] for row in query_tenders()}["TED-1"]) == TWIN_TERMS

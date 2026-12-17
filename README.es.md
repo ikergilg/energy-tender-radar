@@ -421,7 +421,9 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
   umbral está en TED y en PLACSP. El radar se queda con la fila de TED y oculta
   la de PLACSP, por el identificador del procedimiento en TED o por título y
   plazo. PLACSP publica uno o dos días antes: durante ese tiempo la licitación
-  se ve como fila de PLACSP.
+  se ve como fila de PLACSP. Antes de ocultarla, sus condiciones y sus
+  documentos pasan a la fila de TED, que así puede tener el pliego leído.
+  Las licitaciones ocultadas antes de este cambio no lo tienen.
 - **Perfiles de ejemplo.** Los tres perfiles son ilustrativos. Ninguna empresa
   real los ha validado.
 - **Cuota gratuita de IA.** Unas 120 extracciones al día con el prompt actual

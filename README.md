@@ -420,7 +420,9 @@ change. Some of them:
   is in TED and in PLACSP. The radar keeps the TED row and hides the PLACSP
   one, by the TED procedure identifier or by title and deadline. PLACSP
   publishes one or two days earlier, so for that time the tender shows as a
-  PLACSP row.
+  PLACSP row. Before the PLACSP row is hidden, its terms and documents move to
+  the TED row, so the TED row can get its specification read. Tenders hidden
+  before this change do not have it.
 - **Example profiles.** The three profiles are illustrative. No real company
   has validated them.
 - **Free LLM tier.** About 120 extractions per day with the current prompt

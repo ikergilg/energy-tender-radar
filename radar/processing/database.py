@@ -336,6 +336,28 @@ def close_tenders(ids: list[str], source: str = "PLACSP", form_type: str = "clos
     return closed
 
 
+def adopt_twin_terms(twins: dict[str, str]) -> int:
+    """
+    Copia las condiciones del pliego (terms) de cada fila de PLACSP a su
+    gemela de TED: {id de PLACSP: id de TED}. TED no publica el pliego.
+    Una fila de PLACSP sin condiciones no borra las que ya tenga la de TED.
+    Devuelve cuantas filas de TED reciben condiciones.
+    """
+    conn = get_connection()
+    adopted = 0
+    for placsp_id, ted_id in twins.items():
+        cursor = conn.execute(
+            "UPDATE tenders SET terms = (SELECT terms FROM tenders WHERE id = ? AND source = 'PLACSP') "
+            "WHERE id = ? AND source != 'PLACSP' "
+            "AND (SELECT terms FROM tenders WHERE id = ? AND source = 'PLACSP') IS NOT NULL",
+            (placsp_id, ted_id, placsp_id),
+        )
+        adopted += cursor.rowcount
+    conn.commit()
+    conn.close()
+    return adopted
+
+
 def tenders_by_source(source: str) -> list[dict]:
     """Los datos de las licitaciones de una fuente que hacen falta para buscar duplicados."""
     conn = get_connection()

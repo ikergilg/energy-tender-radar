@@ -11,6 +11,10 @@ se envio a TED: en una comprobacion con datos reales (2026-12-02), 2 de 5
 licitaciones marcadas asi no estaban en nuestra descarga de TED, y ocultarlas
 las habria dejado fuera del radar.
 
+TED no publica el pliego. La fila de PLACSP si: antes de ocultarla, sus
+condiciones (documentos, criterios, garantias) pasan a la fila de TED. Por eso
+ted_twins dice, de cada duplicado, cual es su fila de TED.
+
 Dos formas de reconocer la misma licitacion:
   1. El identificador del procedimiento en TED. PLACSP lo da en la marca
      UUID schemeName="TED" y TED en su campo procedure-identifier. Es exacto.
@@ -48,26 +52,34 @@ def _same_title(a: str, b: str) -> bool:
     return a.startswith(b) or b.startswith(a)
 
 
-def ted_duplicates(placsp_rows: list[dict], ted_rows: list[dict]) -> list[str]:
+def ted_twins(placsp_rows: list[dict], ted_rows: list[dict]) -> dict[str, str]:
     """
-    Ids de las filas de PLACSP que son la misma licitacion que una fila de TED.
+    Cada fila de PLACSP que es la misma licitacion que una fila de TED, con el
+    id de esa fila de TED: {id de PLACSP: id de TED}.
     Cada fila necesita: id, title, deadline, procedure_id y country.
     """
-    procedures = {row["procedure_id"] for row in ted_rows if row.get("procedure_id")}
-    # Titulos de TED en Espana, agrupados por dia de plazo
-    titles_by_deadline: dict[str, list[str]] = {}
+    procedures = {row["procedure_id"]: row["id"] for row in ted_rows if row.get("procedure_id")}
+    # Titulos de TED en Espana, agrupados por dia de plazo, con el id de su fila
+    titles_by_deadline: dict[str, list[tuple[str, str]]] = {}
     for row in ted_rows:
         deadline = (row.get("deadline") or "")[:10]
         if row.get("country") == "Spain" and deadline:
-            titles_by_deadline.setdefault(deadline, []).append(_normalize(_ted_object(row.get("title"))))
+            titles_by_deadline.setdefault(deadline, []).append(
+                (_normalize(_ted_object(row.get("title"))), row["id"]))
 
-    duplicates = []
+    twins = {}
     for row in placsp_rows:
         if row.get("procedure_id") and row["procedure_id"] in procedures:
-            duplicates.append(row["id"])
+            twins[row["id"]] = procedures[row["procedure_id"]]
             continue
         title = _normalize(row.get("title"))
         candidates = titles_by_deadline.get((row.get("deadline") or "")[:10], [])
-        if any(_same_title(title, other) for other in candidates):
-            duplicates.append(row["id"])
-    return sorted(duplicates)
+        match = next((ted_id for other, ted_id in candidates if _same_title(title, other)), None)
+        if match:
+            twins[row["id"]] = match
+    return twins
+
+
+def ted_duplicates(placsp_rows: list[dict], ted_rows: list[dict]) -> list[str]:
+    """Ids de las filas de PLACSP que son la misma licitacion que una fila de TED, en orden."""
+    return sorted(ted_twins(placsp_rows, ted_rows))
