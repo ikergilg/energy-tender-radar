@@ -518,3 +518,12 @@ def test_the_home_button_opens_the_tenders_it_counts():
     assert 'openLabel("candidates")' in hero
     assert "counts.fit + counts.review" in hero
     assert "seeScored" not in hero
+
+
+def test_a_reading_whose_facts_all_failed_the_check_does_not_say_it_found_nothing():
+    # Murcia, 16/12/2026: la IA dio tres datos y ninguno paso la comprobacion.
+    # "No encontro requisitos" seria falso: la pagina lo dice de otra forma.
+    for lang in LANGUAGES:
+        assert "readingAllDropped" in i18n()[lang]["ui"]
+    section = js_function("readingSection")
+    assert section.index('"readingAllDropped"') < section.index('stateBox("readingEmpty")')

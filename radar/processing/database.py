@@ -342,6 +342,10 @@ def adopt_twin_terms(twins: dict[str, str]) -> int:
     gemela de TED: {id de PLACSP: id de TED}. TED no publica el pliego.
     Una fila de PLACSP sin condiciones no borra las que ya tenga la de TED.
     Devuelve cuantas filas de TED reciben condiciones.
+
+    PLACSP publica uno o dos dias antes que TED: el pliego pudo leerse ya con
+    el id de PLACSP. Esas lecturas pasan tambien a la fila de TED, si ella no
+    tiene ninguna: asi no se gasta cuota en leer otra vez el mismo pliego.
     """
     conn = get_connection()
     adopted = 0
@@ -353,6 +357,14 @@ def adopt_twin_terms(twins: dict[str, str]) -> int:
             (placsp_id, ted_id, placsp_id),
         )
         adopted += cursor.rowcount
+        conn.execute(
+            f"INSERT INTO pliego_readings ({', '.join(PLIEGO_COLUMNS)}) "
+            f"SELECT ?, {', '.join(PLIEGO_COLUMNS[1:])} FROM pliego_readings r "
+            "WHERE r.tender_id = ? "
+            "AND EXISTS (SELECT 1 FROM tenders WHERE id = ? AND source != 'PLACSP') "
+            "AND NOT EXISTS (SELECT 1 FROM pliego_readings WHERE tender_id = ?)",
+            (ted_id, placsp_id, ted_id, ted_id),
+        )
     conn.commit()
     conn.close()
     return adopted

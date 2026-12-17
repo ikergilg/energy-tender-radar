@@ -381,3 +381,26 @@ def test_a_new_ted_download_keeps_the_terms_of_the_twin():
     # TED se descarga entero cada dia, sin condiciones: no deben perderse
     insert_tenders([_tender("TED-1", source="TED-Europa", title="Titulo nuevo")])
     assert json.loads({row["id"]: row["terms"] for row in query_tenders()}["TED-1"]) == TWIN_TERMS
+
+
+def _reading(tender_id, read_at="2026-12-15T10:00:00+00:00"):
+    return {"tender_id": tender_id, "prompt_version": "p3", "model": "m", "status": "ok",
+            "doc_name": "PCAP.pdf", "doc_url": TWIN_TERMS["documents"][0]["url"], "pages": 20,
+            "facts": {"annual_turnover": {"eur": 100000}}, "read_at": read_at}
+
+
+def test_a_ted_row_takes_the_pliego_reading_of_its_placsp_twin():
+    # PLACSP publica antes que TED: el pliego pudo leerse con el id de PLACSP.
+    # Al ocultar esa fila, la lectura pasa a la de TED y no se gasta cuota otra vez.
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", terms=TWIN_TERMS), _tender("TED-1", source="TED-Europa")])
+    db.save_pliego_readings([_reading("PLACSP-1")])
+    db.adopt_twin_terms({"PLACSP-1": "TED-1"})
+    reading = db.latest_pliego_readings()["TED-1"]
+    assert reading["facts"] == {"annual_turnover": {"eur": 100000}} and reading["prompt_version"] == "p3"
+
+
+def test_a_reading_of_the_ted_row_is_never_replaced_by_the_one_of_its_twin():
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", terms=TWIN_TERMS), _tender("TED-1", source="TED-Europa")])
+    db.save_pliego_readings([_reading("PLACSP-1"), {**_reading("TED-1", "2026-12-16T10:00:00+00:00"), "facts": {}}])
+    db.adopt_twin_terms({"PLACSP-1": "TED-1"})
+    assert db.latest_pliego_readings()["TED-1"]["facts"] == {}

@@ -820,6 +820,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "readingMeta": "Leído el {date} con {model}. {pages} páginas.",
    "readingDropped": "La IA dio {n} datos más que no se enseñan: no pasaron la comprobación.",
    "readingEmpty": "La IA leyó el pliego y no encontró en él requisitos claros de solvencia, clasificación ni visita.",
+   "readingAllDropped": "La IA leyó el pliego y dio {n} datos, pero ninguno pasó la comprobación: no se enseñan. Ábrelo con el enlace de los documentos.",
    "readingNoPassages": "El pliego no tiene apartados de solvencia, clasificación ni visita que se puedan localizar.",
    "readingNoText": "El pliego es un PDF escaneado: no tiene texto que se pueda leer.",
    "readingUnreadable": "El pliego no es un PDF o no se puede abrir.",
@@ -1192,6 +1193,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "readingMeta": "Read on {date} with {model}. {pages} pages.",
    "readingDropped": "The AI gave {n} more facts that are not shown: they did not pass the check.",
    "readingEmpty": "The AI read the document and found no clear solvency, classification or site-visit requirements in it.",
+   "readingAllDropped": "The AI read the document and gave {n} facts, but none passed the check, so none are shown. Open it with the link in the documents.",
    "readingNoPassages": "The document has no solvency, classification or site-visit sections that can be located.",
    "readingNoText": "The document is a scanned PDF: it has no text to read.",
    "readingUnreadable": "The document is not a PDF or cannot be opened.",
@@ -1564,6 +1566,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "readingMeta": "Llegit el {date} amb {model}. {pages} pàgines.",
    "readingDropped": "La IA va donar {n} dades més que no s'ensenyen: no van passar la comprovació.",
    "readingEmpty": "La IA va llegir el plec i no hi va trobar requisits clars de solvència, classificació ni visita.",
+   "readingAllDropped": "La IA va llegir el plec i va donar {n} dades, però cap no va passar la comprovació: no s'ensenyen. Obre'l amb l'enllaç dels documents.",
    "readingNoPassages": "El plec no té apartats de solvència, classificació ni visita que es puguin localitzar.",
    "readingNoText": "El plec és un PDF escanejat: no té text que es pugui llegir.",
    "readingUnreadable": "El plec no és un PDF o no es pot obrir.",
@@ -3397,7 +3400,14 @@ function readingSection(tender) {
   if (reading.status === "unreadable") return stateBox("readingUnreadable");
   if (reading.status === "no_passages") return stateBox("readingNoPassages");
   const facts = readingFacts(tender);
-  if (!facts) return stateBox("readingEmpty");
+  if (!facts) {
+    /* La IA dio datos y ninguno paso la comprobacion: no es lo mismo que no encontrar nada */
+    const dropped = reading.facts && isNumber(reading.facts.dropped) ? reading.facts.dropped : 0;
+    if (dropped > 0) {
+      return head.concat([el("p", { class: "reading-state rise", style: { "--i": 5 }, text: t("readingAllDropped", { n: dropped }) })]);
+    }
+    return stateBox("readingEmpty");
+  }
 
   const docUrl = safeUrl(reading.doc_url);
   const annexUrl = facts.annex && typeof facts.annex === "object" ? safeUrl(facts.annex.url) : "#";
