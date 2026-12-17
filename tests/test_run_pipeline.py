@@ -2,6 +2,7 @@
 Tests del orquestador: orden de las fases, estado final de la ejecucion
 y que licitaciones se envian a la IA. No llaman a TED, al BCE ni a Groq.
 """
+import json
 import pytest
 
 import radar.pipeline as rp
@@ -422,7 +423,8 @@ def test_a_placsp_tender_that_ted_also_gave_us_is_hidden_as_a_duplicate(monkeypa
     ted = [{"id": "776749-2026", "title": "Spain – Natural gas – Suministro de Biometano", "country": "ESP",
             "form_type": "competition", "source": "TED-Europa", "procedure_id": "uuid-1",
             "deadline": "2999-01-01"}]
-    placsp = [{**PLACSP_ROWS[0], "id": "PLACSP-1", "procedure_id": "uuid-1"},
+    terms = {"documents": [{"kind": "pcap", "name": "PCAP.pdf", "url": PCAP_URL}]}
+    placsp = [{**PLACSP_ROWS[0], "id": "PLACSP-1", "procedure_id": "uuid-1", "terms": terms},
               {**PLACSP_ROWS[0], "id": "PLACSP-2", "procedure_id": "uuid-que-ted-no-nos-ha-dado"}]
     monkeypatch.setattr(rp, "TedFetcher", fetcher_returning(ted))
     monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(placsp))
@@ -431,6 +433,8 @@ def test_a_placsp_tender_that_ted_also_gave_us_is_hidden_as_a_duplicate(monkeypa
     rp.run_pipeline()
     forms = {row["id"]: row["form_type"] for row in db.query_tenders()}
     assert forms == {"776749-2026": "competition", "PLACSP-1": "duplicate", "PLACSP-2": "competition"}
+    # TED no publica el pliego: la fila de TED se queda con el de su gemela de PLACSP
+    assert json.loads({row["id"]: row["terms"] for row in db.query_tenders()}["776749-2026"]) == terms
     # El duplicado no gasta cuota de IA
     assert sorted(seen) == ["776749-2026", "PLACSP-2"]
 
@@ -523,3 +527,23 @@ def test_a_download_date_from_before_the_terms_is_not_used(monkeypatch):
     monkeypatch.setattr(rp, "extract_batch", fake_extraction())
     rp.run_pipeline()
     assert calls[1] == ("fetch", {})
+
+
+def test_a_corrected_ted_notice_hides_the_old_one_and_keeps_its_pliego(monkeypatch):
+    def notice(tender_id, deadline, corrects=""):
+        return {"id": tender_id, "title": "Spain – Natural gas – Suministro", "country": "ESP",
+                "form_type": "competition", "source": "TED-Europa", "procedure_id": "uuid-9",
+                "deadline": deadline, "corrects": corrects}
+    terms = {"documents": [{"kind": "pcap", "name": "PCAP.pdf", "url": PCAP_URL}]}
+    db.init_database()
+    # Ayer: el anuncio antiguo ya tenia el pliego de PLACSP
+    db.insert_tenders([{**notice("100-2026", "2999-01-01"), "country": "Spain", "terms": terms}])
+    monkeypatch.setattr(rp, "TedFetcher", fetcher_returning(
+        [notice("200-2026", "2999-02-01", corrects="100-2026"), notice("100-2026", "2999-01-01")]))
+    seen = []
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction(seen=seen))
+    stats = rp.run_pipeline(placsp_days=0)
+    rows = {row["id"]: row for row in db.query_tenders()}
+    assert rows["100-2026"]["form_type"] == "superseded" and rows["200-2026"]["form_type"] == "competition"
+    assert json.loads(rows["200-2026"]["terms"]) == terms
+    assert seen == ["200-2026"] and stats["superseded"] == 1

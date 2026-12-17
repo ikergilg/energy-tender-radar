@@ -39,12 +39,13 @@ from radar.pliegos.batch import pliego_candidates, read_batch
 from radar.ingestion.placsp_fetcher import SOURCE as PLACSP
 from radar.processing.cleaner import process_raw_file
 from radar.processing.database import (
-    backfill_budget_eur, close_tenders, delete_meta, init_database, insert_tenders,
+    adopt_twin_terms, backfill_budget_eur, close_tenders, delete_meta, inherit_terms, init_database,
+    insert_tenders,
     log_pipeline_run, meta_with_prefix, save_extractions, save_pliego_readings, set_meta,
     tenders_by_source,
     tenders_without_extraction,
 )
-from radar.processing.dedupe import ted_duplicates
+from radar.processing.dedupe import superseded_notices, ted_twins
 from radar.processing.fx import load_rates
 from radar.scoring.profiles import load_profiles, priority_countries
 from radar.settings import PROCESSED_DIR, RAW_DIR
@@ -113,6 +114,7 @@ def _run_pipeline(max_pages: int, max_ai_items: int, placsp_days: int, max_plieg
         "pliegos_read": 0,
         "sources": {"TED": 0, "PLACSP": 0},
         "duplicates": 0,
+        "superseded": 0,
         "errors": [],
     }
 
@@ -198,18 +200,25 @@ def _run_pipeline(max_pages: int, max_ai_items: int, placsp_days: int, max_plieg
             for feed_key, moment in placsp.watermarks.items():
                 set_meta(WATERMARK_PREFIX + feed_key, moment)
             logger.info(f"[FASE 3/5] PLACSP — {closed} licitaciones cerradas")
+        # TED deja abierto un anuncio aunque otro lo corrija, con el plazo antiguo.
+        # Se mira en lo recien descargado: ahi estan todos los abiertos, con su marca
+        replaced = superseded_notices(tenders_raw)
+        inherit_terms(replaced)
+        stats["superseded"] = close_tenders(sorted(replaced), source=TED, form_type="superseded")
+        logger.info(f"[FASE 3/5] {stats['superseded']} anuncios de TED ocultos: otro mas nuevo los corrige")
         # La misma licitacion puede estar en las dos fuentes: se queda la de TED.
         # Se mira en cada ejecucion, tambien sin descarga de PLACSP: TED publica
         # uno o dos dias despues, cuando la fila de PLACSP ya esta guardada
-        duplicates = close_tenders(
-            ted_duplicates(
-                [row for row in tenders_by_source(PLACSP) if row["form_type"] == "competition"],
-                tenders_by_source(TED),
-            ),
-            form_type="duplicate",
+        twins = ted_twins(
+            [row for row in tenders_by_source(PLACSP) if row["form_type"] == "competition"],
+            [row for row in tenders_by_source(TED) if row["form_type"] != "superseded"],
         )
+        # TED no publica el pliego: la fila de TED se queda con el de su gemela antes de ocultarla
+        adopted = adopt_twin_terms(twins)
+        duplicates = close_tenders(sorted(twins), form_type="duplicate")
         stats["duplicates"] = duplicates
-        logger.info(f"[FASE 3/5] {duplicates} licitaciones de PLACSP ocultas por estar tambien en TED")
+        logger.info(f"[FASE 3/5] {duplicates} licitaciones de PLACSP ocultas por estar tambien en TED; "
+                    f"{adopted} filas de TED reciben su pliego")
         logger.info(
             f"[FASE 3/5] Completada — {new} nuevas, {updated} actualizadas, "
             f"{backfilled} importes antiguos pasados a euros"

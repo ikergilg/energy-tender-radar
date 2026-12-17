@@ -101,3 +101,16 @@ def test_an_old_row_with_a_country_code_reads_as_the_country():
     assert rows["OLD"]["country"] == "Norway" and rows["NEW"]["country"] == "Norway"
     assert rows["OLD"]["label"] == rows["NEW"]["label"] == "fit"
     assert rows["NONE"]["country"] is None
+
+
+def test_a_ted_row_with_the_pliego_of_its_twin_shows_it():
+    terms = {"documents": [{"kind": "pcap", "name": "PCAP.pdf",
+                            "url": "https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?x=1"}]}
+    db.insert_tenders([tender("123-2026", source="TED-Europa", terms=terms)])
+    db.save_extractions([extraction("123-2026")])
+    db.save_pliego_readings([{"tender_id": "123-2026", "prompt_version": "p3", "model": "m", "status": "ok",
+                              "doc_name": "PCAP.pdf", "doc_url": terms["documents"][0]["url"], "pages": 20,
+                              "facts": {"no_solvency": True}, "read_at": "x"}])
+    row = build_radar(EPC, TODAY)[0]
+    assert row["terms"] == terms and row["pliego_readable"] is True
+    assert row["pliego"]["status"] == "ok" and row["pliego"]["facts"]["no_solvency"] is True

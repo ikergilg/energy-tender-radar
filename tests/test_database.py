@@ -2,6 +2,7 @@
 Tests del modulo de base de datos: guardado de licitaciones sin perder datos
 y migracion de bases creadas por versiones anteriores.
 """
+import json
 import sqlite3
 
 import pytest
@@ -348,3 +349,71 @@ def test_close_tenders_can_mark_duplicates():
 def test_tenders_by_source_returns_only_that_source():
     insert_tenders([_tender("PLACSP-1", source="PLACSP"), _tender("1-2026", source="TED-Europa")])
     assert [row["id"] for row in db.tenders_by_source("PLACSP")] == ["PLACSP-1"]
+
+
+TWIN_TERMS = {"documents": [{"kind": "pcap", "name": "PCAP.pdf",
+                             "url": "https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?x=1"}]}
+
+
+def test_a_ted_row_takes_the_terms_of_its_placsp_twin():
+    insert_tenders([
+        _tender("PLACSP-1", source="PLACSP", form_type="duplicate", terms=TWIN_TERMS),
+        _tender("PLACSP-2", source="PLACSP", form_type="duplicate"),
+        _tender("TED-1", source="TED-Europa"), _tender("TED-2", source="TED-Europa"),
+    ])
+    # Una gemela sin condiciones no borra nada; un id que no existe no cuenta
+    assert db.adopt_twin_terms({"PLACSP-1": "TED-1", "PLACSP-2": "TED-2", "PLACSP-9": "TED-1"}) == 1
+    terms = {row["id"]: row["terms"] for row in query_tenders()}
+    assert json.loads(terms["TED-1"]) == TWIN_TERMS
+    assert terms["TED-2"] is None
+
+
+def test_terms_only_go_from_a_placsp_row_to_a_ted_row():
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", terms=TWIN_TERMS),
+                    _tender("PLACSP-2", source="PLACSP")])
+    assert db.adopt_twin_terms({"PLACSP-1": "PLACSP-2"}) == 0
+    assert {row["id"]: row["terms"] for row in query_tenders()}["PLACSP-2"] is None
+
+
+def test_a_new_ted_download_keeps_the_terms_of_the_twin():
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", terms=TWIN_TERMS), _tender("TED-1", source="TED-Europa")])
+    db.adopt_twin_terms({"PLACSP-1": "TED-1"})
+    # TED se descarga entero cada dia, sin condiciones: no deben perderse
+    insert_tenders([_tender("TED-1", source="TED-Europa", title="Titulo nuevo")])
+    assert json.loads({row["id"]: row["terms"] for row in query_tenders()}["TED-1"]) == TWIN_TERMS
+
+
+def _reading(tender_id, read_at="2026-12-15T10:00:00+00:00"):
+    return {"tender_id": tender_id, "prompt_version": "p3", "model": "m", "status": "ok",
+            "doc_name": "PCAP.pdf", "doc_url": TWIN_TERMS["documents"][0]["url"], "pages": 20,
+            "facts": {"annual_turnover": {"eur": 100000}}, "read_at": read_at}
+
+
+def test_a_ted_row_takes_the_pliego_reading_of_its_placsp_twin():
+    # PLACSP publica antes que TED: el pliego pudo leerse con el id de PLACSP.
+    # Al ocultar esa fila, la lectura pasa a la de TED y no se gasta cuota otra vez.
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", terms=TWIN_TERMS), _tender("TED-1", source="TED-Europa")])
+    db.save_pliego_readings([_reading("PLACSP-1")])
+    db.adopt_twin_terms({"PLACSP-1": "TED-1"})
+    reading = db.latest_pliego_readings()["TED-1"]
+    assert reading["facts"] == {"annual_turnover": {"eur": 100000}} and reading["prompt_version"] == "p3"
+
+
+def test_a_reading_of_the_ted_row_is_never_replaced_by_the_one_of_its_twin():
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", terms=TWIN_TERMS), _tender("TED-1", source="TED-Europa")])
+    db.save_pliego_readings([_reading("PLACSP-1"), {**_reading("TED-1", "2026-12-16T10:00:00+00:00"), "facts": {}}])
+    db.adopt_twin_terms({"PLACSP-1": "TED-1"})
+    assert db.latest_pliego_readings()["TED-1"]["facts"] == {}
+
+
+def test_a_corrected_notice_inherits_terms_and_reading_only_if_it_has_none():
+    other = {"documents": [{"kind": "pcap", "name": "nuevo.pdf", "url": "https://contrataciondelestado.es/n"}]}
+    insert_tenders([
+        _tender("1-2026", source="TED-Europa", terms=TWIN_TERMS), _tender("2-2026", source="TED-Europa"),
+        _tender("3-2026", source="TED-Europa", terms=TWIN_TERMS), _tender("4-2026", source="TED-Europa", terms=other),
+    ])
+    db.save_pliego_readings([_reading("1-2026")])
+    db.inherit_terms({"1-2026": "2-2026", "3-2026": "4-2026"})
+    terms = {row["id"]: json.loads(row["terms"]) for row in query_tenders()}
+    assert terms["2-2026"] == TWIN_TERMS and terms["4-2026"] == other
+    assert db.latest_pliego_readings()["2-2026"]["status"] == "ok"

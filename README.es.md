@@ -402,6 +402,8 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 - Una fila de PLACSP se oculta como duplicado solo si TED ha dado de verdad la
   misma licitación. Fiarse de la marca "enviada a TED" perdía 2 de 5
   licitaciones reales en una comprobación.
+- TED deja abierto un anuncio antiguo aunque otro nuevo lo corrija. El antiguo
+  se oculta solo si el propio TED marca el nuevo como corrección.
 - Los importes se pasan a euros con los tipos de referencia del BCE.
 - Un dato leído en un pliego solo se guarda si su cita está en el documento, y
   la cita que se enseña es la del pliego, no la de la IA.
@@ -421,7 +423,9 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
   umbral está en TED y en PLACSP. El radar se queda con la fila de TED y oculta
   la de PLACSP, por el identificador del procedimiento en TED o por título y
   plazo. PLACSP publica uno o dos días antes: durante ese tiempo la licitación
-  se ve como fila de PLACSP.
+  se ve como fila de PLACSP. Antes de ocultarla, sus condiciones y sus
+  documentos pasan a la fila de TED, que así puede tener el pliego leído.
+  Las licitaciones ocultadas antes de este cambio no lo tienen.
 - **Perfiles de ejemplo.** Los tres perfiles son ilustrativos. Ninguna empresa
   real los ha validado.
 - **Cuota gratuita de IA.** Unas 120 extracciones al día con el prompt actual

@@ -2,7 +2,7 @@
 Tests de la regla de duplicados entre PLACSP y TED. Es una funcion pura:
 recibe filas y devuelve los ids de PLACSP que sobran. Sin red ni base de datos.
 """
-from radar.processing.dedupe import ted_duplicates
+from radar.processing.dedupe import superseded_notices, ted_duplicates, ted_twins
 
 UUID = "3087d549-becd-4d8d-8282-ab0c6b2e8a0a"
 LONG_TITLE = "Servicio de mantenimiento integral del alumbrado público y de las instalaciones eléctricas"
@@ -69,3 +69,49 @@ def test_ted_title_without_the_three_parts_is_compared_whole():
 def test_each_duplicate_is_reported_once_and_in_order():
     rows = [placsp("PLACSP-2", procedure_id=UUID), placsp("PLACSP-1"), placsp("PLACSP-3", title="Otra obra distinta de todo lo demas, bien larga")]
     assert ted_duplicates(rows, [ted(procedure_id=UUID)]) == ["PLACSP-1", "PLACSP-2"]
+
+
+def test_each_duplicate_comes_with_the_id_of_its_ted_row():
+    # La fila de TED recibe el pliego de su gemela de PLACSP: hace falta saber cual es
+    rows = [placsp("PLACSP-1", procedure_id=UUID), placsp("PLACSP-2", title=LONG_TITLE + " de Sant Joan"),
+            placsp("PLACSP-3", title="Otra licitacion distinta de todas las de TED")]
+    teds = [ted("111-2026", procedure_id=UUID, title="Spain – Gas – Otra cosa"), ted("222-2026")]
+    assert ted_twins(rows, teds) == {"PLACSP-1": "111-2026", "PLACSP-2": "222-2026"}
+    assert ted_duplicates(rows, teds) == ["PLACSP-1", "PLACSP-2"]
+
+
+def test_the_twin_is_the_newest_ted_notice_of_the_procedure():
+    # 99999 es menor que 100001 como numero, aunque no como texto
+    teds = [ted("100001-2026", procedure_id=UUID), ted("99999-2026", procedure_id=UUID)]
+    assert ted_twins([placsp(procedure_id=UUID)], teds) == {"PLACSP-1": "100001-2026"}
+    assert ted_twins([placsp()], [ted("100001-2026"), ted("99999-2026")]) == {"PLACSP-1": "100001-2026"}
+
+
+def notice(id, corrects="", title="Spain – Electricity – Suministro", procedure_id=UUID):
+    return {"id": id, "title": title, "procedure_id": procedure_id, "corrects": corrects}
+
+
+def test_a_corrected_notice_replaces_the_older_ones_of_its_procedure():
+    rows = [notice("99999-2026"), notice("100500-2026", corrects="99999-2026"),
+            notice("10-2027", corrects="100500-2026")]
+    # La mas nueva manda, tambien sobre la correccion anterior y al cambiar de ano
+    assert superseded_notices(rows) == {"99999-2026": "10-2027", "100500-2026": "10-2027"}
+
+
+def test_two_notices_without_the_correction_mark_are_both_shown():
+    # Moron de la Frontera, 27/11/2026: dos anuncios, dos plazos y ninguna marca. En la duda, los dos
+    assert superseded_notices([notice("824847-2026"), notice("826861-2026")]) == {}
+
+
+def test_another_title_or_another_procedure_is_not_a_correction_of_the_same_notice():
+    assert superseded_notices([notice("1-2026"), notice("2-2026", "1-2026", title="Otro lote")]) == {}
+    assert superseded_notices([notice("1-2026"), notice("2-2026", "1-2026", procedure_id="otro")]) == {}
+    assert superseded_notices([notice("1-2026", procedure_id=""), notice("2-2026", "1-2026", procedure_id="")]) == {}
+
+
+def test_between_two_ted_notices_the_twin_is_the_one_with_the_same_deadline():
+    # Moron de la Frontera: TED tiene dos anuncios sin marca y PLACSP da el plazo del primero
+    teds = [ted("824847-2026", procedure_id=UUID, deadline="2027-01-04"),
+            ted("826861-2026", procedure_id=UUID, deadline="2026-12-29")]
+    assert ted_twins([placsp(procedure_id=UUID, deadline="2027-01-04")], teds) == {"PLACSP-1": "824847-2026"}
+    assert ted_twins([placsp(procedure_id=UUID, deadline="2027-02-01")], teds) == {"PLACSP-1": "826861-2026"}

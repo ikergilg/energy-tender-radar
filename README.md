@@ -401,6 +401,8 @@ change. Some of them:
 - Every extraction is saved as it is produced: a crash loses nothing.
 - A PLACSP row is hidden as a duplicate only when TED really gave the same
   tender. Trusting the "sent to TED" mark lost 2 of 5 real tenders in a check.
+- TED keeps an old notice open after a new one corrects it. The old one is
+  hidden only when TED itself marks the new one as a correction.
 - Amounts are converted to EUR with ECB reference rates.
 - A fact read in a specification is stored only if its quote is in the
   document, and the quote shown is the document's text, not the LLM's.
@@ -420,7 +422,9 @@ change. Some of them:
   is in TED and in PLACSP. The radar keeps the TED row and hides the PLACSP
   one, by the TED procedure identifier or by title and deadline. PLACSP
   publishes one or two days earlier, so for that time the tender shows as a
-  PLACSP row.
+  PLACSP row. Before the PLACSP row is hidden, its terms and documents move to
+  the TED row, so the TED row can get its specification read. Tenders hidden
+  before this change do not have it.
 - **Example profiles.** The three profiles are illustrative. No real company
   has validated them.
 - **Free LLM tier.** About 120 extractions per day with the current prompt

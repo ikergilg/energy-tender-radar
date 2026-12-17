@@ -74,7 +74,8 @@ el tema claro u oscuro.
    2. Limpia los datos, comprueba su calidad y calcula el importe en euros.
    3. Guarda en la base de datos, cierra las licitaciones de PLACSP que ya no
       están en plazo y oculta las que están también en TED.
-   4. Lee con IA unos pocos pliegos de PLACSP (5 por defecto): los de las
+   4. Lee con IA unos pocos pliegos (5 por defecto). Una licitación de TED
+      tiene pliego si su gemela de PLACSP lo publicó. Lee los de las
       licitaciones que encajan con algún perfil, y primero la que cierra antes.
       Los pliegos de la plataforma catalana solo se descargan de 18:00 a 07:00
       (UTC), como pide su `robots.txt`. Fuera de esas horas esperan.

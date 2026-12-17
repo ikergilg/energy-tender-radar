@@ -91,7 +91,8 @@ def build_radar(profile: Profile, today: str | None = None) -> list[dict]:
             tender["country"] = normalize_country(tender["country"])
         row = {field: tender.get(field) for field in ROW_FIELDS}
         row["link"] = tender.get("tender_link")
-        # Solo PLACSP: condiciones publicadas como datos y lectura del PDF por la IA
+        # Condiciones publicadas en PLACSP y lectura del PDF por la IA. Una fila de TED
+        # las tiene si las heredo de su gemela de PLACSP (ver processing/dedupe.py)
         row["terms"] = _terms(tender.get("terms"))
         row["pliego"] = _pliego(readings.get(tender["id"]), tender)
         row["pliego_readable"] = _readable(row["terms"])

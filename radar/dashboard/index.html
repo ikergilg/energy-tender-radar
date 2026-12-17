@@ -25,6 +25,7 @@
   --accent-line: rgba(168, 224, 99, 0.42);
   --glow: rgba(168, 224, 99, 0.16);
   --no: #f08a78; --no-soft: rgba(240, 138, 120, 0.1); --no-line: rgba(240, 138, 120, 0.4);
+  --soon: #f2b84b; --soon-soft: rgba(242, 184, 75, 0.13);
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 60px -24px rgba(0, 12, 8, 0.9);
   --r-s: 8px; --r-m: 14px; --r-l: 22px;
   --display: "Segoe UI Variable Display", "SF Pro Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -49,6 +50,7 @@
   --accent-line: rgba(63, 125, 18, 0.4);
   --glow: rgba(120, 190, 60, 0.22);
   --no: #a8321f; --no-soft: rgba(168, 50, 31, 0.07); --no-line: rgba(168, 50, 31, 0.36);
+  --soon: #8a5200; --soon-soft: rgba(190, 120, 10, 0.12);
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 50px -28px rgba(20, 50, 30, 0.35);
   color-scheme: light;
 }
@@ -173,26 +175,28 @@ main:focus { outline: none; }
 }
 
 /* Portada */
-.hero { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 36px; align-items: center; }
-.hero h1 { margin: 22px 0 0; font-family: var(--display); font-weight: 600; font-size: clamp(2.3rem, 4.5vw, 4rem); line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
+.hero { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 44px; align-items: center; }
+.hero h1 { margin: 22px 0 0; font-family: var(--display); font-weight: 600; font-size: clamp(2.9rem, 5.6vw, 5rem); line-height: 0.98; letter-spacing: -0.035em; text-wrap: balance; }
 .hero h1 .big { font-family: var(--mono); font-weight: 500; color: var(--accent); letter-spacing: -0.06em; }
-.hero h1 .who { display: block; color: var(--text-2); }
-.hero .lead { margin: 20px 0 0; max-width: 46ch; color: var(--text-2); font-size: 16px; line-height: 1.6; text-wrap: pretty; }
-.hero .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
+.hero h1 .who { display: block; margin-top: 14px; color: var(--text-2); font-size: clamp(1.15rem, 1.9vw, 1.6rem); font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; }
+.hero .lead { margin: 16px 0 0; max-width: 46ch; color: var(--text-2); font-size: 16px; line-height: 1.6; text-wrap: pretty; }
+.hero .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 22px; }
+.hero .soonline { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--soon); }
+.hero .soonline b { font-family: var(--mono); font-weight: 600; }
+.hero + .section-head { margin-top: 40px; }
 
-.profiles { margin-top: 34px; }
-.label-s { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
-.profile-list { display: grid; gap: 6px; margin-top: 10px; }
+.profiles { margin-top: 26px; }
+.label-s { font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
+.profile-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .profile-btn {
-  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer; padding: 11px 14px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m);
+  display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; padding: 8px 14px; font-size: 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
   transition: transform 200ms var(--ease), border-color 200ms var(--ease), background 200ms var(--ease);
 }
-.profile-btn:hover { transform: translateX(3px); border-color: var(--line-strong); }
+.profile-btn:hover { border-color: var(--line-strong); }
 .profile-btn:active { transform: scale(0.99); }
 .profile-btn .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line-strong); transition: background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease); }
-.profile-btn .name { flex: 1; font-weight: 500; }
-.profile-btn .mini { font-size: 12px; color: var(--muted); }
+.profile-btn .name { font-weight: 500; }
 .profile-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
 .profile-btn[aria-pressed="true"] .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .profile-btn.new { border-style: dashed; border-color: var(--line-strong); background: none; text-decoration: none; color: var(--text-2); }
@@ -259,10 +263,10 @@ main:focus { outline: none; }
 .scope .ring { fill: none; stroke: var(--line-strong); stroke-width: 1; }
 .scope .ring.fit { stroke: var(--accent-line); fill: var(--accent-soft); }
 .scope .spoke { stroke: var(--line); stroke-width: 1; }
-.scope .zone { font: 500 12px var(--sans); fill: var(--muted); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.scope .zone { font: 500 14px var(--sans); fill: var(--muted); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
 .scope .zone.fit { fill: var(--accent); }
-.scope .tech { font: 500 14px var(--sans); fill: var(--text-2); }
-.scope .tech .n { fill: var(--muted); font-family: var(--mono); font-size: 12px; }
+.scope .tech { font: 500 17px var(--sans); fill: var(--text-2); }
+.scope .tech .n { fill: var(--muted); font-family: var(--mono); font-size: 14px; }
 .scope .dust { fill: var(--muted); opacity: 0.28; }
 .scope .sweep path { fill: var(--accent); }
 .scope .sweep line { stroke: var(--accent); stroke-width: 1.2; opacity: 0.7; }
@@ -297,7 +301,7 @@ main:focus { outline: none; }
 .tip .m b { color: var(--accent); font-weight: 600; }
 
 /* Cifras */
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 56px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 48px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .kpi { padding: 22px 20px 20px; border-left: 1px solid var(--line); }
 .kpi:first-child { border-left: 0; padding-left: 0; }
 .kpi .v { white-space: nowrap; font-family: var(--mono); font-size: clamp(1.55rem, 3.2vw, 2.7rem); font-weight: 500; line-height: 1; letter-spacing: -0.05em; }
@@ -310,21 +314,22 @@ main:focus { outline: none; }
 /* Fila de licitacion */
 .rows { display: grid; gap: 8px; }
 .row {
-  position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) 150px 96px 70px 68px; gap: 16px; align-items: center;
+  position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) 150px 110px 92px 68px; gap: 16px; align-items: center;
   padding: 12px 16px 12px 12px; text-decoration: none; cursor: pointer;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m);
   transition: transform 220ms var(--ease), border-color 220ms var(--ease), background 220ms var(--ease), box-shadow 220ms var(--ease);
 }
 .row:hover, .row.hot { transform: translateY(-2px); border-color: var(--accent-line); background: var(--surface-2); box-shadow: 0 18px 36px -26px var(--glow); }
 .row:active { transform: scale(0.995); }
-.row .title { font-weight: 500; line-height: 1.32; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.row .sub { margin-top: 3px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row .tags { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--text-2); }
+.row .title { font-size: 15.5px; font-weight: 500; line-height: 1.32; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.row .sub { margin-top: 3px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .tags { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--text-2); }
 .row .tags span:last-child { color: var(--muted); }
-.row .money { text-align: right; font-size: 14px; }
+.row .money { text-align: right; font-size: 15px; font-weight: 500; }
 .row .inline-facts { display: none; }
-.row .days { text-align: right; font-size: 13px; color: var(--muted); }
-.row .days.soon { color: var(--accent); font-weight: 600; }
+.row .days { text-align: right; font-size: 15px; font-weight: 500; color: var(--text-2); }
+/* El plazo corto tiene su color: el verde queda para lo que encaja */
+.row .days.soon { justify-self: end; padding: 3px 10px; border-radius: 999px; color: var(--soon); background: var(--soon-soft); }
 
 /* Anillo del score */
 .ringbox { position: relative; display: grid; place-items: center; }
@@ -368,12 +373,24 @@ main:focus { outline: none; }
 .sheet { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 40px; align-items: start; margin-top: 22px; }
 .sheet h1 { margin: 16px 0 0; font-family: var(--display); font-weight: 600; font-size: clamp(1.6rem, 2.7vw, 2.4rem); line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
 .sheet h1.long { font-size: clamp(1.25rem, 1.9vw, 1.7rem); line-height: 1.2; letter-spacing: -0.02em; }
-.sheet .by { margin-top: 12px; color: var(--muted); }
-.sheet h2 { margin: 36px 0 10px; font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; }
-.sheet .summary { margin: 0; font-size: 17px; line-height: 1.6; color: var(--text-2); max-width: 62ch; text-wrap: pretty; }
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; }
-.facts div { padding: 14px 16px; background: var(--bg); }
-.facts dt { font-size: 12px; color: var(--muted); }
+.sheet .ai { margin-top: 18px; }
+.sheet h2 { margin: 48px 0 12px; font-family: var(--display); font-size: clamp(1.3rem, 1.8vw, 1.6rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.022em; color: var(--text); }
+.sheet .summary { margin: 4px 0 0; font-size: 17px; line-height: 1.6; color: var(--text-2); max-width: 62ch; text-wrap: pretty; }
+/* Datos clave de la ficha: importe, plazo y organismo */
+.keys { display: grid; grid-template-columns: auto auto minmax(0, 1fr); margin: 26px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.keys div { padding: 16px 28px 16px 0; }
+.keys div + div { padding-left: 28px; border-left: 1px solid var(--line); }
+.keys dt { font-size: 13px; color: var(--muted); }
+.keys dd { margin: 4px 0 0; font-family: var(--display); font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
+.keys dd small { display: block; margin-top: 2px; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.keys .soon dd small { color: var(--soon); font-weight: 600; }
+.keys .org dd { font-family: var(--sans); font-size: 16px; font-weight: 500; letter-spacing: -0.005em; }
+.alldata { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); }
+.alldata summary { cursor: pointer; font-weight: 600; }
+.alldata .facts { margin-top: 16px; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; }
+.facts div { padding: 14px 16px; box-shadow: 0 0 0 1px var(--line); }
+.facts dt { font-size: 13px; color: var(--muted); }
 .facts dd { margin: 4px 0 0; font-weight: 500; }
 .verdict { position: sticky; top: 92px; padding: 24px; }
 .verdict .top { display: flex; align-items: center; gap: 18px; }
@@ -394,7 +411,7 @@ main:focus { outline: none; }
 
 /* Condiciones del pliego (datos oficiales) y lectura de la IA. Solo PLACSP */
 .sheet .origin { margin: -2px 0 14px; font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 88ch; }
-.sheet h3 { margin: 22px 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+.sheet h3 { margin: 22px 0 8px; font-size: 15px; font-weight: 600; color: var(--text); }
 .split { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; background: var(--line); }
 .split i { display: block; width: var(--w); background: var(--c); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 10px; font-size: 13.5px; color: var(--text-2); }
@@ -413,7 +430,7 @@ main:focus { outline: none; }
 .docs a span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .claims { display: grid; gap: 12px; }
 .claim { padding: 16px 18px 14px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); }
-.claim .k { font-size: 12px; color: var(--muted); }
+.claim .k { font-size: 13px; color: var(--muted); }
 .claim .v { margin-top: 4px; font-family: var(--display); font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; }
 .claim .v small { display: block; margin-top: 2px; font-family: var(--sans); font-size: 13.5px; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
 .claim blockquote { margin: 12px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--accent-line); font-size: 14px; line-height: 1.55; color: var(--text-2); overflow-wrap: anywhere; }
@@ -536,7 +553,7 @@ main:focus { outline: none; }
 .row.new .title { font-weight: 600; }
 .row.seen .title, .row.dismissed .title { font-weight: 400; color: var(--text-2); }
 .row.dismissed { opacity: 0.62; }
-.row .fresh { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--accent); vertical-align: 0.12em; }
+.row .fresh { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--text-2); vertical-align: 0.12em; }
 .row .sub b.off { color: var(--muted); }
 .acts { position: relative; z-index: 1; display: flex; gap: 4px; justify-content: flex-end; }
 .act { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; cursor: pointer; background: none; border: 1px solid transparent; border-radius: 50%; color: var(--muted); transition: transform 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease), background 200ms var(--ease); }
@@ -613,7 +630,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
   .kpi:nth-child(3) { border-left: 0; padding-left: 0; }
   .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
   .criteria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .row { grid-template-columns: 52px minmax(0, 1fr) 60px 68px; }
+  .row { grid-template-columns: 52px minmax(0, 1fr) 92px 68px; }
   .row .tags, .row .money { display: none; }
   .row .inline-facts { display: inline; color: var(--text-2); }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -624,18 +641,23 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
 @media (max-width: 640px) {
   .bid-lines li { grid-template-columns: 18px minmax(0, 1fr); }
   .bid-lines .v { grid-column: 2; }
-  .nav { border-radius: var(--r-l); flex-wrap: wrap; top: 8px; padding: 8px 10px; }
+  /* Al bajar, la primera linea de la cabecera se va y queda solo el menu */
+  .nav { border-radius: var(--r-l); flex-wrap: wrap; top: -46px; padding: 8px 10px; }
+  .keys { grid-template-columns: auto minmax(0, 1fr); }
+  .keys div { padding: 14px 18px 14px 0; }
+  .keys div + div { padding-left: 18px; }
+  .keys div.org { grid-column: 1 / -1; padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
   .brand { margin-right: 0; }
   .nav-links { order: 3; width: 100%; justify-content: space-between; }
-  .profile-btn { flex-wrap: wrap; }
-  .profile-btn .mini { width: 100%; padding-left: 21px; }
   .bar-row { grid-template-columns: 110px minmax(0, 1fr) 40px; }
   .weights { height: auto; flex-direction: column; }
   .weights div { flex: none; padding: 8px 12px; }
   .vs { grid-template-columns: 84px minmax(0, 1fr) 46px; }
   .nav-links a { padding: 7px 10px; }
   main { padding-top: 28px; }
-  .scope .tech { font-size: 15px; }
+  .scope .tech { font-size: 24px; }
+  .scope .tech .n { font-size: 20px; }
+  .scope .zone { font-size: 19px; }
   .filters { position: static; }
   .filters .count { width: 100%; margin: 0; padding-left: 6px; }
   .criteria { grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -643,7 +665,10 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
   .field-row, .field-row.two { grid-template-columns: minmax(0, 1fr); }
   .ticks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* En el movil la decision se toma dentro de la ficha */
-  .row { grid-template-columns: 52px minmax(0, 1fr) 56px; }
+  .row { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+  .row .title { -webkit-line-clamp: 3; line-clamp: 3; font-size: 15px; }
+  .row .sub { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .row .days { font-size: 14px; }
   .row .acts { display: none; }
   .desk { width: 100%; }
   .desk-tab { flex: 1 1 auto; justify-content: center; padding: 0 10px; font-size: 13px; }
@@ -708,9 +733,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "heroMany": "encajan con",
    "heroOne": "encaja con",
    "heroLead": "Una IA lee cada licitación y extrae dos hechos: qué tecnología es y qué se compra. El código pone la nota y enseña el motivo de cada punto.",
-   "seeScored": "Ver las {n} con score",
+   "seeCandidates": "Ver las {n} que encajan o están a revisar",
+   "eyebrowSplit": "{open} licitaciones abiertas · TED del {ted} · PLACSP del {placsp}",
    "profileTitle": "Perfil de empresa",
-   "profileMini": "{fit} encajan · {review} a revisar",
    "scopeTitle": "El radar de hoy",
    "scopeHint": "Cerca del centro, mejor encaja",
    "zoneFit": "Encaja",
@@ -735,8 +760,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "desde",
    "upTo": "hasta",
    "listTitle": "Todas las licitaciones abiertas",
-   "listLead": "Ordenadas por score para el perfil elegido. Guarda las que quieres seguir y descarta las demás: la lista se queda con lo que te falta por decidir. El titular de cada fila es el resumen de la IA; el título oficial está en la ficha.",
+   "listLead": "Ordenadas por score para el perfil elegido y, con el mismo score, primero la que cierra antes. Con menos días que los que pide el perfil, el plazo no suma. Guarda las que quieres seguir y descarta las demás: la lista se queda con lo que te falta por decidir. El titular de cada fila es el resumen de la IA; el título oficial está en la ficha.",
    "labelRelevant": "Con score",
+   "labelCandidates": "Encaja o a revisar",
    "labelAll": "Todas",
    "allCountries": "Todos los países",
    "allTechnologies": "Todas las tecnologías",
@@ -756,7 +782,13 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "discardedNote": "Descartada antes de puntuar",
    "summary": "Qué se compra, según la IA",
    "noSummary": "Sin resumen todavía.",
-   "data": "Datos de la licitación",
+   "data": "Todos los datos de la licitación",
+   "amount": "Importe",
+   "soonOne": "cierra en 7 días",
+   "soonMany": "cierran en 7 días",
+   "closesToday": "Cierra hoy",
+   "dayLeft": "Queda 1 día",
+   "daysLeft": "Quedan {n} días",
    "source": "Fuente",
    "authority": "Organismo",
    "country": "País",
@@ -818,6 +850,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "readingMeta": "Leído el {date} con {model}. {pages} páginas.",
    "readingDropped": "La IA dio {n} datos más que no se enseñan: no pasaron la comprobación.",
    "readingEmpty": "La IA leyó el pliego y no encontró en él requisitos claros de solvencia, clasificación ni visita.",
+   "readingAllDropped": "La IA leyó el pliego y dio {n} datos, pero ninguno pasó la comprobación: no se enseñan. Ábrelo con el enlace de los documentos.",
    "readingNoPassages": "El pliego no tiene apartados de solvencia, clasificación ni visita que se puedan localizar.",
    "readingNoText": "El pliego es un PDF escaneado: no tiene texto que se pueda leer.",
    "readingUnreadable": "El pliego no es un PDF o no se puede abrir.",
@@ -831,7 +864,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "pliego2": "Cada día una IA lee unos pocos pliegos administrativos y su anexo, si la licitación lo publica. El código elige antes los párrafos de solvencia, clasificación y visita: la IA no ve el resto.",
    "pliego3": "Un dato solo se enseña si la frase que cita la IA está en el documento, habla de ese dato y lleva escrita la cifra. Un campo de formulario sin rellenar o una casilla sin marca no cuentan. La frase que se enseña es la del documento, no la de la IA.",
    "pliego4": "La IA no calcula. Si el pliego pide «una vez y media el valor estimado», la multiplicación la hace el código con el importe oficial.",
-   "pliegoLimit1": "Solo hay pliegos de PLACSP y de las plataformas de Cataluña y Euskadi. La de Madrid no permite la descarga automática. TED no publica el documento junto al anuncio.",
+   "pliegoLimit1": "Solo hay pliegos de PLACSP y de las plataformas de Cataluña y Euskadi. La de Madrid no permite la descarga automática. TED no publica el documento: si una licitación española también está en TED, el radar toma el pliego de su anuncio en PLACSP.",
    "pliegoLimit2": "Un dato puede faltar: la comprobación tira lo dudoso. Nadie ha medido aún cuántos faltan.",
    "pliegoLimit3": "Los pliegos escaneados no se pueden leer. La ficha lo dice.",
    "pliegoLimit4": "En una licitación por lotes, la solvencia puede cambiar en cada lote. Aquí se lee una vez.",
@@ -908,7 +941,6 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "codeCta": "Ver el código y las decisiones en GitHub",
    "myProfile": "Mi perfil",
    "createProfile": "Crear mi perfil",
-   "createProfileMini": "Sin registro. Se calcula en tu navegador.",
    "editProfile": "Editar mi perfil",
    "profileFormTitle": "Tu perfil de empresa",
    "profileFormLead": "Di qué busca tu empresa y el radar ordena las licitaciones para ti. La nota se calcula aquí, en tu navegador: no usa IA y tu perfil no se envía a ningún sitio.",
@@ -1078,9 +1110,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "heroMany": "fit",
    "heroOne": "fits",
    "heroLead": "An AI reads each tender and extracts two facts: which technology it is and what is being bought. Code gives the score and shows the reason for every point.",
-   "seeScored": "See the {n} with a score",
+   "seeCandidates": "See the {n} that fit or need a review",
+   "eyebrowSplit": "{open} open tenders · TED from {ted} · PLACSP from {placsp}",
    "profileTitle": "Company profile",
-   "profileMini": "{fit} fit · {review} to review",
    "scopeTitle": "Today's radar",
    "scopeHint": "Closer to the centre, better fit",
    "zoneFit": "Fit",
@@ -1105,8 +1137,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "from",
    "upTo": "up to",
    "listTitle": "All open tenders",
-   "listLead": "Sorted by score for the chosen profile. Save the ones you want to follow and dismiss the rest: the list keeps what you still have to decide. Each row headline is the AI summary; the official title is on the tender sheet.",
+   "listLead": "Sorted by score for the chosen profile and, with the same score, the one that closes first comes first. With fewer days than the profile asks for, the deadline adds no points. Save the ones you want to follow and dismiss the rest: the list keeps what you still have to decide. Each row headline is the AI summary; the official title is on the tender sheet.",
    "labelRelevant": "With a score",
+   "labelCandidates": "Fit or review",
    "labelAll": "All",
    "allCountries": "All countries",
    "allTechnologies": "All technologies",
@@ -1126,7 +1159,13 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "discardedNote": "Discarded before scoring",
    "summary": "What is being bought, according to the AI",
    "noSummary": "No summary yet.",
-   "data": "Tender data",
+   "data": "All the tender data",
+   "amount": "Amount",
+   "soonOne": "closes within 7 days",
+   "soonMany": "close within 7 days",
+   "closesToday": "Closes today",
+   "dayLeft": "1 day left",
+   "daysLeft": "{n} days left",
    "source": "Source",
    "authority": "Authority",
    "country": "Country",
@@ -1188,6 +1227,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "readingMeta": "Read on {date} with {model}. {pages} pages.",
    "readingDropped": "The AI gave {n} more facts that are not shown: they did not pass the check.",
    "readingEmpty": "The AI read the document and found no clear solvency, classification or site-visit requirements in it.",
+   "readingAllDropped": "The AI read the document and gave {n} facts, but none passed the check, so none are shown. Open it with the link in the documents.",
    "readingNoPassages": "The document has no solvency, classification or site-visit sections that can be located.",
    "readingNoText": "The document is a scanned PDF: it has no text to read.",
    "readingUnreadable": "The document is not a PDF or cannot be opened.",
@@ -1201,7 +1241,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "pliego2": "Every day an AI reads a few administrative specifications and their annex, when the tender publishes one. The code first picks the paragraphs on solvency, classification and site visit: the AI sees nothing else.",
    "pliego3": "A fact is shown only if the sentence the AI quotes is in the document, is about that fact and has the figure written in it. A blank form field or an unmarked checkbox does not count. The sentence shown is the document's, not the AI's.",
    "pliego4": "The AI does not compute. If the document asks for «one and a half times the estimated value», the code does the multiplication with the official amount.",
-   "pliegoLimit1": "Only PLACSP and the platforms of Catalonia and the Basque Country have documents here. The one of Madrid does not allow automatic downloads. TED does not publish the document with the notice.",
+   "pliegoLimit1": "Only PLACSP and the platforms of Catalonia and the Basque Country have documents here. The one of Madrid does not allow automatic downloads. TED does not publish the document: when a Spanish tender is also on TED, the radar takes the document from its PLACSP notice.",
    "pliegoLimit2": "A fact can be missing: the check drops what is doubtful. Nobody has measured yet how many are missing.",
    "pliegoLimit3": "Scanned documents cannot be read. The tender page says so.",
    "pliegoLimit4": "In a tender with lots, solvency can change per lot. Here it is read once.",
@@ -1278,7 +1318,6 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "codeCta": "See the code and the decisions on GitHub",
    "myProfile": "My profile",
    "createProfile": "Create my profile",
-   "createProfileMini": "No sign-up. Computed in your browser.",
    "editProfile": "Edit my profile",
    "profileFormTitle": "Your company profile",
    "profileFormLead": "Say what your company looks for and the radar ranks the tenders for you. The score is computed here, in your browser: it uses no AI and your profile is not sent anywhere.",
@@ -1448,9 +1487,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "heroMany": "encaixen amb",
    "heroOne": "encaixa amb",
    "heroLead": "Una IA llegeix cada licitació i n'extreu dos fets: quina tecnologia és i què es compra. El codi posa la nota i ensenya el motiu de cada punt.",
-   "seeScored": "Veure les {n} amb score",
+   "seeCandidates": "Veure les {n} que encaixen o cal revisar",
+   "eyebrowSplit": "{open} licitacions obertes · TED del {ted} · PLACSP del {placsp}",
    "profileTitle": "Perfil d'empresa",
-   "profileMini": "{fit} encaixen · {review} a revisar",
    "scopeTitle": "El radar d'avui",
    "scopeHint": "Prop del centre, millor encaixa",
    "zoneFit": "Encaixa",
@@ -1475,8 +1514,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "des de",
    "upTo": "fins a",
    "listTitle": "Totes les licitacions obertes",
-   "listLead": "Ordenades per score per al perfil triat. Desa les que vols seguir i descarta la resta: la llista es queda amb el que et falta per decidir. El titular de cada fila és el resum de la IA; el títol oficial és a la fitxa.",
+   "listLead": "Ordenades per score per al perfil triat i, amb el mateix score, primer la que tanca abans. Amb menys dies dels que demana el perfil, el termini no suma. Desa les que vols seguir i descarta la resta: la llista es queda amb el que et falta per decidir. El titular de cada fila és el resum de la IA; el títol oficial és a la fitxa.",
    "labelRelevant": "Amb score",
+   "labelCandidates": "Encaixa o a revisar",
    "labelAll": "Totes",
    "allCountries": "Tots els països",
    "allTechnologies": "Totes les tecnologies",
@@ -1496,7 +1536,13 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "discardedNote": "Descartada abans de puntuar",
    "summary": "Què es compra, segons la IA",
    "noSummary": "Encara sense resum.",
-   "data": "Dades de la licitació",
+   "data": "Totes les dades de la licitació",
+   "amount": "Import",
+   "soonOne": "tanca en 7 dies",
+   "soonMany": "tanquen en 7 dies",
+   "closesToday": "Tanca avui",
+   "dayLeft": "Queda 1 dia",
+   "daysLeft": "Queden {n} dies",
    "source": "Font",
    "authority": "Organisme",
    "country": "País",
@@ -1558,6 +1604,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "readingMeta": "Llegit el {date} amb {model}. {pages} pàgines.",
    "readingDropped": "La IA va donar {n} dades més que no s'ensenyen: no van passar la comprovació.",
    "readingEmpty": "La IA va llegir el plec i no hi va trobar requisits clars de solvència, classificació ni visita.",
+   "readingAllDropped": "La IA va llegir el plec i va donar {n} dades, però cap no va passar la comprovació: no s'ensenyen. Obre'l amb l'enllaç dels documents.",
    "readingNoPassages": "El plec no té apartats de solvència, classificació ni visita que es puguin localitzar.",
    "readingNoText": "El plec és un PDF escanejat: no té text que es pugui llegir.",
    "readingUnreadable": "El plec no és un PDF o no es pot obrir.",
@@ -1571,7 +1618,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "pliego2": "Cada dia una IA llegeix uns quants plecs administratius i el seu annex, si la licitació el publica. El codi tria abans els paràgrafs de solvència, classificació i visita: la IA no veu la resta.",
    "pliego3": "Una dada només s'ensenya si la frase que cita la IA és al document, parla d'aquesta dada i porta escrita la xifra. Un camp de formulari sense omplir o una casella sense marca no compten. La frase que s'ensenya és la del document, no la de la IA.",
    "pliego4": "La IA no calcula. Si el plec demana «una vegada i mitja el valor estimat», la multiplicació la fa el codi amb l'import oficial.",
-   "pliegoLimit1": "Només hi ha plecs de PLACSP i de les plataformes de Catalunya i Euskadi. La de Madrid no permet la descàrrega automàtica. TED no publica el document amb l'anunci.",
+   "pliegoLimit1": "Només hi ha plecs de PLACSP i de les plataformes de Catalunya i Euskadi. La de Madrid no permet la descàrrega automàtica. TED no publica el document: si una licitació espanyola també és a TED, el radar agafa el plec del seu anunci a PLACSP.",
    "pliegoLimit2": "Una dada pot faltar: la comprovació llença el que és dubtós. Ningú no ha mesurat encara quantes en falten.",
    "pliegoLimit3": "Els plecs escanejats no es poden llegir. La fitxa ho diu.",
    "pliegoLimit4": "En una licitació per lots, la solvència pot canviar a cada lot. Aquí es llegeix una vegada.",
@@ -1648,7 +1695,6 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "codeCta": "Veure el codi i les decisions a GitHub",
    "myProfile": "El meu perfil",
    "createProfile": "Crea el meu perfil",
-   "createProfileMini": "Sense registre. Es calcula al teu navegador.",
    "editProfile": "Edita el meu perfil",
    "profileFormTitle": "El perfil de la teva empresa",
    "profileFormLead": "Digues què busca la teva empresa i el radar ordena les licitacions per a tu. La nota es calcula aquí, al teu navegador: no fa servir IA i el teu perfil no s'envia enlloc.",
@@ -2167,6 +2213,20 @@ function dataDate(status, today) {
   const started = run && typeof run.started_at === "string" ? run.started_at.slice(0, 10) : "";
   return DAY.test(started) && started < today ? started : today;
 }
+/* La fecha de cada fuente. PLACSP va por detras de TED si no respondio en la ultima descarga:
+   entonces la pagina dice las dos fechas. placsp es null si coincide con TED o no se sabe. */
+function sourceDates(status, today) {
+  const ted = dataDate(status, today);
+  const raw = status && typeof status.placsp_updated === "string" ? status.placsp_updated.slice(0, 10) : "";
+  return { ted, placsp: DAY.test(raw) && raw < ted ? raw : null };
+}
+/* Si una licitacion pasa el filtro de etiqueta. "relevant": con score.
+   "candidates": encaja o a revisar, lo que cuenta el inicio y lo que abre su boton. */
+const LABEL_GROUPS = { relevant: ["fit", "review", "no_fit"], candidates: ["fit", "review"] };
+function inLabel(tender, label) {
+  if (label === "all") return true;
+  return owns(LABEL_GROUPS, label) ? LABEL_GROUPS[label].includes(tender.label) : tender.label === label;
+}
 /* El titular de una fila: el resumen de la IA sin sus primeras palabras ("Se compra la...").
    El titulo oficial es largo y esta escrito para un boletin; el resumen dice que se compra.
    En ingles los resumenes no empiezan siempre igual: solo pierden el punto final. */
@@ -2432,6 +2492,10 @@ function daysText(days) {
   if (days === null) return t("noDeadline");
   return days === 0 ? t("today") : t("days", { n: days });
 }
+/* El mismo plazo, con palabras enteras: en la ficha hay sitio */
+function daysLeftText(days) {
+  return days === 0 ? t("closesToday") : days === 1 ? t("dayLeft") : t("daysLeft", { n: days });
+}
 /* Numero fijo entre 0 y 1 a partir de un texto: coloca cada punto del radar siempre en el mismo sitio. */
 function unit(text, salt) {
   let h = 2166136261 ^ (salt || 0);
@@ -2640,6 +2704,11 @@ const showDesk = (desk) => () => {
   state.shown = PAGE; state.placed = state.marks;
   if (route().name === "list") render(); else location.hash = "#/licitaciones";
 };
+/* Abre la lista con un filtro de etiqueta y todas las bandejas. Sirve de onclick en un enlace a #/licitaciones. */
+const openLabel = (label) => () => {
+  state.filters = Object.assign({}, state.filters, { label, desk: "all" });
+  state.shown = PAGE;
+};
 /* Abre la lista en una bandeja concreta. Sirve de onclick en un enlace a #/licitaciones. */
 const openDesk = (desk) => () => {
   state.filters = Object.assign({}, state.filters, { desk });
@@ -2775,8 +2844,14 @@ function radarPlot(tenders) {
     const mid = start + (i + 0.5) * slice;
     const [x, y] = at(mid, R + 48);
     const anchor = Math.abs(Math.cos(mid)) < 0.3 ? "middle" : (Math.cos(mid) > 0 ? "start" : "end");
+    /* A los lados hay poco sitio: un nombre de varias palabras se parte por el espacio mas cercano a la mitad */
+    const name = techText(tech), half = name.length / 2;
+    const left = name.lastIndexOf(" ", half), right = name.indexOf(" ", half);
+    const cut = anchor === "middle" ? -1 : left < 0 || (right > 0 && right - half < half - left) ? right : left;
     layer.append(svg("text", { class: "tech", x: x.toFixed(1), y: (y + 5).toFixed(1), "text-anchor": anchor }, [
-      svg("tspan", { text: techText(tech) + "  " }), svg("tspan", { class: "n", text: String(counts[tech]) }),
+      cut > 0 && svg("tspan", { text: name.slice(0, cut) + " " }),
+      svg("tspan", cut > 0 ? { x: x.toFixed(1), dy: "1.15em", text: name.slice(cut + 1) + "  " } : { text: name + "  " }),
+      svg("tspan", { class: "n", text: String(counts[tech]) }),
     ]));
   });
 
@@ -2875,6 +2950,10 @@ function viewHome() {
   const saved = state.radar.tenders.filter((x) => markState(state.placed, x.id) === "saved")
     .sort((a, b) => ((a.deadline || "9999") < (b.deadline || "9999") ? -1 : 1));
   const soon = scored().filter((x) => x.label !== "no_fit" && daysLeft(x) !== null && daysLeft(x) <= 7).length;
+  const dates = sourceDates(state.status, state.radar.today);
+  const eyebrow = dates.placsp
+    ? t("eyebrowSplit", { open: integer(counts.open), ted: dateText(dates.ted), placsp: dateText(dates.placsp) })
+    : t("eyebrow", { open: integer(counts.open), date: dateText(dates.ted) });
 
   const title = el("h1", { class: "rise", style: { "--i": 1 } }, [
     counted("span", "big", counts.fit),
@@ -2889,12 +2968,10 @@ function viewHome() {
     }, [
       el("span", { class: "dot" }),
       el("span", { class: "name", text: p.name }),
-      p.slug === state.profile && el("span", { class: "mini num", text: t("profileMini", { fit: counts.fit, review: counts.review }) }),
     ])).concat([
       el("a", { class: "profile-btn new", href: "#/perfil" }, [
         el("span", { class: "plus", "aria-hidden": "true", text: state.own ? "\u270e" : "+" }),
         el("span", { class: "name", text: state.own ? t("editProfile") : t("createProfile") }),
-        !state.own && el("span", { class: "mini", text: t("createProfileMini") }),
       ]),
     ])),
   ]);
@@ -2910,25 +2987,20 @@ function viewHome() {
       el("div", {}, [
         el("div", { class: "eyebrow rise", style: { "--i": 0 } }, [
           el("span", { class: "live" }),
-          el("span", { text: t("eyebrow", { open: integer(counts.open), date: dateText(dataDate(state.status, state.radar.today)) }) }),
+          el("span", { text: eyebrow }),
         ]),
         title,
         el("p", { class: "lead rise", style: { "--i": 2 }, text: t("heroLead") }),
         el("div", { class: "cta rise", style: { "--i": 2 } }, [
-          el("a", { class: "btn primary", href: "#/licitaciones" }, [
-            el("span", { text: t("seeScored", { n: scored().length }) }), el("span", { class: "arrow", "aria-hidden": "true", text: "→" }),
+          el("a", { class: "btn primary", href: "#/licitaciones", onclick: openLabel("candidates") }, [
+            el("span", { text: t("seeCandidates", { n: counts.fit + counts.review }) }), el("span", { class: "arrow", "aria-hidden": "true", text: "→" }),
           ]),
+          soon > 0 && el("span", { class: "soonline" }, [el("b", { text: integer(soon) }), el("span", { text: t(soon === 1 ? "soonOne" : "soonMany") })]),
         ]),
         profiles,
       ]),
       radarPlot(state.radar.tenders),
     ]),
-
-    el("section", { class: "kpis rise", style: { "--i": 4 }, "aria-live": "polite" }, [
-      ["open", counts.open, ""], ["fit", counts.fit, " hi"], ["review", counts.review, ""], ["closingSoon", soon, ""],
-    ].map(([key, value, cls]) => el("div", { class: "kpi" + cls }, [
-      counted("div", "v", value), el("div", { class: "n", text: t(key) }),
-    ]))),
 
     saved.length > 0 && el("div", { class: "section-head" }, [
       el("h2", { text: t("savedTitle") }),
@@ -2942,6 +3014,12 @@ function viewHome() {
     ]),
     best.length ? el("div", { class: "rows" }, best.map(tenderRow))
                 : el("div", { class: "state", text: t(decidedAll ? "topDone" : "topEmpty") }),
+
+    el("section", { class: "kpis rise", style: { "--i": 4 }, "aria-live": "polite" }, [
+      ["open", counts.open, ""], ["fit", counts.fit, " hi"], ["review", counts.review, ""], ["closingSoon", soon, ""],
+    ].map(([key, value, cls]) => el("div", { class: "kpi" + cls }, [
+      counted("div", "v", value), el("div", { class: "n", text: t(key) }),
+    ]))),
 
     el("div", { class: "section-head" }, [el("h2", { text: t("criteriaTitle") })]),
     profile && el("div", { class: "glass criteria" }, [
@@ -2958,7 +3036,7 @@ function filteredTenders() {
   const { label, country, technology, source, q, read } = state.filters;
   const needle = q.trim().toLowerCase();
   return state.radar.tenders.filter((x) => {
-    if (label === "relevant" ? !RELEVANT.includes(x.label) : (label !== "all" && x.label !== label)) return false;
+    if (!inLabel(x, label)) return false;
     if (country && x.country !== country) return false;
     if (technology && x.technology !== technology) return false;
     if (source && x.source !== source) return false;
@@ -3039,7 +3117,7 @@ function viewList() {
   const count = el("span", { class: "count num" });
 
   const bar = el("div", { class: "filters rise", style: { "--i": 2 } }, [
-    select("label", [["relevant", t("labelRelevant")], ["all", t("labelAll")]]
+    select("label", [["relevant", t("labelRelevant")], ["candidates", t("labelCandidates")], ["all", t("labelAll")]]
       .concat(["fit", "review", "no_fit", "discarded", "pending"].map((label) => [label, labelText(label)]))),
     select("country", [["", t("allCountries")]].concat(
       sortCountries(uniq("country"), state.lang).map((c) => [c, countryText(c, state.lang)]))),
@@ -3075,6 +3153,10 @@ function viewTender(id) {
   const next = nextTodo(state.radar.tenders, state.marks, tender.id);
   const summary = summaryOf(tender);
   const fact = (key, value) => el("div", {}, [el("dt", { text: t(key) }), el("dd", { text: value || t("notInformed") })]);
+  const days = daysLeft(tender);
+  const key = (name, value, note, cls) => el("div", { class: cls || "" }, [
+    el("dt", { text: t(name) }), el("dd", {}, [el("span", { text: value || t("notInformed") }), note && el("small", { text: note })]),
+  ]);
   const groupOf = (code) => code.split("_")[0];
 
   const verdict = el("aside", { class: "glass verdict rise", style: { "--i": 2 } }, [
@@ -3125,25 +3207,32 @@ function viewTender(id) {
         el("span", { class: "chip rise " + tender.label, text: labelText(tender.label) }),
         (mark === "saved" || mark === "dismissed") && el("span", { class: "chip rise", text: t(mark) }),
         el("h1", { class: "rise" + (titleParts(tender).main.length > 150 ? " long" : ""), style: { "--i": 1 }, text: titleParts(tender).main }),
-        el("div", { class: "by rise", style: { "--i": 1 }, text: [tender.authority, tender.country && countryText(tender.country, state.lang), titleParts(tender).lead].filter(Boolean).join(" · ") }),
-        el("h2", { class: "rise", style: { "--i": 2 }, text: t("summary") }),
+        /* El resumen lo escribe la IA: la pagina lo dice encima */
+        el("div", { class: "label-s ai rise", style: { "--i": 1 }, text: t("summary") }),
         el("p", { class: "summary rise", style: { "--i": 2 }, text: summary || t("noSummary") }),
-        el("h2", { class: "rise", style: { "--i": 3 }, text: t("data") }),
-        el("dl", { class: "facts rise", style: { "--i": 3 } }, [
-          fact("technology", tender.technology && techText(tender.technology)),
-          fact("scope", tender.scope && scopeText(tender.scope)),
-          fact("capacity", tender.capacity_kw ? integer(tender.capacity_kw) + " kW" : null),
-          fact("valueEur", money(tender.budget_eur, "€")),
-          fact("originalValue", money(tender.budget, tender.currency)),
-          fact("deadline", tender.deadline ? dateText(tender.deadline) + " · " + daysText(daysLeft(tender)) : null),
-          fact("published", dateText(tender.publication_date)),
-          fact("country", tender.country && countryText(tender.country, state.lang)),
-          fact("authority", tender.authority),
-          fact("source", sourceText(tender.source)),
+        el("dl", { class: "keys rise", style: { "--i": 3 } }, [
+          key("amount", money(tender.budget_eur, "€"), tender.currency !== "EUR" && money(tender.budget, tender.currency)),
+          key("deadline", tender.deadline && dateText(tender.deadline), tender.deadline && daysLeftText(days), days !== null && days <= 7 ? "soon" : ""),
+          key("authority", tender.authority, [tender.country && countryText(tender.country, state.lang), titleParts(tender).lead, sourceShort(tender.source)].filter(Boolean).join(" · "), "org"),
         ]),
         ...bidSection(tender),
         ...readingSection(tender),
         ...termsSection(tender),
+        el("details", { class: "alldata" }, [
+          el("summary", { text: t("data") }),
+          el("dl", { class: "facts" }, [
+            fact("technology", tender.technology && techText(tender.technology)),
+            fact("scope", tender.scope && scopeText(tender.scope)),
+            fact("capacity", tender.capacity_kw ? integer(tender.capacity_kw) + " kW" : null),
+            fact("valueEur", money(tender.budget_eur, "€")),
+            fact("originalValue", money(tender.budget, tender.currency)),
+            fact("deadline", tender.deadline ? dateText(tender.deadline) + " · " + daysText(daysLeft(tender)) : null),
+            fact("published", dateText(tender.publication_date)),
+            fact("country", tender.country && countryText(tender.country, state.lang)),
+            fact("authority", tender.authority),
+            fact("source", sourceText(tender.source)),
+          ]),
+        ]),
       ]),
       verdict,
     ]),
@@ -3368,7 +3457,14 @@ function readingSection(tender) {
   if (reading.status === "unreadable") return stateBox("readingUnreadable");
   if (reading.status === "no_passages") return stateBox("readingNoPassages");
   const facts = readingFacts(tender);
-  if (!facts) return stateBox("readingEmpty");
+  if (!facts) {
+    /* La IA dio datos y ninguno paso la comprobacion: no es lo mismo que no encontrar nada */
+    const dropped = reading.facts && isNumber(reading.facts.dropped) ? reading.facts.dropped : 0;
+    if (dropped > 0) {
+      return head.concat([el("p", { class: "reading-state rise", style: { "--i": 5 }, text: t("readingAllDropped", { n: dropped }) })]);
+    }
+    return stateBox("readingEmpty");
+  }
 
   const docUrl = safeUrl(reading.doc_url);
   const annexUrl = facts.annex && typeof facts.annex === "object" ? safeUrl(facts.annex.url) : "#";

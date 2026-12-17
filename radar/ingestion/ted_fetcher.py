@@ -48,6 +48,9 @@ class TedFetcher(BaseFetcher):
                 # Identificador del procedimiento: PLACSP da el mismo en las
                 # licitaciones que envia a TED (ver radar/processing/dedupe.py)
                 "procedure-identifier",
+                # Si el anuncio corrige a otro, la referencia del corregido. TED da
+                # los dos como abiertos, tambien con onlyLatestVersions
+                "change-notice-version-identifier",
             ],
             "limit": page_size,  # por defecto la API devuelve solo 10 por pagina
             "page": 1,
@@ -165,6 +168,7 @@ class TedFetcher(BaseFetcher):
                 # TED repite la naturaleza una vez por lote: valores unicos, en orden fijo
                 "contract_nature": ",".join(sorted(set(contract_nature))),
                 "procedure_id": safe_get("procedure-identifier"),
+                "corrects": safe_get("change-notice-version-identifier"),
                 "budget": budget,
                 "currency": currency,
                 # La descripcion va al analisis IA, que responde en espanol
