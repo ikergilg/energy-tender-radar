@@ -708,7 +708,8 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "heroMany": "encajan con",
    "heroOne": "encaja con",
    "heroLead": "Una IA lee cada licitación y extrae dos hechos: qué tecnología es y qué se compra. El código pone la nota y enseña el motivo de cada punto.",
-   "seeScored": "Ver las {n} con score",
+   "seeCandidates": "Ver las {n} que encajan o están a revisar",
+   "eyebrowSplit": "{open} licitaciones abiertas · TED del {ted} · PLACSP del {placsp}",
    "profileTitle": "Perfil de empresa",
    "profileMini": "{fit} encajan · {review} a revisar",
    "scopeTitle": "El radar de hoy",
@@ -735,8 +736,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "desde",
    "upTo": "hasta",
    "listTitle": "Todas las licitaciones abiertas",
-   "listLead": "Ordenadas por score para el perfil elegido. Guarda las que quieres seguir y descarta las demás: la lista se queda con lo que te falta por decidir. El titular de cada fila es el resumen de la IA; el título oficial está en la ficha.",
+   "listLead": "Ordenadas por score para el perfil elegido y, con el mismo score, primero la que cierra antes. Con menos días que los que pide el perfil, el plazo no suma. Guarda las que quieres seguir y descarta las demás: la lista se queda con lo que te falta por decidir. El titular de cada fila es el resumen de la IA; el título oficial está en la ficha.",
    "labelRelevant": "Con score",
+   "labelCandidates": "Encaja o a revisar",
    "labelAll": "Todas",
    "allCountries": "Todos los países",
    "allTechnologies": "Todas las tecnologías",
@@ -1078,7 +1080,8 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "heroMany": "fit",
    "heroOne": "fits",
    "heroLead": "An AI reads each tender and extracts two facts: which technology it is and what is being bought. Code gives the score and shows the reason for every point.",
-   "seeScored": "See the {n} with a score",
+   "seeCandidates": "See the {n} that fit or need a review",
+   "eyebrowSplit": "{open} open tenders · TED from {ted} · PLACSP from {placsp}",
    "profileTitle": "Company profile",
    "profileMini": "{fit} fit · {review} to review",
    "scopeTitle": "Today's radar",
@@ -1105,8 +1108,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "from",
    "upTo": "up to",
    "listTitle": "All open tenders",
-   "listLead": "Sorted by score for the chosen profile. Save the ones you want to follow and dismiss the rest: the list keeps what you still have to decide. Each row headline is the AI summary; the official title is on the tender sheet.",
+   "listLead": "Sorted by score for the chosen profile and, with the same score, the one that closes first comes first. With fewer days than the profile asks for, the deadline adds no points. Save the ones you want to follow and dismiss the rest: the list keeps what you still have to decide. Each row headline is the AI summary; the official title is on the tender sheet.",
    "labelRelevant": "With a score",
+   "labelCandidates": "Fit or review",
    "labelAll": "All",
    "allCountries": "All countries",
    "allTechnologies": "All technologies",
@@ -1448,7 +1452,8 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "heroMany": "encaixen amb",
    "heroOne": "encaixa amb",
    "heroLead": "Una IA llegeix cada licitació i n'extreu dos fets: quina tecnologia és i què es compra. El codi posa la nota i ensenya el motiu de cada punt.",
-   "seeScored": "Veure les {n} amb score",
+   "seeCandidates": "Veure les {n} que encaixen o cal revisar",
+   "eyebrowSplit": "{open} licitacions obertes · TED del {ted} · PLACSP del {placsp}",
    "profileTitle": "Perfil d'empresa",
    "profileMini": "{fit} encaixen · {review} a revisar",
    "scopeTitle": "El radar d'avui",
@@ -1475,8 +1480,9 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "from": "des de",
    "upTo": "fins a",
    "listTitle": "Totes les licitacions obertes",
-   "listLead": "Ordenades per score per al perfil triat. Desa les que vols seguir i descarta la resta: la llista es queda amb el que et falta per decidir. El titular de cada fila és el resum de la IA; el títol oficial és a la fitxa.",
+   "listLead": "Ordenades per score per al perfil triat i, amb el mateix score, primer la que tanca abans. Amb menys dies dels que demana el perfil, el termini no suma. Desa les que vols seguir i descarta la resta: la llista es queda amb el que et falta per decidir. El titular de cada fila és el resum de la IA; el títol oficial és a la fitxa.",
    "labelRelevant": "Amb score",
+   "labelCandidates": "Encaixa o a revisar",
    "labelAll": "Totes",
    "allCountries": "Tots els països",
    "allTechnologies": "Totes les tecnologies",
@@ -2167,6 +2173,20 @@ function dataDate(status, today) {
   const started = run && typeof run.started_at === "string" ? run.started_at.slice(0, 10) : "";
   return DAY.test(started) && started < today ? started : today;
 }
+/* La fecha de cada fuente. PLACSP va por detras de TED si no respondio en la ultima descarga:
+   entonces la pagina dice las dos fechas. placsp es null si coincide con TED o no se sabe. */
+function sourceDates(status, today) {
+  const ted = dataDate(status, today);
+  const raw = status && typeof status.placsp_updated === "string" ? status.placsp_updated.slice(0, 10) : "";
+  return { ted, placsp: DAY.test(raw) && raw < ted ? raw : null };
+}
+/* Si una licitacion pasa el filtro de etiqueta. "relevant": con score.
+   "candidates": encaja o a revisar, lo que cuenta el inicio y lo que abre su boton. */
+const LABEL_GROUPS = { relevant: ["fit", "review", "no_fit"], candidates: ["fit", "review"] };
+function inLabel(tender, label) {
+  if (label === "all") return true;
+  return owns(LABEL_GROUPS, label) ? LABEL_GROUPS[label].includes(tender.label) : tender.label === label;
+}
 /* El titular de una fila: el resumen de la IA sin sus primeras palabras ("Se compra la...").
    El titulo oficial es largo y esta escrito para un boletin; el resumen dice que se compra.
    En ingles los resumenes no empiezan siempre igual: solo pierden el punto final. */
@@ -2640,6 +2660,11 @@ const showDesk = (desk) => () => {
   state.shown = PAGE; state.placed = state.marks;
   if (route().name === "list") render(); else location.hash = "#/licitaciones";
 };
+/* Abre la lista con un filtro de etiqueta y todas las bandejas. Sirve de onclick en un enlace a #/licitaciones. */
+const openLabel = (label) => () => {
+  state.filters = Object.assign({}, state.filters, { label, desk: "all" });
+  state.shown = PAGE;
+};
 /* Abre la lista en una bandeja concreta. Sirve de onclick en un enlace a #/licitaciones. */
 const openDesk = (desk) => () => {
   state.filters = Object.assign({}, state.filters, { desk });
@@ -2875,6 +2900,10 @@ function viewHome() {
   const saved = state.radar.tenders.filter((x) => markState(state.placed, x.id) === "saved")
     .sort((a, b) => ((a.deadline || "9999") < (b.deadline || "9999") ? -1 : 1));
   const soon = scored().filter((x) => x.label !== "no_fit" && daysLeft(x) !== null && daysLeft(x) <= 7).length;
+  const dates = sourceDates(state.status, state.radar.today);
+  const eyebrow = dates.placsp
+    ? t("eyebrowSplit", { open: integer(counts.open), ted: dateText(dates.ted), placsp: dateText(dates.placsp) })
+    : t("eyebrow", { open: integer(counts.open), date: dateText(dates.ted) });
 
   const title = el("h1", { class: "rise", style: { "--i": 1 } }, [
     counted("span", "big", counts.fit),
@@ -2910,13 +2939,13 @@ function viewHome() {
       el("div", {}, [
         el("div", { class: "eyebrow rise", style: { "--i": 0 } }, [
           el("span", { class: "live" }),
-          el("span", { text: t("eyebrow", { open: integer(counts.open), date: dateText(dataDate(state.status, state.radar.today)) }) }),
+          el("span", { text: eyebrow }),
         ]),
         title,
         el("p", { class: "lead rise", style: { "--i": 2 }, text: t("heroLead") }),
         el("div", { class: "cta rise", style: { "--i": 2 } }, [
-          el("a", { class: "btn primary", href: "#/licitaciones" }, [
-            el("span", { text: t("seeScored", { n: scored().length }) }), el("span", { class: "arrow", "aria-hidden": "true", text: "→" }),
+          el("a", { class: "btn primary", href: "#/licitaciones", onclick: openLabel("candidates") }, [
+            el("span", { text: t("seeCandidates", { n: counts.fit + counts.review }) }), el("span", { class: "arrow", "aria-hidden": "true", text: "→" }),
           ]),
         ]),
         profiles,
@@ -2958,7 +2987,7 @@ function filteredTenders() {
   const { label, country, technology, source, q, read } = state.filters;
   const needle = q.trim().toLowerCase();
   return state.radar.tenders.filter((x) => {
-    if (label === "relevant" ? !RELEVANT.includes(x.label) : (label !== "all" && x.label !== label)) return false;
+    if (!inLabel(x, label)) return false;
     if (country && x.country !== country) return false;
     if (technology && x.technology !== technology) return false;
     if (source && x.source !== source) return false;
@@ -3039,7 +3068,7 @@ function viewList() {
   const count = el("span", { class: "count num" });
 
   const bar = el("div", { class: "filters rise", style: { "--i": 2 } }, [
-    select("label", [["relevant", t("labelRelevant")], ["all", t("labelAll")]]
+    select("label", [["relevant", t("labelRelevant")], ["candidates", t("labelCandidates")], ["all", t("labelAll")]]
       .concat(["fit", "review", "no_fit", "discarded", "pending"].map((label) => [label, labelText(label)]))),
     select("country", [["", t("allCountries")]].concat(
       sortCountries(uniq("country"), state.lang).map((c) => [c, countryText(c, state.lang)]))),

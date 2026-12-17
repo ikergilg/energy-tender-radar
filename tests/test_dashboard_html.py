@@ -480,7 +480,8 @@ def test_the_page_says_how_many_tenders_the_ai_has_read_out_of_the_total():
 
 
 def test_the_date_on_the_cover_is_the_date_of_the_data():
-    assert "dataDate(state.status, state.radar.today)" in HTML
+    # sourceDates parte de dataDate: la fecha de TED es la de la ultima descarga
+    assert "sourceDates(state.status, state.radar.today)" in HTML
 
 
 def test_the_sheet_says_whether_the_company_of_the_visitor_can_bid():
@@ -509,3 +510,11 @@ def test_the_sheet_does_not_promise_to_read_a_pliego_it_cannot_download():
 
 def test_the_yearly_average_is_shown_as_such_and_not_as_an_amount():
     assert 't("timesAnnual"' in HTML and 't("bidNeedAnnual"' in HTML
+
+
+def test_the_home_button_opens_the_tenders_it_counts():
+    # El inicio cuenta "encajan" y "a revisar": su boton abre exactamente esas, no todas las que tienen score
+    hero = re.search(r"function viewHome\(\)(.*?)\nfunction ", HTML, flags=re.S).group(1)
+    assert 'openLabel("candidates")' in hero
+    assert "counts.fit + counts.review" in hero
+    assert "seeScored" not in hero

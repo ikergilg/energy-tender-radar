@@ -28,7 +28,7 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="hace falta Node para ejecu
 HARNESS = """
 const API = { countryCode, countryText, sortCountries, matchCountry, cleanMarks, markState, setMark, markSeen,
               pruneMarks, inDesk, deskCounts, nextTodo, closedSaved, readShare, dataDate,
-              headline, savedCount, scrollAfter };
+              headline, savedCount, scrollAfter, inLabel, sourceDates };
 const calls = JSON.parse(require("fs").readFileSync(0, "utf8"));
 process.stdout.write(JSON.stringify(calls.map(([name, args]) => {
   const out = API[name](...args);
@@ -251,6 +251,35 @@ def test_read_share_never_rounds_up_to_everything(script, read, total, percent):
 ])
 def test_the_date_of_the_data_is_the_date_of_the_last_download(script, status, today, expected):
     assert call(script, "dataDate", status, today) == expected
+
+
+@pytest.mark.parametrize("status, today, expected", [
+    # PLACSP no respondio en la ultima descarga: sus datos son mas antiguos que los de TED
+    ({"last_run": {"started_at": "2026-12-16T16:00:17+00:00"}, "placsp_updated": "2026-12-14"}, "2026-12-16",
+     {"ted": "2026-12-16", "placsp": "2026-12-14"}),
+    # Las dos fuentes del mismo dia: una sola fecha
+    ({"last_run": {"started_at": "2026-12-16T16:00:17+00:00"}, "placsp_updated": "2026-12-16"}, "2026-12-16",
+     {"ted": "2026-12-16", "placsp": None}),
+    # Sin fecha de PLACSP, o con una que no es una fecha: una sola fecha
+    ({"last_run": None}, "2026-12-16", {"ted": "2026-12-16", "placsp": None}),
+    ({"placsp_updated": "ayer"}, "2026-12-16", {"ted": "2026-12-16", "placsp": None}),
+    (None, "2026-12-16", {"ted": "2026-12-16", "placsp": None}),
+])
+def test_the_page_says_when_placsp_data_is_older_than_ted_data(script, status, today, expected):
+    assert call(script, "sourceDates", status, today) == expected
+
+
+@pytest.mark.parametrize("filter_label, shown", [
+    # "Encaja o a revisar": lo que el inicio cuenta y lo que abre su boton
+    ("candidates", ["fit", "review"]),
+    ("relevant", ["fit", "review", "no_fit"]),
+    ("all", ["fit", "review", "no_fit", "discarded", "pending"]),
+    ("review", ["review"]),
+])
+def test_the_label_filter_keeps_the_right_tenders(script, filter_label, shown):
+    labels = ["fit", "review", "no_fit", "discarded", "pending"]
+    kept = run_js(script, [["inLabel", [tender(label, label), filter_label]] for label in labels])
+    assert [label for label, keep in zip(labels, kept) if keep] == shown
 
 
 def test_a_row_headline_is_the_ai_summary_without_its_opening_words(script):
