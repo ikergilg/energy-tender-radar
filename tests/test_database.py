@@ -417,3 +417,59 @@ def test_a_corrected_notice_inherits_terms_and_reading_only_if_it_has_none():
     terms = {row["id"]: json.loads(row["terms"]) for row in query_tenders()}
     assert terms["2-2026"] == TWIN_TERMS and terms["4-2026"] == other
     assert db.latest_pliego_readings()["2-2026"]["status"] == "ok"
+
+
+# --- Plazos que no coinciden entre PLACSP y TED ---
+
+def _twins(placsp_deadline, ted_deadline, **extra):
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", terms=TWIN_TERMS, deadline=placsp_deadline),
+                    _tender("1-2026", source="TED-Europa", deadline=ted_deadline, **extra)])
+    db.adopt_twin_terms({"PLACSP-1": "1-2026"})
+    db.apply_twin_deadlines()
+    return {row["id"]: row for row in query_tenders()}["1-2026"]
+
+
+def test_a_deadline_extended_only_in_placsp_moves_the_ted_row():
+    # Avila, 17/12/2026: PLACSP amplio el plazo al dia 21 y TED seguia con el 17
+    row = _twins("2026-12-21", "2026-12-17")
+    assert row["deadline"] == "2026-12-21"
+    assert json.loads(row["terms"])["deadlines"] == {"placsp": "2026-12-21", "ted": "2026-12-17"}
+
+
+def test_the_extended_deadline_survives_the_next_ted_download():
+    _twins("2026-12-21", "2026-12-17")
+    insert_tenders([_tender("1-2026", source="TED-Europa", deadline="2026-12-17")])
+    db.apply_twin_deadlines()
+    assert {row["id"]: row["deadline"] for row in query_tenders()}["1-2026"] == "2026-12-21"
+
+
+def test_a_second_extension_keeps_the_date_that_ted_gave():
+    _twins("2026-12-21", "2026-12-17")
+    insert_tenders([_tender("PLACSP-1", source="PLACSP", terms=TWIN_TERMS, deadline="2026-12-28")])
+    db.adopt_twin_terms({"PLACSP-1": "1-2026"})
+    db.apply_twin_deadlines()
+    row = {row["id"]: row for row in query_tenders()}["1-2026"]
+    assert row["deadline"] == "2026-12-28"
+    assert json.loads(row["terms"])["deadlines"] == {"placsp": "2026-12-28", "ted": "2026-12-17"}
+
+
+def test_an_earlier_placsp_deadline_is_shown_but_does_not_close_the_tender_early():
+    row = _twins("2026-12-17", "2026-12-21")
+    assert row["deadline"] == "2026-12-21"
+    assert json.loads(row["terms"])["deadlines"] == {"placsp": "2026-12-17", "ted": "2026-12-21"}
+
+
+def test_equal_or_missing_deadlines_leave_no_note():
+    assert "deadlines" not in json.loads(_twins("2026-12-17", "2026-12-17")["terms"])
+    assert "deadlines" not in json.loads(_twins("", "2026-12-17")["terms"])
+
+
+def test_the_correction_of_ted_compares_its_own_deadline():
+    _twins("2026-12-21", "2026-12-17")
+    insert_tenders([_tender("2-2026", source="TED-Europa", deadline="2026-12-21"),
+                    _tender("3-2026", source="TED-Europa", deadline="2026-12-19")])
+    db.inherit_terms({"1-2026": "2-2026"})
+    assert json.loads({r["id"]: r for r in query_tenders()}["2-2026"]["terms"]) == TWIN_TERMS
+    db.inherit_terms({"1-2026": "3-2026"})
+    assert json.loads({r["id"]: r for r in query_tenders()}["3-2026"]["terms"])["deadlines"] == {
+        "placsp": "2026-12-21", "ted": "2026-12-19"}

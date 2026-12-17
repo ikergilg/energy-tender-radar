@@ -385,6 +385,7 @@ main:focus { outline: none; }
 .keys dd small { display: block; margin-top: 2px; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 .keys .soon dd small { color: var(--soon); font-weight: 600; }
 .keys .org dd { font-family: var(--sans); font-size: 16px; font-weight: 500; letter-spacing: -0.005em; }
+.sheet .deadlines { margin: 12px 0 0; padding: 10px 14px; border-radius: var(--r-s); font-size: 14px; color: var(--soon); background: var(--soon-soft); }
 .alldata { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); }
 .alldata summary { cursor: pointer; font-weight: 600; }
 .alldata .facts { margin-top: 16px; }
@@ -789,6 +790,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "closesToday": "Cierra hoy",
    "dayLeft": "Queda 1 día",
    "daysLeft": "Quedan {n} días",
+   "deadlinesDiffer": "Las dos fuentes no coinciden: PLACSP da el plazo del {placsp} y TED el del {ted}. Aquí se usa el más tardío. Compruébalo en PLACSP antes de preparar la oferta.",
    "source": "Fuente",
    "authority": "Organismo",
    "country": "País",
@@ -1166,6 +1168,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "closesToday": "Closes today",
    "dayLeft": "1 day left",
    "daysLeft": "{n} days left",
+   "deadlinesDiffer": "The two sources disagree: PLACSP gives {placsp} as the deadline and TED gives {ted}. This page uses the later one. Check it on PLACSP before you prepare a bid.",
    "source": "Source",
    "authority": "Authority",
    "country": "Country",
@@ -1543,6 +1546,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "closesToday": "Tanca avui",
    "dayLeft": "Queda 1 dia",
    "daysLeft": "Queden {n} dies",
+   "deadlinesDiffer": "Les dues fonts no coincideixen: PLACSP dona el termini del {placsp} i TED el del {ted}. Aquí s'usa el més tardà. Comprova'l a PLACSP abans de preparar l'oferta.",
    "source": "Font",
    "authority": "Organisme",
    "country": "País",
@@ -3154,6 +3158,8 @@ function viewTender(id) {
   const summary = summaryOf(tender);
   const fact = (key, value) => el("div", {}, [el("dt", { text: t(key) }), el("dd", { text: value || t("notInformed") })]);
   const days = daysLeft(tender);
+  /* Solo si PLACSP y TED dan plazos distintos */
+  const deadlines = tender.terms && tender.terms.deadlines;
   const key = (name, value, note, cls) => el("div", { class: cls || "" }, [
     el("dt", { text: t(name) }), el("dd", {}, [el("span", { text: value || t("notInformed") }), note && el("small", { text: note })]),
   ]);
@@ -3215,6 +3221,7 @@ function viewTender(id) {
           key("deadline", tender.deadline && dateText(tender.deadline), tender.deadline && daysLeftText(days), days !== null && days <= 7 ? "soon" : ""),
           key("authority", tender.authority, [tender.country && countryText(tender.country, state.lang), titleParts(tender).lead, sourceShort(tender.source)].filter(Boolean).join(" · "), "org"),
         ]),
+        deadlines && el("p", { class: "deadlines rise", style: { "--i": 3 }, text: t("deadlinesDiffer", { placsp: dateText(deadlines.placsp), ted: dateText(deadlines.ted) }) }),
         ...bidSection(tender),
         ...readingSection(tender),
         ...termsSection(tender),

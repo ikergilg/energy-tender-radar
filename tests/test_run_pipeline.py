@@ -312,7 +312,7 @@ def test_placsp_rows_are_saved_next_to_ted_rows_with_their_source(monkeypatch):
 
 def test_placsp_download_starts_at_the_saved_dates_and_saves_the_new_ones(monkeypatch):
     db.init_database()
-    db.set_meta("placsp_since2:perfiles", "2026-11-29T20:00:00+01:00")
+    db.set_meta("placsp_since3:perfiles", "2026-11-29T20:00:00+01:00")
     calls = []
     monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(
         PLACSP_ROWS, calls=calls, watermarks={"perfiles": "2026-11-30T20:07:41+01:00",
@@ -321,8 +321,8 @@ def test_placsp_download_starts_at_the_saved_dates_and_saves_the_new_ones(monkey
     rp.run_pipeline(placsp_days=12)
     assert calls == [("init", {"window_days": 12}),
                      ("fetch", {"perfiles": "2026-11-29T20:00:00+01:00"})]
-    assert db.get_meta("placsp_since2:perfiles") == "2026-11-30T20:07:41+01:00"
-    assert db.get_meta("placsp_since2:agregadas") == "2026-12-01T03:00:49+01:00"
+    assert db.get_meta("placsp_since3:perfiles") == "2026-11-30T20:07:41+01:00"
+    assert db.get_meta("placsp_since3:agregadas") == "2026-12-01T03:00:49+01:00"
 
 
 def test_placsp_dates_are_not_saved_if_the_rows_are_not_saved(monkeypatch):
@@ -336,7 +336,7 @@ def test_placsp_dates_are_not_saved_if_the_rows_are_not_saved(monkeypatch):
 
     monkeypatch.setattr(rp, "insert_tenders", broken_insert)
     assert rp.run_pipeline()["status"] == "failed"
-    assert db.get_meta("placsp_since2:perfiles") is None
+    assert db.get_meta("placsp_since3:perfiles") is None
 
 
 def test_a_placsp_error_leaves_the_run_partial_and_keeps_ted(monkeypatch):
@@ -367,7 +367,7 @@ def test_garbage_from_placsp_is_dropped_and_ted_is_saved(monkeypatch):
     stats = rp.run_pipeline()
     assert stats["status"] == "partial"
     assert {row["id"] for row in db.query_tenders()} == {"T1", "T2"}
-    assert db.get_meta("placsp_since2:perfiles") is None
+    assert db.get_meta("placsp_since3:perfiles") is None
 
 
 def test_placsp_closes_the_tenders_that_are_no_longer_open(monkeypatch):
@@ -547,3 +547,17 @@ def test_a_corrected_ted_notice_hides_the_old_one_and_keeps_its_pliego(monkeypat
     assert rows["100-2026"]["form_type"] == "superseded" and rows["200-2026"]["form_type"] == "competition"
     assert json.loads(rows["200-2026"]["terms"]) == terms
     assert seen == ["200-2026"] and stats["superseded"] == 1
+
+
+def test_a_deadline_extended_in_placsp_survives_the_runs_without_news(monkeypatch):
+    ted = {"id": "9-2026", "title": "Spain – Street-lighting – Alumbrado", "country": "ESP", "form_type": "competition",
+           "source": "TED-Europa", "procedure_id": "uuid-avila", "deadline": "2999-12-17"}
+    placsp = {**PLACSP_WITH_PLIEGO[0], "procedure_id": "uuid-avila", "deadline": "2999-12-21"}
+    monkeypatch.setattr(rp, "TedFetcher", fetcher_returning([ted]))
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning([placsp]))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    rp.run_pipeline(max_pliegos=0)
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning([]))
+    rp.run_pipeline(max_pliegos=0)
+    row = {r["id"]: r for r in db.query_tenders()}["9-2026"]
+    assert row["deadline"] == "2999-12-21" and row["form_type"] == "competition"

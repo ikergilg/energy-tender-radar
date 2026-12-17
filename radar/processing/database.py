@@ -351,17 +351,55 @@ def adopt_twin_terms(twins: dict[str, str]) -> int:
     conn = get_connection()
     adopted = 0
     for placsp_id, ted_id in twins.items():
-        cursor = conn.execute(
-            "UPDATE tenders SET terms = (SELECT terms FROM tenders WHERE id = ? AND source = 'PLACSP') "
-            "WHERE id = ? AND source != 'PLACSP' "
-            "AND (SELECT terms FROM tenders WHERE id = ? AND source = 'PLACSP') IS NOT NULL",
-            (placsp_id, ted_id, placsp_id),
-        )
-        adopted += cursor.rowcount
+        placsp, ted = _row(conn, placsp_id), _row(conn, ted_id)
+        if not placsp or not ted or placsp["source"] != "PLACSP" or ted["source"] == "PLACSP":
+            continue
+        old = json.loads(ted["terms"] or "{}")
+        # El plazo de la fila puede ser ya el de PLACSP: el que dio TED esta en la nota
+        ted_deadline = old.get("deadlines", {}).get("ted") or ted["deadline"]
+        terms = _with_deadlines(json.loads(placsp["terms"] or "null") or old, placsp["deadline"], ted_deadline)
+        _save_terms(conn, ted_id, terms)
+        adopted += bool(placsp["terms"])
         _copy_readings(conn, placsp_id, ted_id)
     conn.commit()
     conn.close()
     return adopted
+
+
+def apply_twin_deadlines() -> None:
+    """
+    Si PLACSP y TED dan plazos distintos, la licitacion vale hasta el mas tardio.
+
+    Un organismo puede ampliar el plazo en PLACSP y no corregir el anuncio de
+    TED. Se aplica en cada ejecucion: la descarga de TED trae siempre su fecha,
+    y PLACSP no repite la suya. La ficha ensena las dos.
+    """
+    conn = get_connection()
+    rows = conn.execute("SELECT id, terms FROM tenders WHERE source != 'PLACSP' AND terms LIKE '%\"deadlines\"%'").fetchall()
+    for row in rows:
+        deadlines = json.loads(row["terms"]).get("deadlines")
+        if deadlines:
+            conn.execute("UPDATE tenders SET deadline = ? WHERE id = ?", (max(deadlines.values()), row["id"]))
+    conn.commit()
+    conn.close()
+
+
+def _row(conn, tender_id: str):
+    return conn.execute("SELECT source, deadline, terms FROM tenders WHERE id = ?", (tender_id,)).fetchone()
+
+
+def _save_terms(conn, tender_id: str, terms: dict) -> None:
+    conn.execute("UPDATE tenders SET terms = ? WHERE id = ?",
+                 (json.dumps(terms, ensure_ascii=False) if terms else None, tender_id))
+
+
+def _with_deadlines(terms: dict, placsp: str | None, ted: str | None) -> dict:
+    """Las condiciones con la nota de los dos plazos (AAAA-MM-DD), solo si no coinciden."""
+    terms = {key: value for key, value in terms.items() if key != "deadlines"}
+    placsp, ted = (placsp or "")[:10], (ted or "")[:10]
+    if placsp and ted and placsp != ted:
+        terms["deadlines"] = {"placsp": placsp, "ted": ted}
+    return terms
 
 
 def inherit_terms(replaced: dict[str, str]) -> None:
@@ -372,10 +410,11 @@ def inherit_terms(replaced: dict[str, str]) -> None:
     """
     conn = get_connection()
     for old_id, new_id in replaced.items():
-        conn.execute(
-            "UPDATE tenders SET terms = (SELECT terms FROM tenders WHERE id = ?) WHERE id = ? AND terms IS NULL",
-            (old_id, new_id),
-        )
+        old, new = _row(conn, old_id), _row(conn, new_id)
+        if old and new and old["terms"] and not new["terms"]:
+            terms = json.loads(old["terms"])
+            placsp = terms.get("deadlines", {}).get("placsp")
+            _save_terms(conn, new_id, _with_deadlines(terms, placsp, new["deadline"]))
         _copy_readings(conn, old_id, new_id)
     conn.commit()
     conn.close()

@@ -48,12 +48,13 @@ def build_snapshot(today: str, with_pending: bool = False) -> dict:
     estado de un dia para otro. Lleva dos cosas mas:
       - las licitaciones de PLACSP que aun esperan a la IA, con su descripcion.
         TED se descarga entero cada dia, pero PLACSP solo da lo nuevo desde la
-        ultima fecha: una pendiente que no viaje aqui no volveria a bajarse;
+        ultima fecha: una pendiente que no viaje aqui no volveria a bajarse.
+        Por lo mismo viajan las de TED que tomaron el pliego de PLACSP;
       - esa ultima fecha de descarga de PLACSP.
     """
     rows = [
         row for row in open_tenders_with_extraction(PROMPT_VERSION, today)
-        if row.get("technology") or (with_pending and row.get("source") == PLACSP)
+        if row.get("technology") or (with_pending and (row.get("source") == PLACSP or _terms(row.get("terms"))))
     ]
     rows.sort(key=lambda row: row["id"])
     extracted = {row["id"] for row in rows if row.get("technology")}

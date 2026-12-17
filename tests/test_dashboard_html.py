@@ -547,3 +547,11 @@ def test_days_are_written_with_the_right_number():
         ui = i18n()[lang]["ui"]
         assert "{n}" in ui["daysLeft"] and "{n}" not in ui["dayLeft"] + ui["closesToday"]
         assert ui["soonOne"] != ui["soonMany"]
+
+
+def test_the_sheet_says_when_placsp_and_ted_give_different_deadlines():
+    sheet = js_function("viewTender")
+    assert 't("deadlinesDiffer"' in sheet
+    for lang in LANGUAGES:
+        text = i18n()[lang]["ui"]["deadlinesDiffer"]
+        assert "{placsp}" in text and "{ted}" in text

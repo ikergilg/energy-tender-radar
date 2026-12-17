@@ -39,8 +39,8 @@ from radar.pliegos.batch import pliego_candidates, read_batch
 from radar.ingestion.placsp_fetcher import SOURCE as PLACSP
 from radar.processing.cleaner import process_raw_file
 from radar.processing.database import (
-    adopt_twin_terms, backfill_budget_eur, close_tenders, delete_meta, inherit_terms, init_database,
-    insert_tenders,
+    adopt_twin_terms, apply_twin_deadlines, backfill_budget_eur, close_tenders, delete_meta,
+    inherit_terms, init_database, insert_tenders,
     log_pipeline_run, meta_with_prefix, save_extractions, save_pliego_readings, set_meta,
     tenders_by_source,
     tenders_without_extraction,
@@ -215,6 +215,7 @@ def _run_pipeline(max_pages: int, max_ai_items: int, placsp_days: int, max_plieg
         )
         # TED no publica el pliego: la fila de TED se queda con el de su gemela antes de ocultarla
         adopted = adopt_twin_terms(twins)
+        apply_twin_deadlines()
         duplicates = close_tenders(sorted(twins), form_type="duplicate")
         stats["duplicates"] = duplicates
         logger.info(f"[FASE 3/5] {duplicates} licitaciones de PLACSP ocultas por estar tambien en TED; "
