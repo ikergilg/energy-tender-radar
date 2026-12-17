@@ -701,7 +701,7 @@ actualiza al cerrar cada fase.
 - **Alternativas descartadas.** Quedarse con la fila de PLACSP en vez de la de TED: cambia el id, el enlace y el título de licitaciones ya vistas, y pierde el texto de TED que lee la IA de etiquetas. Enseñar las dos filas: el usuario vería la misma licitación dos veces.
 - **Cuándo cambiaría.** Si TED empieza a publicar el pliego junto al anuncio.
 - **Límite.** Solo vale para los duplicados que se detectan desde ahora. Las filas de PLACSP ocultadas antes no viajan en la foto diaria, y sus condiciones no se recuperan sin volver a descargar PLACSP. Con cinco lecturas al día, la cola crece: el orden de la decisión 108 decide cuáles van primero.
-- **Fallo conocido, sin arreglar.** En 1 de las 42 parejas el organismo amplió el plazo en PLACSP y no corrigió el anuncio de TED: Ávila, alumbrado público, 48 M€ (793213-2026), 17/12/2026 en TED y 21/12/2026 en PLACSP. El radar enseña el plazo de TED y la licitación deja de salir cuatro días antes de cerrar.
+- **Corregido después.** En 1 de las 42 parejas el organismo amplió el plazo en PLACSP y no corrigió el anuncio de TED. Lo arregla la decisión 114.
 
 ## 111. El inicio cuenta y abre lo mismo; el score no cambia
 
@@ -712,7 +712,7 @@ actualiza al cerrar cada fase.
 
 ## 112. Un anuncio de TED corregido por otro más nuevo se oculta
 
-- **Motivo.** TED publica una corrección como un anuncio nuevo, con otro número, y deja el antiguo en la búsqueda de abiertos. `onlyLatestVersions` no lo quita. En la foto del 16/12/2026 había 64 procedimientos con dos o tres anuncios abiertos: 66 filas repetidas entre 898 de TED. En 41 de los 64 el plazo del anuncio nuevo es distinto: el radar enseñaba también un plazo que ya no vale. Se preguntó a la API de TED por los 130 anuncios. En 63 procedimientos el más nuevo lleva la marca de corrección (`change-notice-version-identifier`): en 60 apunta al anterior que el radar tiene, en 2 los dos corrigen al mismo original y en 1 apunta a otro anuncio del mismo procedimiento.
+- **Motivo.** TED publica una corrección como un anuncio nuevo, con otro número, y deja el antiguo en la búsqueda de abiertos. `onlyLatestVersions` no siempre lo quita. En la foto del 16/12/2026 había 64 procedimientos con dos o tres anuncios abiertos: 66 filas repetidas entre 898 de TED. En 41 de los 64 el plazo del anuncio nuevo es distinto: el radar enseñaba también un plazo que ya no vale. Se preguntó a la API de TED por los 130 anuncios. En 63 procedimientos el más nuevo lleva la marca de corrección (`change-notice-version-identifier`): en 60 apunta al anterior que el radar tiene, en 2 los dos corrigen al mismo original y en 1 apunta a otro anuncio del mismo procedimiento.
 - **Qué hace.** `superseded_notices` agrupa por procedimiento y título. Si el anuncio más nuevo lleva la marca, los otros pasan a `superseded` y dejan de salir. Antes, `inherit_terms` pasa al nuevo las condiciones y la lectura del pliego, si no tiene. Con los datos reales oculta 65 filas. Además, `ted_twins` empareja la fila de PLACSP con el anuncio de TED que da su mismo plazo o, si no hay, con el más nuevo; antes valía uno cualquiera.
 - **Alternativas descartadas.** Ocultar por procedimiento y título sin mirar la marca: hay un caso real (Morón de la Frontera, 824847-2026 y 826861-2026) con dos plazos y sin marca, y no se sabe cuál vale; se enseñan los dos. Quedarse con el plazo más largo: es una suposición, y la marca de TED es un dato.
 - **Límite.** Si la corrección adelanta el plazo, el anuncio nuevo vence antes, sale de la descarga y el antiguo puede volver a verse unos días. En los 63 procedimientos con marca no hay ningún caso. Quien guardó el anuncio antiguo en su navegador conserva su copia, con el plazo antiguo.
@@ -724,3 +724,24 @@ actualiza al cerrar cada fase.
 - **Qué hace.** En la portada, las mejores licitaciones van antes que las cifras, y el botón lleva al lado cuántas cierran en 7 días. En la ficha, primero van el resumen (con su aviso de que es de la IA), el importe, el plazo y el organismo; después "¿Puedes presentarte?" y el pliego; la tabla completa queda plegada al final. El plazo corto tiene un color propio: el verde queda para lo que encaja. En el móvil, al bajar queda solo el menú.
 - **Alternativa descartada.** Hacer el radar más pequeño o bajarlo: es la imagen del producto. Se queda igual, con los rótulos más grandes.
 - **Cuándo cambiaría.** Si alguien que usa la página busca en la tabla plegada un dato que debería estar arriba.
+
+## 114. El ensayo de la tarea diaria: plazos ampliados, anuncios que TED ya no devuelve y descarga entera
+
+- **Motivo.** Las decisiones 110 y 112 se midieron por piezas. El 17/12/2026 se ensayó la tarea diaria completa en local, dos días seguidos, con la foto publicada, TED en directo y 30 días de PLACSP, sin IA. Salieron cuatro fallos que los tests no veían:
+  1. Un plazo ampliado solo en PLACSP se perdía en la siguiente descarga de TED (Ávila, alumbrado público, 48 M€: 17/12/2026 en TED y 21/12/2026 en PLACSP).
+  2. La regla de los anuncios corregidos miraba solo lo recién descargado. TED había dejado de devolver 75 anuncios corregidos, pero la foto diaria los conservaba abiertos: la regla ocultaba 4. En 54 de los 75 el plazo que se enseñaba ya no valía.
+  3. Las filas de PLACSP ocultadas antes del 17/12/2026 no volvían a descargarse: su pliego no llegaba a la fila de TED.
+  4. Una licitación de TED pendiente de la IA no viaja en la foto. Si había tomado el pliego de PLACSP, lo perdía.
+- **Qué hace.** (1) Si los plazos no coinciden, `adopt_twin_terms` guarda los dos dentro de las condiciones, que sí viajan, y `apply_twin_deadlines` pone el más tardío en cada ejecución. La ficha enseña los dos. (2) `superseded_notices` recibe también las filas abiertas de la base que TED no ha devuelto, y el anuncio vigente hereda la nota de la IA si no tiene una. (3) La clave de la fecha de descarga pasa a `placsp_since3:`, y la primera ejecución baja otra vez la ventana de 30 días, una sola vez. (4) Esas filas viajan.
+- **Medida.** Con el arreglo: 42 parejas, 85 anuncios ocultos, 21 vigentes que heredan su nota, 0 licitaciones que desaparecen sin motivo, y la misma foto el segundo día.
+- **Por qué el plazo más tardío.** Cerrar antes de tiempo una licitación abierta esconde una oportunidad. Enseñarla unos días de más, con el aviso de que se compruebe en PLACSP, cuesta un clic.
+- **Alternativa descartada.** Ocultar toda fila que TED ya no devuelva: una descarga incompleta vaciaría el radar.
+- **Límite.** 3 licitaciones de TED (808816, 828356 y 859836-2026) ya no salen como versión vigente y no tienen sustituta en la descarga. Se siguen enseñando hasta su plazo. La primera ejecución con la clave nueva baja la ventana entera. Desde GitHub tardó 9 minutos el 05/12/2026, pero el 04/12/2026 se cortó a los 46 sin acabar. Si llega al tope de 90 minutos, guarda lo más reciente y lo intenta otra vez al día siguiente.
+- **Cuándo cambiaría.** Si TED publica qué anuncio sustituye a cada uno.
+
+## 115. Las explicaciones largas se abren con un botón de información
+
+- **Motivo.** Crítica de uso del 17/12/2026: los párrafos bajo los títulos ocupan mucho, van a media pantalla y tanta letra da sensación de texto de IA. La información no debe perderse, pero tampoco estorbar.
+- **Qué hace.** A la vista queda el título o una frase corta. El botón "i" de al lado abre el texto completo a todo el ancho (`titled` en la página). En Método, las cuatro listas largas son desplegables y los pesos del score son barras. En la ficha sigue a la vista, sin abrir nada, qué parte leyó la IA y qué parte es dato oficial.
+- **Alternativas descartadas.** Borrar texto: se pierden los límites, que son lo que hace creíble el radar. Un globo flotante: tapa el contenido y en el móvil no hay cursor.
+- **Cuándo cambiaría.** Si alguien que usa la página pregunta algo que ya está detrás de un botón.

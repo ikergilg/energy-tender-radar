@@ -561,3 +561,21 @@ def test_a_deadline_extended_in_placsp_survives_the_runs_without_news(monkeypatc
     rp.run_pipeline(max_pliegos=0)
     row = {r["id"]: r for r in db.query_tenders()}["9-2026"]
     assert row["deadline"] == "2999-12-21" and row["form_type"] == "competition"
+
+
+def test_a_stored_notice_that_ted_no_longer_returns_is_hidden_by_its_correction(monkeypatch):
+    # 17/12/2026: TED ya no devolvia 75 anuncios corregidos, y la foto diaria los conservaba abiertos
+    def notice(tender_id, title, deadline, corrects="", procedure="uuid-9"):
+        return {"id": tender_id, "title": title, "country": "ESP", "form_type": "competition",
+                "source": "TED-Europa", "procedure_id": procedure, "deadline": deadline, "corrects": corrects}
+    title = "Spain – Natural gas – Suministro"
+    db.init_database()
+    db.insert_tenders([notice("100-2026", title, "2999-01-01"),
+                       notice("101-2026", title, "2999-01-01", procedure="uuid-otro")])
+    monkeypatch.setattr(rp, "TedFetcher", fetcher_returning(
+        [notice("200-2026", title, "2999-02-01", corrects="100-2026")]))
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    stats = rp.run_pipeline(placsp_days=0)
+    types = {row["id"]: row["form_type"] for row in db.query_tenders()}
+    assert types == {"100-2026": "superseded", "200-2026": "competition", "101-2026": "competition"}
+    assert stats["superseded"] == 1

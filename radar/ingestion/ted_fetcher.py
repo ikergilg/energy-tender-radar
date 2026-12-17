@@ -48,8 +48,8 @@ class TedFetcher(BaseFetcher):
                 # Identificador del procedimiento: PLACSP da el mismo en las
                 # licitaciones que envia a TED (ver radar/processing/dedupe.py)
                 "procedure-identifier",
-                # Si el anuncio corrige a otro, la referencia del corregido. TED da
-                # los dos como abiertos, tambien con onlyLatestVersions
+                # Si el anuncio corrige a otro, la referencia del corregido. A veces TED
+                # da los dos como abiertos, tambien con onlyLatestVersions
                 "change-notice-version-identifier",
             ],
             "limit": page_size,  # por defecto la API devuelve solo 10 por pagina

@@ -200,9 +200,13 @@ def _run_pipeline(max_pages: int, max_ai_items: int, placsp_days: int, max_plieg
             for feed_key, moment in placsp.watermarks.items():
                 set_meta(WATERMARK_PREFIX + feed_key, moment)
             logger.info(f"[FASE 3/5] PLACSP — {closed} licitaciones cerradas")
-        # TED deja abierto un anuncio aunque otro lo corrija, con el plazo antiguo.
-        # Se mira en lo recien descargado: ahi estan todos los abiertos, con su marca
-        replaced = superseded_notices(tenders_raw)
+        # Un anuncio de TED que otro mas nuevo corrige no debe verse: su plazo es el antiguo.
+        # La marca viene en lo recien descargado. Pero el antiguo puede estar solo en la base:
+        # TED deja de devolverlo casi siempre, y la foto diaria lo conservaba abierto
+        fetched = {row["id"] for row in tenders_raw}
+        stored = [row for row in tenders_by_source(TED)
+                  if row["form_type"] == "competition" and row["id"] not in fetched]
+        replaced = superseded_notices(tenders_raw + stored)
         inherit_terms(replaced)
         stats["superseded"] = close_tenders(sorted(replaced), source=TED, form_type="superseded")
         logger.info(f"[FASE 3/5] {stats['superseded']} anuncios de TED ocultos: otro mas nuevo los corrige")

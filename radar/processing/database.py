@@ -404,8 +404,9 @@ def _with_deadlines(terms: dict, placsp: str | None, ted: str | None) -> dict:
 
 def inherit_terms(replaced: dict[str, str]) -> None:
     """
-    Pasa las condiciones y la lectura del pliego de un anuncio de TED al que lo
-    corrige: {id del antiguo: id del vigente}. No cambia nada de lo que el
+    Pasa las condiciones, la lectura del pliego y los hechos que extrajo la IA
+    de un anuncio de TED al que lo corrige: {id del antiguo: id del vigente}.
+    Es la misma licitacion, con el mismo titulo. No cambia nada de lo que el
     vigente ya tenga.
     """
     conn = get_connection()
@@ -416,6 +417,12 @@ def inherit_terms(replaced: dict[str, str]) -> None:
             placsp = terms.get("deadlines", {}).get("placsp")
             _save_terms(conn, new_id, _with_deadlines(terms, placsp, new["deadline"]))
         _copy_readings(conn, old_id, new_id)
+        conn.execute(
+            f"INSERT INTO extractions ({', '.join(EXTRACTION_COLUMNS)}) "
+            f"SELECT ?, {', '.join(EXTRACTION_COLUMNS[1:])} FROM extractions WHERE tender_id = ? "
+            "AND NOT EXISTS (SELECT 1 FROM extractions WHERE tender_id = ?)",
+            (new_id, old_id, new_id),
+        )
     conn.commit()
     conn.close()
 

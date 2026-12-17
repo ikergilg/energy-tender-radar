@@ -473,3 +473,14 @@ def test_the_correction_of_ted_compares_its_own_deadline():
     db.inherit_terms({"1-2026": "3-2026"})
     assert json.loads({r["id"]: r for r in query_tenders()}["3-2026"]["terms"])["deadlines"] == {
         "placsp": "2026-12-21", "ted": "2026-12-19"}
+
+
+def test_a_corrected_notice_inherits_the_labels_of_the_old_one_only_if_it_has_none():
+    # Sin esto, la licitacion se queda sin nota hasta que la IA lee el anuncio nuevo
+    insert_tenders([_tender(f"{n}-2026", source="TED-Europa") for n in (1, 2, 3, 4)])
+    db.save_extractions([{"tender_id": "1-2026", "prompt_version": "v2", "technology": "grid"},
+                         {"tender_id": "3-2026", "prompt_version": "v2", "technology": "grid"},
+                         {"tender_id": "4-2026", "prompt_version": "v2", "technology": "gas_supply"}])
+    db.inherit_terms({"1-2026": "2-2026", "3-2026": "4-2026"})
+    labels = {row["tender_id"]: row["technology"] for row in db.best_extractions("v2")}
+    assert labels["2-2026"] == "grid" and labels["4-2026"] == "gas_supply"
