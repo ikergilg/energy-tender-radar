@@ -310,7 +310,7 @@ def test_keys_built_for_the_terms_exist_in_every_language():
 
 
 def test_method_page_explains_the_reading_and_its_limits():
-    assert 't("pliegosTitle")' in HTML and 't("pliegoLimitsTitle")' in HTML
+    assert 't("pliegosTitle")' in HTML and 'fold("pliegoLimitsTitle"' in HTML
 
 
 def test_the_sheet_says_when_the_pliego_asks_for_no_solvency():
@@ -555,3 +555,36 @@ def test_the_sheet_says_when_placsp_and_ted_give_different_deadlines():
     for lang in LANGUAGES:
         text = i18n()[lang]["ui"]["deadlinesDiffer"]
         assert "{placsp}" in text and "{ted}" in text
+
+
+# --- Las explicaciones largas se abren con un boton ---
+
+LONG_TEXTS = ("heroLead", "listLead", "marketLead", "methodLead", "weightsLead", "evalLead", "pliegosLead",
+              "profileFormLead", "coLead", "bidNote", "yourCallHelp", "termsOrigin", "readingOrigin",
+              "readingPendingMore", "deadlinesMore", "fWorkHelp", "fValueHelp")
+
+
+def test_long_explanations_are_behind_an_info_button_and_never_loose_on_the_page():
+    for key in LONG_TEXTS:
+        assert f't("{key}"' in HTML, f"{key}: la explicacion se ha perdido"
+        assert not re.search(r'el\("p", \{[^}]*text: t\("' + key + '"', HTML), f"{key}: sale suelta en la pagina"
+
+
+def test_the_info_button_says_what_it_opens_and_whether_it_is_open():
+    body = js_function("titled")
+    assert '"aria-expanded"' in body and '"aria-controls"' in body and '"aria-label"' in body
+    for lang in LANGUAGES:
+        assert "{about}" in i18n()[lang]["ui"]["infoAbout"]
+
+
+def test_the_origin_of_the_pliego_data_is_visible_without_opening_anything():
+    assert 't("readingTag")' in js_function("readingSection") and 't("termsTag")' in js_function("termsSection")
+    for lang in LANGUAGES:
+        ui = i18n()[lang]["ui"]
+        assert re.search(r"\b(IA|AI)\b", ui["readingTag"]) and re.search(r"\b(IA|AI)\b", ui["termsTag"])
+
+
+def test_the_method_page_folds_its_lists():
+    body = js_function("viewMethod")
+    for key in ("pliegosHow", "pliegoLimitsTitle", "limitsTitle", "flawsTitle"):
+        assert f'fold("{key}"' in body, key
