@@ -115,7 +115,7 @@ def test_plain_snapshot_has_no_pending_tenders_and_no_download_dates():
     """El archivo de demostracion del paquete solo lleva licitaciones ya extraidas."""
     db.insert_tenders([tender("A"), placsp("PLACSP-1")])
     db.save_extractions([extraction("A")])
-    db.set_meta("placsp_since2:perfiles", "2026-11-30T20:00:00+01:00")
+    db.set_meta("placsp_since3:perfiles", "2026-11-30T20:00:00+01:00")
     snapshot = demo.build_snapshot(TODAY)
     assert [t["id"] for t in snapshot["tenders"]] == ["A"]
     assert "meta" not in snapshot
@@ -136,15 +136,15 @@ def test_state_snapshot_keeps_pending_placsp_tenders_with_their_description():
 
 def test_state_snapshot_carries_the_download_dates_and_load_restores_them(tmp_path, monkeypatch):
     db.insert_tenders([placsp("PLACSP-1")])
-    db.set_meta("placsp_since2:perfiles", "2026-11-30T20:00:00+01:00")
+    db.set_meta("placsp_since3:perfiles", "2026-11-30T20:00:00+01:00")
     snapshot = demo.build_snapshot(TODAY, with_pending=True)
-    assert snapshot["meta"] == {"placsp_since2:perfiles": "2026-11-30T20:00:00+01:00"}
+    assert snapshot["meta"] == {"placsp_since3:perfiles": "2026-11-30T20:00:00+01:00"}
 
     path = tmp_path / "estado.json"
     path.write_text(json.dumps(snapshot), encoding="utf-8")
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
     assert demo.load_demo(path) is True
-    assert db.get_meta("placsp_since2:perfiles") == "2026-11-30T20:00:00+01:00"
+    assert db.get_meta("placsp_since3:perfiles") == "2026-11-30T20:00:00+01:00"
     restored = db.tenders_without_extraction("v1")
     assert [(t["id"], t["source"], t["description"]) for t in restored] == [
         ("PLACSP-1", "PLACSP", "Lotes: Lote 1; Lote 2")]
@@ -154,12 +154,12 @@ def test_load_ignores_meta_keys_that_are_not_download_dates(tmp_path, monkeypatc
     """El archivo de estado sale de una rama publica: solo se aceptan las claves esperadas."""
     path = tmp_path / "estado.json"
     path.write_text(json.dumps({"demo_date": TODAY, "tenders": [tender("A")], "extractions": [],
-                                "meta": {"placsp_since2:perfiles": "2026-11-30T20:00:00+01:00",
+                                "meta": {"placsp_since3:perfiles": "2026-11-30T20:00:00+01:00",
                                          "otra_clave": "x"}}), encoding="utf-8")
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
     demo.load_demo(path)
     assert db.get_meta("otra_clave") is None
-    assert db.get_meta("placsp_since2:perfiles") == "2026-11-30T20:00:00+01:00"
+    assert db.get_meta("placsp_since3:perfiles") == "2026-11-30T20:00:00+01:00"
 
 
 # --- Condiciones del pliego y lecturas de la IA ---
@@ -273,4 +273,27 @@ def test_a_download_date_from_before_the_terms_is_not_restored(tmp_path, monkeyp
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
     demo.load_demo(path)
     assert db.get_meta("placsp_since:perfiles") is None
+    assert db.meta_with_prefix(demo.WATERMARK_PREFIX) == {}
+
+
+def test_state_snapshot_keeps_a_pending_ted_tender_that_took_a_pliego():
+    """El pliego vino de PLACSP, que no lo vuelve a dar: si la fila no viaja, se pierde."""
+    db.insert_tenders([tender("TED-PENDING"), {**tender("TED-PLIEGO"), "terms": TERMS}])
+    snapshot = demo.build_snapshot(TODAY, with_pending=True)
+    assert [t["id"] for t in snapshot["tenders"]] == ["TED-PLIEGO"]
+    assert snapshot["tenders"][0]["terms"] == TERMS
+    assert demo.build_snapshot(TODAY)["tenders"] == []
+
+
+def test_a_download_date_from_before_the_twins_is_not_restored(tmp_path, monkeypatch):
+    """
+    Hasta el 17/12/2026 el pliego de las licitaciones que tambien estan en TED se
+    perdia. Con otra clave, la primera ejecucion baja el mes entero y lo recupera.
+    """
+    path = tmp_path / "estado.json"
+    path.write_text(json.dumps({"demo_date": TODAY, "tenders": [tender("A")], "extractions": [],
+                                "meta": {"placsp_since2:perfiles": "2026-11-30T20:00:00+01:00"}}),
+                    encoding="utf-8")
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "vacia.db")
+    demo.load_demo(path)
     assert db.meta_with_prefix(demo.WATERMARK_PREFIX) == {}

@@ -210,7 +210,7 @@ main:focus { outline: none; }
 .form { display: grid; gap: 30px; margin-top: 18px; padding: 28px; }
 .field h2 { margin: 0; font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 .field > label { display: block; font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-.field .help { margin: 4px 0 12px; font-size: 13px; color: var(--muted); }
+.field .help { margin: 0; font-size: 13px; color: var(--muted); }
 .field > input { display: block; width: 100%; height: 40px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-m); }
 .field > input:hover { border-color: var(--accent-line); }
 .field.narrow > input { max-width: 380px; }
@@ -357,7 +357,6 @@ main:focus { outline: none; }
 
 /* Lista con filtros */
 .page-title { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
-.page-lead { margin: 12px 0 0; max-width: 60ch; color: var(--text-2); }
 .filters { position: sticky; top: 76px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 28px 0 14px; padding: 10px;
   background: color-mix(in srgb, var(--bg-raise) 80%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border: 1px solid var(--line); border-radius: var(--r-l); }
@@ -385,6 +384,44 @@ main:focus { outline: none; }
 .keys dd small { display: block; margin-top: 2px; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 .keys .soon dd small { color: var(--soon); font-weight: 600; }
 .keys .org dd { font-family: var(--sans); font-size: 16px; font-weight: 500; letter-spacing: -0.005em; }
+.sheet .deadlines { margin: 12px 0 0; padding: 10px 14px; border-radius: var(--r-s); font-size: 14px; color: var(--soon); background: var(--soon-soft); }
+/* Titulo con boton de informacion */
+.titled-row { display: flex; align-items: center; gap: 10px; }
+.titled-row > :first-child { min-width: 0; }
+.info { position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 24px; padding: 0; border: 0; background: none; color: var(--muted); font-family: var(--sans); font-size: 13px; cursor: pointer; }
+/* El dedo necesita mas sitio que el dibujo */
+.info::after { content: ""; position: absolute; inset: -10px; }
+.info .i { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--line-strong); border-radius: 50%; font-family: var(--mono); font-size: 12px; line-height: 1; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+.info:hover, .info[aria-expanded="true"] { color: var(--text); }
+.info:hover .i, .info[aria-expanded="true"] .i { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.info-text { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--text-2); text-wrap: pretty; }
+.section-head .titled { flex: 1; min-width: 0; }
+.sheet .titled { margin: 48px 0 14px; }
+.sheet .titled h2 { margin: 0; }
+.sheet .titled.inline, .sheet .decide .titled { margin: 0; }
+.hero .herolead { margin-top: 16px; }
+.hero .herolead .lead { margin: 0; }
+.hero .herolead .info-text { max-width: 60ch; }
+.sheet .deadlines .info { color: inherit; }
+.sheet .deadlines .info-text { color: inherit; margin-top: 8px; }
+.sheet .deadlines p { margin: 0; }
+.reading-state .titled { margin: 0; }
+.reading-state p:first-child { margin: 0; }
+.field .titled { margin-bottom: 10px; }
+.field > label { min-height: 24px; }
+.field .titled + input { margin-top: 0; }
+.field .titled label { display: block; font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+/* Listas largas de la pagina del metodo */
+.folds { display: grid; margin-top: 16px; border-top: 1px solid var(--line); }
+.fold { border-bottom: 1px solid var(--line); }
+.fold summary { display: flex; align-items: center; gap: 10px; padding: 16px 2px; font-family: var(--display); font-size: 16px; font-weight: 600; letter-spacing: -0.015em; cursor: pointer; list-style: none; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after { content: "+"; margin-left: auto; font-family: var(--mono); font-size: 18px; font-weight: 400; color: var(--muted); }
+.fold[open] summary::after { content: "\2212"; }
+.fold summary:hover, .fold summary:hover::after { color: var(--accent); }
+.fold summary .num { font-size: 13px; font-weight: 400; color: var(--muted); }
+.fold .plain { margin: 0 0 20px; }
+.fold .plain li { max-width: none; }
 .alldata { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); }
 .alldata summary { cursor: pointer; font-weight: 600; }
 .alldata .facts { margin-top: 16px; }
@@ -410,7 +447,6 @@ main:focus { outline: none; }
 .verdict .actions { margin-top: 22px; }
 
 /* Condiciones del pliego (datos oficiales) y lectura de la IA. Solo PLACSP */
-.sheet .origin { margin: -2px 0 14px; font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 88ch; }
 .sheet h3 { margin: 22px 0 8px; font-size: 15px; font-weight: 600; color: var(--text); }
 .split { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; background: var(--line); }
 .split i { display: block; width: var(--w); background: var(--c); }
@@ -511,14 +547,11 @@ main:focus { outline: none; }
 .steps::before { content: ""; position: absolute; left: 4%; right: 4%; top: 34px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-line), transparent); }
 .step { position: relative; padding: 18px 18px 20px; }
 .step .k { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-raise); border: 1px solid var(--accent-line); color: var(--accent); font-family: var(--mono); font-size: 13px; }
-.step h3 { margin: 14px 0 6px; font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.step .titled { margin: 14px 0 6px; }
+.step h3 { margin: 0; font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
 .step p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
 .step.ai { border-color: var(--accent-line); background: var(--accent-soft); }
-.weights { display: flex; gap: 4px; height: 64px; margin-top: 18px; }
-.weights div { flex: var(--w) 1 0; min-width: 68px; display: flex; flex-direction: column; justify-content: center; padding: 0 12px; border-radius: var(--r-s); background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
-.weights div:first-child { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
-.weights b { font-family: var(--mono); font-size: 18px; font-weight: 500; line-height: 1.1; }
-.weights span { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.8; }
+.weights { display: grid; gap: 14px; margin-top: 24px; }
 .versus { display: grid; gap: 22px; margin-top: 20px; }
 .versus h3 { margin: 0 0 10px; font-size: 14px; font-weight: 500; }
 .vs { display: grid; grid-template-columns: 110px minmax(0, 1fr) 54px; gap: 12px; align-items: center; margin-top: 6px; font-size: 13px; color: var(--muted); }
@@ -650,8 +683,6 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
   .brand { margin-right: 0; }
   .nav-links { order: 3; width: 100%; justify-content: space-between; }
   .bar-row { grid-template-columns: 110px minmax(0, 1fr) 40px; }
-  .weights { height: auto; flex-direction: column; }
-  .weights div { flex: none; padding: 8px 12px; }
   .vs { grid-template-columns: 84px minmax(0, 1fr) 46px; }
   .nav-links a { padding: 7px 10px; }
   main { padding-top: 28px; }
@@ -789,6 +820,19 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "closesToday": "Cierra hoy",
    "dayLeft": "Queda 1 día",
    "daysLeft": "Quedan {n} días",
+   "deadlinesDiffer": "Dos plazos distintos: {placsp} en PLACSP y {ted} en TED.",
+   "infoAbout": "Más información: {about}",
+   "heroShort": "La IA extrae los hechos. El código pone la nota.",
+   "readingTag": "Leído por IA",
+   "termsTag": "Dato oficial, sin IA",
+   "pliegosHow": "Cómo se lee un pliego",
+   "step1s": "TED y PLACSP, cada día",
+   "step2s": "Calidad e importes en euros",
+   "step3s": "La IA elige tecnología y tipo",
+   "step4s": "Puntos fijos, sin IA",
+   "step5s": "La nota y su motivo",
+   "deadlinesMore": "Las dos fuentes no coinciden. Aquí se usa el plazo más tardío. Compruébalo en PLACSP antes de preparar la oferta.",
+   "readingPendingMore": "El radar lee unos pocos cada día: los de las licitaciones que encajan con algún perfil, y primero la que cierra antes.",
    "source": "Fuente",
    "authority": "Organismo",
    "country": "País",
@@ -854,7 +898,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "readingNoPassages": "El pliego no tiene apartados de solvencia, clasificación ni visita que se puedan localizar.",
    "readingNoText": "El pliego es un PDF escaneado: no tiene texto que se pueda leer.",
    "readingUnreadable": "El pliego no es un PDF o no se puede abrir.",
-   "readingPending": "Este pliego aún no se ha leído. El radar lee unos pocos cada día: los de las licitaciones que encajan con algún perfil, y primero la que cierra antes.",
+   "readingPending": "Este pliego aún no se ha leído.",
    "readingElsewhere": "Este pliego está en una plataforma autonómica que el radar no lee. Ábrelo con el enlace de los documentos.",
    "pliegoRead": "pliego leído",
    "onlyRead": "Con pliego leído",
@@ -1166,6 +1210,19 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "closesToday": "Closes today",
    "dayLeft": "1 day left",
    "daysLeft": "{n} days left",
+   "deadlinesDiffer": "Two different deadlines: {placsp} on PLACSP and {ted} on TED.",
+   "infoAbout": "More information: {about}",
+   "heroShort": "The AI extracts the facts. The code gives the score.",
+   "readingTag": "Read by AI",
+   "termsTag": "Official data, no AI",
+   "pliegosHow": "How a specification is read",
+   "step1s": "TED and PLACSP, every day",
+   "step2s": "Quality, and amounts in euros",
+   "step3s": "The AI picks technology and type",
+   "step4s": "Fixed points, no AI",
+   "step5s": "The score and its reason",
+   "deadlinesMore": "The two sources disagree. This page uses the later deadline. Check it on PLACSP before you prepare a bid.",
+   "readingPendingMore": "The radar reads a few every day: those of the tenders that fit a profile, and first the one that closes soonest.",
    "source": "Source",
    "authority": "Authority",
    "country": "Country",
@@ -1231,7 +1288,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "readingNoPassages": "The document has no solvency, classification or site-visit sections that can be located.",
    "readingNoText": "The document is a scanned PDF: it has no text to read.",
    "readingUnreadable": "The document is not a PDF or cannot be opened.",
-   "readingPending": "This document has not been read yet. The radar reads a few each day: those of the tenders that fit a profile, starting with the one that closes first.",
+   "readingPending": "This document has not been read yet.",
    "readingElsewhere": "This document is on a regional platform that the radar does not read. Open it with the link in the documents.",
    "pliegoRead": "document read",
    "onlyRead": "Document read",
@@ -1543,6 +1600,19 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "closesToday": "Tanca avui",
    "dayLeft": "Queda 1 dia",
    "daysLeft": "Queden {n} dies",
+   "deadlinesDiffer": "Dos terminis diferents: {placsp} a PLACSP i {ted} a TED.",
+   "infoAbout": "Més informació: {about}",
+   "heroShort": "La IA extreu els fets. El codi posa la nota.",
+   "readingTag": "Llegit per IA",
+   "termsTag": "Dada oficial, sense IA",
+   "pliegosHow": "Com es llegeix un plec",
+   "step1s": "TED i PLACSP, cada dia",
+   "step2s": "Qualitat i imports en euros",
+   "step3s": "La IA tria tecnologia i tipus",
+   "step4s": "Punts fixos, sense IA",
+   "step5s": "La nota i el seu motiu",
+   "deadlinesMore": "Les dues fonts no coincideixen. Aquí s'usa el termini més tardà. Comprova'l a PLACSP abans de preparar l'oferta.",
+   "readingPendingMore": "El radar en llegeix uns quants cada dia: els de les licitacions que encaixen amb algun perfil, i primer la que tanca abans.",
    "source": "Font",
    "authority": "Organisme",
    "country": "País",
@@ -1608,7 +1678,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "readingNoPassages": "El plec no té apartats de solvència, classificació ni visita que es puguin localitzar.",
    "readingNoText": "El plec és un PDF escanejat: no té text que es pugui llegir.",
    "readingUnreadable": "El plec no és un PDF o no es pot obrir.",
-   "readingPending": "Aquest plec encara no s'ha llegit. El radar en llegeix uns quants cada dia: els de les licitacions que encaixen amb algun perfil, i primer la que tanca abans.",
+   "readingPending": "Aquest plec encara no s'ha llegit.",
    "readingElsewhere": "Aquest plec és en una plataforma autonòmica que el radar no llegeix. Obre'l amb l'enllaç dels documents.",
    "pliegoRead": "plec llegit",
    "onlyRead": "Amb plec llegit",
@@ -2939,6 +3009,22 @@ document.addEventListener("pointermove", (event) => {
 
 /* --- Vistas --- */
 
+let infoCount = 0;
+/* Un titulo con un boton de informacion. La explicacion sale debajo, solo si alguien la pide.
+   tag: un texto corto dentro del boton, para lo que hay que saber sin abrirlo. */
+function titled(heading, more, options) {
+  const { tag, cls, i } = options || {};
+  const id = "info-" + (++infoCount);
+  const text = el("p", { class: "info-text", id, hidden: true, text: more });
+  const button = el("button", {
+    class: "info" + (tag ? " tagged" : ""), type: "button", "aria-expanded": "false", "aria-controls": id,
+    "aria-label": (tag ? tag + ". " : "") + t("infoAbout", { about: heading.textContent }),
+    onclick: () => { text.hidden = !text.hidden; button.setAttribute("aria-expanded", String(!text.hidden)); },
+  }, [el("span", { class: "i", "aria-hidden": "true", text: "i" }), tag && el("span", { text: tag })]);
+  return el("div", { class: "titled" + (cls ? " " + cls : "") + (i === undefined ? "" : " rise"), style: { "--i": i || 0 } },
+    [el("div", { class: "titled-row" }, [heading, button]), text]);
+}
+
 function viewHome() {
   const profile = currentProfile();
   const counts = state.radar.counts;
@@ -2990,7 +3076,7 @@ function viewHome() {
           el("span", { text: eyebrow }),
         ]),
         title,
-        el("p", { class: "lead rise", style: { "--i": 2 }, text: t("heroLead") }),
+        titled(el("p", { class: "lead", text: t("heroShort") }), t("heroLead"), { cls: "herolead", i: 2 }),
         el("div", { class: "cta rise", style: { "--i": 2 } }, [
           el("a", { class: "btn primary", href: "#/licitaciones", onclick: openLabel("candidates") }, [
             el("span", { text: t("seeCandidates", { n: counts.fit + counts.review }) }), el("span", { class: "arrow", "aria-hidden": "true", text: "→" }),
@@ -3135,8 +3221,7 @@ function viewList() {
   ]);
   paint();
   return [
-    el("h1", { class: "page-title rise", text: t("listTitle") }),
-    el("p", { class: "page-lead rise", style: { "--i": 1 }, text: t("listLead") }),
+    titled(el("h1", { class: "page-title", text: t("listTitle") }), t("listLead"), { i: 0 }),
     el("div", { class: "desk-line rise", style: { "--i": 1 } }, [
       desks, el("button", { class: "btn small", type: "button", text: t("exportCsv"), onclick: exportCsv }),
     ]),
@@ -3154,6 +3239,8 @@ function viewTender(id) {
   const summary = summaryOf(tender);
   const fact = (key, value) => el("div", {}, [el("dt", { text: t(key) }), el("dd", { text: value || t("notInformed") })]);
   const days = daysLeft(tender);
+  /* Solo si PLACSP y TED dan plazos distintos */
+  const deadlines = tender.terms && tender.terms.deadlines;
   const key = (name, value, note, cls) => el("div", { class: cls || "" }, [
     el("dt", { text: t(name) }), el("dd", {}, [el("span", { text: value || t("notInformed") }), note && el("small", { text: note })]),
   ]);
@@ -3190,13 +3277,12 @@ function viewTender(id) {
     ]),
     /* La decision del visitante, y el paso a la siguiente que espera */
     el("div", { class: "decide" }, [
-      el("div", { class: "label-s", text: t("yourCall") }),
+      titled(el("div", { class: "label-s", text: t("yourCall") }), t("yourCallHelp")),
       decideButtons(tender, false),
       next ? el("a", { class: "link next", href: tenderHref(next) }, [
                el("span", { text: t("nextTodo") }), el("span", { "aria-hidden": "true", text: "→" }),
              ])
            : el("p", { class: "note", text: t("noneLeft") }),
-      el("p", { class: "note", text: t("yourCallHelp") }),
     ]),
   ]);
 
@@ -3214,6 +3300,9 @@ function viewTender(id) {
           key("amount", money(tender.budget_eur, "€"), tender.currency !== "EUR" && money(tender.budget, tender.currency)),
           key("deadline", tender.deadline && dateText(tender.deadline), tender.deadline && daysLeftText(days), days !== null && days <= 7 ? "soon" : ""),
           key("authority", tender.authority, [tender.country && countryText(tender.country, state.lang), titleParts(tender).lead, sourceShort(tender.source)].filter(Boolean).join(" · "), "org"),
+        ]),
+        deadlines && el("div", { class: "deadlines rise", style: { "--i": 3 } }, [
+          titled(el("p", { text: t("deadlinesDiffer", { placsp: dateText(deadlines.placsp), ted: dateText(deadlines.ted) }) }), t("deadlinesMore"), { cls: "inline" }),
         ]),
         ...bidSection(tender),
         ...readingSection(tender),
@@ -3360,7 +3449,7 @@ function bidSection(tender) {
   };
   paint();
   return [
-    el("h2", { class: "rise", style: { "--i": 4 }, text: t("bidTitle") }),
+    titled(el("h2", { text: t("bidTitle") }), t("bidNote"), { i: 4 }),
     el("div", { class: "bid glass rise", style: { "--i": 4 } }, [
       box,
       el("details", { class: "bid-form", open: !state.company }, [
@@ -3368,7 +3457,6 @@ function bidSection(tender) {
         companyForm(paint),
         el("p", { class: "reading-note", text: t("coPrivacy") }),
       ]),
-      el("p", { class: "reading-note", text: t("bidNote") }),
     ]),
   ];
 }
@@ -3437,8 +3525,7 @@ function termsSection(tender) {
 
   if (!parts.length) return [];
   return [
-    el("h2", { class: "rise", style: { "--i": 4 }, text: t("termsTitle") }),
-    el("p", { class: "origin rise", style: { "--i": 4 }, text: t("termsOrigin") }),
+    titled(el("h2", { text: t("termsTitle") }), t("termsOrigin"), { tag: t("termsTag"), i: 4 }),
     el("div", { class: "rise", style: { "--i": 4 } }, parts),
   ];
 }
@@ -3452,7 +3539,12 @@ function readingSection(tender) {
     el("h2", { class: "rise", style: { "--i": 5 }, text: t("readingTitle") }),
   ];
   const stateBox = (key) => head.concat([el("p", { class: "reading-state rise", style: { "--i": 5 }, text: t(key) })]);
-  if (!reading) return stateBox(tender.pliego_readable === false ? "readingElsewhere" : "readingPending");
+  if (!reading && tender.pliego_readable === false) return stateBox("readingElsewhere");
+  if (!reading) {
+    return head.concat([el("div", { class: "reading-state rise", style: { "--i": 5 } }, [
+      titled(el("p", { text: t("readingPending") }), t("readingPendingMore")),
+    ])]);
+  }
   if (reading.status === "no_text") return stateBox("readingNoText");
   if (reading.status === "unreadable") return stateBox("readingUnreadable");
   if (reading.status === "no_passages") return stateBox("readingNoPassages");
@@ -3525,11 +3617,10 @@ function readingSection(tender) {
     notes.push(t("readingMeta", { date: dateText(reading.read_at), model: reading.model || "IA", pages: isNumber(reading.pages) ? reading.pages : "-" }));
   }
   if (isNumber(facts.dropped) && facts.dropped > 0) notes.push(t("readingDropped", { n: facts.dropped }));
-  return head.concat([
-    el("p", { class: "origin rise", style: { "--i": 5 }, text: t("readingOrigin") }),
+  return [
+    titled(el("h2", { text: t("readingTitle") }), [t("readingOrigin")].concat(notes).join(" "), { tag: t("readingTag"), i: 5 }),
     el("div", { class: "claims rise", style: { "--i": 5 } }, claims),
-    notes.length > 0 && el("p", { class: "reading-note rise", style: { "--i": 5 }, text: notes.join(" ") }),
-  ]);
+  ];
 }
 
 /* --- Mercado: que compra hoy el sector publico --- */
@@ -3575,12 +3666,11 @@ function viewMarket() {
     .map(([key, low, high]) => [key, all.filter((x) => x.budget_eur !== null && x.budget_eur >= low && x.budget_eur < high).length]);
   sizes.push(["sizeNone", all.filter((x) => x.budget_eur === null).length]);
   const known = all.reduce((sum, x) => sum + (x.budget_eur || 0), 0);
-  const card = (i, title, note, body) => el("section", { class: "glass card rise", style: { "--i": i } },
-    [el("h2", { text: title }), el("p", { class: "note", text: note }), body]);
+  const card = (i, title, note, body, more) => el("section", { class: "glass card rise", style: { "--i": i } },
+    [more ? titled(el("h2", { text: title }), more) : el("h2", { text: title }), el("p", { class: "note", text: note }), body]);
 
   return [
-    el("h1", { class: "page-title rise", text: t("marketTitle") }),
-    el("p", { class: "page-lead rise", style: { "--i": 1 }, text: t("marketLead") }),
+    titled(el("h1", { class: "page-title", text: t("marketTitle") }), t("marketLead"), { i: 0 }),
     el("section", { class: "kpis rise", style: { "--i": 2 } }, [
       [t("open"), integer(all.length)], [t("mkCountries"), integer(new Set(all.map((x) => x.country).filter(Boolean)).size)],
       [t("mkValue"), money(known, "€", true)],
@@ -3590,9 +3680,9 @@ function viewMarket() {
       el("div", { class: "v", text: value }), el("div", { class: "n", text: name }),
     ]))),
     el("div", { class: "duo" }, [
-      card(3, t("byTech"), t("byTechNote", { n: integer(read.length) })
-          + (share.total > share.read ? ". " + t("readPending", { n: integer(share.total - share.read) }) : ""),
-        barList(tally(read, (x) => x.technology), techText, (key) => ({ technology: key }))),
+      card(3, t("byTech"), t("byTechNote", { n: integer(read.length) }),
+        barList(tally(read, (x) => x.technology), techText, (key) => ({ technology: key })),
+        share.total > share.read && t("readPending", { n: integer(share.total - share.read) })),
       card(4, t("byCountry"), t("byCountryNote"),
         barList(tally(all, (x) => x.country).slice(0, 10), (key) => countryText(key, state.lang), (key) => ({ country: key }))),
       card(5, t("byWeek"), t("byWeekNote"), el("div", { class: "cols" }, columns.map(([name, count], i) =>
@@ -3619,42 +3709,44 @@ function viewMethod() {
       el("span", { class: "n num", text: exam[field][source] + " %" }),
     ])),
   ]);
+  const fold = (title, keys) => el("details", { class: "fold" }, [
+    el("summary", {}, [el("span", { text: t(title) }), el("span", { class: "num", text: String(keys.length) })]), bullets(keys),
+  ]);
   const bullets = (keys) => el("ul", { class: "plain" }, keys.map((key) => el("li", { text: t(key, { n: exam.sample }) })));
 
   return [
-    el("h1", { class: "page-title rise", text: t("methodTitle") }),
-    el("p", { class: "page-lead rise", style: { "--i": 1 }, text: t("methodLead") }),
+    titled(el("h1", { class: "page-title", text: t("methodTitle") }), t("methodLead"), { i: 0 }),
 
     el("div", { class: "section-head" }, [el("h2", { text: t("stepsTitle") })]),
     el("div", { class: "steps" }, [1, 2, 3, 4, 5].map((n) => el("div", { class: "glass step rise" + (n === 3 ? " ai" : ""), style: { "--i": n + 1 } }, [
-      el("div", { class: "k", text: String(n) }), el("h3", { text: t("step" + n) }), el("p", { text: t("step" + n + "t") }),
+      el("div", { class: "k", text: String(n) }), titled(el("h3", { text: t("step" + n) }), t("step" + n + "t")), el("p", { class: "short", text: t("step" + n + "s") }),
     ]))),
 
     el("div", { class: "duo" }, [
       el("section", { class: "glass card rise", style: { "--i": 3 } }, [
-        el("h2", { text: t("weightsTitle") }),
-        el("p", { class: "note", text: t("weightsLead", { fit: marks.fit, review: marks.review }) }),
-        el("div", { class: "weights" }, Object.keys(weights).map((key) => el("div", { style: { "--w": weights[key] } }, [
-          el("b", { text: String(weights[key]) }), el("span", { text: t(names[key]) }),
+        titled(el("h2", { text: t("weightsTitle") }), t("weightsLead", { fit: marks.fit, review: marks.review })),
+        /* La barra mas larga es el criterio que mas pesa */
+        el("div", { class: "weights" }, Object.keys(weights).map((key, i) => el("div", { class: "vs ai", style: { "--i": i } }, [
+          el("span", { text: t(names[key]) }),
+          el("span", { class: "track" }, [el("i", { style: { "--w": 100 * weights[key] / Math.max(...Object.values(weights)) + "%" } })]),
+          el("span", { class: "n num", text: String(weights[key]) }),
         ]))),
       ]),
       el("section", { class: "glass card rise", style: { "--i": 4 } }, [
-        el("h2", { text: t("evalTitle") }),
-        el("p", { class: "note", text: t("evalLead", { n: exam.sample }) }),
+        titled(el("h2", { text: t("evalTitle") }), t("evalLead", { n: exam.sample })),
         el("div", { class: "versus" }, [versus("technology"), versus("scope")]),
       ]),
     ]),
 
-    el("div", { class: "section-head" }, [el("h2", { text: t("pliegosTitle") })]),
-    el("p", { class: "page-lead", text: t("pliegosLead") }),
-    el("div", { class: "duo" }, [
-      el("section", { class: "glass card" }, [bullets(["pliego1", "pliego2", "pliego3", "pliego4"])]),
-      el("section", { class: "card" }, [el("h2", { text: t("pliegoLimitsTitle") }), bullets(["pliegoLimit1", "pliegoLimit2", "pliegoLimit3", "pliegoLimit4", "pliegoLimit5"])]),
+    el("div", { class: "folds" }, [
+      fold("limitsTitle", ["limit1", "limit2", "limit3", "limit4"]),
+      fold("flawsTitle", ["flaw1", "flaw2", "flaw3"]),
     ]),
 
-    el("div", { class: "duo" }, [
-      el("section", { class: "card" }, [el("h2", { text: t("limitsTitle") }), bullets(["limit1", "limit2", "limit3", "limit4"])]),
-      el("section", { class: "card" }, [el("h2", { text: t("flawsTitle") }), bullets(["flaw1", "flaw2", "flaw3"])]),
+    el("div", { class: "section-head" }, [titled(el("h2", { text: t("pliegosTitle") }), t("pliegosLead"))]),
+    el("div", { class: "folds" }, [
+      fold("pliegosHow", ["pliego1", "pliego2", "pliego3", "pliego4"]),
+      fold("pliegoLimitsTitle", ["pliegoLimit1", "pliegoLimit2", "pliegoLimit3", "pliegoLimit4", "pliegoLimit5"]),
     ]),
 
     el("div", { class: "method-cta" }, [
@@ -3792,8 +3884,7 @@ function viewProfile(encoded) {
       if (!list.hidden) paintList();
     });
     return el("div", { class: "field" }, [
-      el("label", { for: id, text: title }),
-      el("p", { class: "help", text: help }),
+      titled(el("label", { for: id, text: title }), help),
       el("div", { class: "combo" }, [
         el("div", { class: "combo-box", onmousedown: (event) => { if (event.target !== input) { event.preventDefault(); input.focus(); } } }, [chosen, input]),
         list,
@@ -3812,7 +3903,7 @@ function viewProfile(encoded) {
     });
     repaint.push(() => boxes.forEach((entry) => { entry.box.checked = draft[field].includes(entry.value); }));
     return el("div", { class: "field" }, [
-      el("h2", { text: title }), el("p", { class: "help", text: help }),
+      titled(el("h2", { text: title }), help),
       el("div", { class: "ticks", role: "group", "aria-label": title }, boxes.map((entry) => entry.node)),
     ]);
   }
@@ -3840,14 +3931,13 @@ function viewProfile(encoded) {
       ]);
     });
     return el("div", { class: "field" }, [
-      el("h2", { text: t("fWork") }), el("p", { class: "help", text: t("fWorkHelp", { n: points.scope }) }),
+      titled(el("h2", { text: t("fWork") }), t("fWorkHelp", { n: points.scope })),
       el("div", { class: "work" }, rows),
     ]);
   }
   const input = (id, label, help, props, cls) => el("div", { class: "field" + (cls || "") }, [
-    el("label", { for: id, text: label }),
+    help ? titled(el("label", { for: id, text: label }), help) : el("label", { for: id, text: label }),
     el("input", Object.assign({ id, autocomplete: "off" }, props)),
-    help && el("p", { class: "help under", text: help }),
   ]);
   const number = (id, label, help, key, max) => input(id, label, help, {
     type: "number", min: "0", max: String(max), inputmode: "numeric",
@@ -3897,8 +3987,7 @@ function viewProfile(encoded) {
 
   const nodes = [
     el("a", { class: "back rise", href: "#/" }, [el("span", { "aria-hidden": "true", text: "←" }), el("span", { text: t("navRadar") })]),
-    el("h1", { class: "page-title rise", style: { "--i": 1 }, text: t("profileFormTitle") }),
-    el("p", { class: "page-lead rise", style: { "--i": 1 }, text: t("profileFormLead") }),
+    titled(el("h1", { class: "page-title", text: t("profileFormTitle") }), t("profileFormLead"), { i: 1 }),
     state.draft.shared && el("p", { class: "notice rise", style: { "--i": 2 }, text: t("sharedNotice") }),
     el("div", { class: "seed rise", style: { "--i": 2 } }, [el("span", { class: "label-s", text: t("startFrom") })].concat(
       state.profiles.map((p) => el("button", { class: "pick", type: "button", text: p.name, onclick: () => {
@@ -3926,7 +4015,7 @@ function viewProfile(encoded) {
     el("div", { class: "form-bar" }, [preview, save]),
     /* Aparte del perfil: vale con cualquier perfil y se guarda al escribir */
     el("section", { class: "company-box" }, [
-      el("h2", { text: t("coTitle") }), el("p", { class: "note", text: t("coLead") }),
+      titled(el("h2", { text: t("coTitle") }), t("coLead")),
       companyForm(() => {}),
     ]),
     el("section", { class: "takeaway" }, [
