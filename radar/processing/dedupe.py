@@ -52,12 +52,43 @@ def _same_title(a: str, b: str) -> bool:
     return a.startswith(b) or b.startswith(a)
 
 
+def _publication_order(ted_id: str) -> tuple[int, int]:
+    """El orden de publicacion de un anuncio de TED: "826861-2026" es el 826861 de 2026."""
+    number, _, year = ted_id.partition("-")
+    return (int(year), int(number)) if number.isdigit() and year.isdigit() else (0, 0)
+
+
+def superseded_notices(ted_rows: list[dict]) -> dict[str, str]:
+    """
+    Anuncios de TED que otro mas nuevo corrige: {id del antiguo: id del vigente}.
+
+    TED publica una correccion como un anuncio nuevo y deja el antiguo en la
+    busqueda de abiertos, con su plazo antiguo. Cada fila necesita: id, title,
+    procedure_id y corrects (la marca de TED "este anuncio corrige a...").
+
+    Regla prudente: mismo procedimiento, mismo titulo y el mas nuevo lleva la
+    marca. Sin marca se ensenan los dos: pueden ser anuncios distintos.
+    """
+    groups: dict[tuple[str, str], list[dict]] = {}
+    for row in ted_rows:
+        if row.get("procedure_id") and row.get("id"):
+            groups.setdefault((row["procedure_id"], _normalize(row.get("title"))), []).append(row)
+    replaced = {}
+    for rows in groups.values():
+        newest = max(rows, key=lambda row: _publication_order(row["id"]))
+        if newest.get("corrects"):
+            replaced.update({row["id"]: newest["id"] for row in rows if row["id"] != newest["id"]})
+    return replaced
+
+
 def ted_twins(placsp_rows: list[dict], ted_rows: list[dict]) -> dict[str, str]:
     """
     Cada fila de PLACSP que es la misma licitacion que una fila de TED, con el
     id de esa fila de TED: {id de PLACSP: id de TED}.
     Cada fila necesita: id, title, deadline, procedure_id y country.
+    Si TED tiene varios anuncios de la misma licitacion, vale el mas nuevo.
     """
+    ted_rows = sorted(ted_rows, key=lambda row: _publication_order(row["id"]))
     procedures = {row["procedure_id"]: row["id"] for row in ted_rows if row.get("procedure_id")}
     # Titulos de TED en Espana, agrupados por dia de plazo, con el id de su fila
     titles_by_deadline: dict[str, list[tuple[str, str]]] = {}
@@ -74,7 +105,7 @@ def ted_twins(placsp_rows: list[dict], ted_rows: list[dict]) -> dict[str, str]:
             continue
         title = _normalize(row.get("title"))
         candidates = titles_by_deadline.get((row.get("deadline") or "")[:10], [])
-        match = next((ted_id for other, ted_id in candidates if _same_title(title, other)), None)
+        match = next((ted_id for other, ted_id in reversed(candidates) if _same_title(title, other)), None)
         if match:
             twins[row["id"]] = match
     return twins

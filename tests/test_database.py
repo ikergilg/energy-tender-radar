@@ -404,3 +404,16 @@ def test_a_reading_of_the_ted_row_is_never_replaced_by_the_one_of_its_twin():
     db.save_pliego_readings([_reading("PLACSP-1"), {**_reading("TED-1", "2026-12-16T10:00:00+00:00"), "facts": {}}])
     db.adopt_twin_terms({"PLACSP-1": "TED-1"})
     assert db.latest_pliego_readings()["TED-1"]["facts"] == {}
+
+
+def test_a_corrected_notice_inherits_terms_and_reading_only_if_it_has_none():
+    other = {"documents": [{"kind": "pcap", "name": "nuevo.pdf", "url": "https://contrataciondelestado.es/n"}]}
+    insert_tenders([
+        _tender("1-2026", source="TED-Europa", terms=TWIN_TERMS), _tender("2-2026", source="TED-Europa"),
+        _tender("3-2026", source="TED-Europa", terms=TWIN_TERMS), _tender("4-2026", source="TED-Europa", terms=other),
+    ])
+    db.save_pliego_readings([_reading("1-2026")])
+    db.inherit_terms({"1-2026": "2-2026", "3-2026": "4-2026"})
+    terms = {row["id"]: json.loads(row["terms"]) for row in query_tenders()}
+    assert terms["2-2026"] == TWIN_TERMS and terms["4-2026"] == other
+    assert db.latest_pliego_readings()["2-2026"]["status"] == "ok"

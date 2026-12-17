@@ -311,8 +311,9 @@ def close_tenders(ids: list[str], source: str = "PLACSP", form_type: str = "clos
     """
     Marca como cerradas las licitaciones de esa fuente que estaban abiertas:
     dejan de salir en el radar y de ir a la IA. Devuelve cuantas cierra.
-    form_type dice el motivo: "closed" (ya no esta en plazo) o "duplicate"
-    (la misma licitacion esta en TED).
+    form_type dice el motivo: "closed" (ya no esta en plazo), "duplicate"
+    (la misma licitacion esta en TED) o "superseded" (un anuncio de TED que
+    otro mas nuevo corrige).
 
     PLACSP avisa de cada cambio de estado (fuera de plazo, anulada, borrada).
     TED no lo necesita: sus filas se cierran solas cuando vence el plazo.
@@ -357,17 +358,39 @@ def adopt_twin_terms(twins: dict[str, str]) -> int:
             (placsp_id, ted_id, placsp_id),
         )
         adopted += cursor.rowcount
-        conn.execute(
-            f"INSERT INTO pliego_readings ({', '.join(PLIEGO_COLUMNS)}) "
-            f"SELECT ?, {', '.join(PLIEGO_COLUMNS[1:])} FROM pliego_readings r "
-            "WHERE r.tender_id = ? "
-            "AND EXISTS (SELECT 1 FROM tenders WHERE id = ? AND source != 'PLACSP') "
-            "AND NOT EXISTS (SELECT 1 FROM pliego_readings WHERE tender_id = ?)",
-            (ted_id, placsp_id, ted_id, ted_id),
-        )
+        _copy_readings(conn, placsp_id, ted_id)
     conn.commit()
     conn.close()
     return adopted
+
+
+def inherit_terms(replaced: dict[str, str]) -> None:
+    """
+    Pasa las condiciones y la lectura del pliego de un anuncio de TED al que lo
+    corrige: {id del antiguo: id del vigente}. No cambia nada de lo que el
+    vigente ya tenga.
+    """
+    conn = get_connection()
+    for old_id, new_id in replaced.items():
+        conn.execute(
+            "UPDATE tenders SET terms = (SELECT terms FROM tenders WHERE id = ?) WHERE id = ? AND terms IS NULL",
+            (old_id, new_id),
+        )
+        _copy_readings(conn, old_id, new_id)
+    conn.commit()
+    conn.close()
+
+
+def _copy_readings(conn, from_id: str, to_id: str) -> None:
+    """Copia las lecturas del pliego a una fila de TED que no tenga ninguna."""
+    conn.execute(
+        f"INSERT INTO pliego_readings ({', '.join(PLIEGO_COLUMNS)}) "
+        f"SELECT ?, {', '.join(PLIEGO_COLUMNS[1:])} FROM pliego_readings r "
+        "WHERE r.tender_id = ? "
+        "AND EXISTS (SELECT 1 FROM tenders WHERE id = ? AND source != 'PLACSP') "
+        "AND NOT EXISTS (SELECT 1 FROM pliego_readings WHERE tender_id = ?)",
+        (to_id, from_id, to_id, to_id),
+    )
 
 
 def tenders_by_source(source: str) -> list[dict]:

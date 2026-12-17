@@ -402,6 +402,8 @@ su motivo, la alternativa descartada y cuándo cambiaría. Algunas:
 - Una fila de PLACSP se oculta como duplicado solo si TED ha dado de verdad la
   misma licitación. Fiarse de la marca "enviada a TED" perdía 2 de 5
   licitaciones reales en una comprobación.
+- TED deja abierto un anuncio antiguo aunque otro nuevo lo corrija. El antiguo
+  se oculta solo si el propio TED marca el nuevo como corrección.
 - Los importes se pasan a euros con los tipos de referencia del BCE.
 - Un dato leído en un pliego solo se guarda si su cita está en el documento, y
   la cita que se enseña es la del pliego, no la de la IA.

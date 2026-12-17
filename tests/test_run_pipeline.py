@@ -527,3 +527,23 @@ def test_a_download_date_from_before_the_terms_is_not_used(monkeypatch):
     monkeypatch.setattr(rp, "extract_batch", fake_extraction())
     rp.run_pipeline()
     assert calls[1] == ("fetch", {})
+
+
+def test_a_corrected_ted_notice_hides_the_old_one_and_keeps_its_pliego(monkeypatch):
+    def notice(tender_id, deadline, corrects=""):
+        return {"id": tender_id, "title": "Spain – Natural gas – Suministro", "country": "ESP",
+                "form_type": "competition", "source": "TED-Europa", "procedure_id": "uuid-9",
+                "deadline": deadline, "corrects": corrects}
+    terms = {"documents": [{"kind": "pcap", "name": "PCAP.pdf", "url": PCAP_URL}]}
+    db.init_database()
+    # Ayer: el anuncio antiguo ya tenia el pliego de PLACSP
+    db.insert_tenders([{**notice("100-2026", "2999-01-01"), "country": "Spain", "terms": terms}])
+    monkeypatch.setattr(rp, "TedFetcher", fetcher_returning(
+        [notice("200-2026", "2999-02-01", corrects="100-2026"), notice("100-2026", "2999-01-01")]))
+    seen = []
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction(seen=seen))
+    stats = rp.run_pipeline(placsp_days=0)
+    rows = {row["id"]: row for row in db.query_tenders()}
+    assert rows["100-2026"]["form_type"] == "superseded" and rows["200-2026"]["form_type"] == "competition"
+    assert json.loads(rows["200-2026"]["terms"]) == terms
+    assert seen == ["200-2026"] and stats["superseded"] == 1

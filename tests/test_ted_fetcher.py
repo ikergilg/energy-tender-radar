@@ -309,3 +309,11 @@ def test_procedure_identifier_is_requested_and_kept():
     notice = {"ND": "776749-2026", "procedure-identifier": "3087d549-becd-4d8d-8282-ab0c6b2e8a0a"}
     assert TedFetcher()._extract_notice(notice)["procedure_id"] == "3087d549-becd-4d8d-8282-ab0c6b2e8a0a"
     assert TedFetcher()._extract_notice({"ND": "1-2026"})["procedure_id"] == ""
+
+
+def test_the_mark_of_a_corrected_notice_is_requested_and_kept():
+    # TED publica la correccion como un anuncio nuevo, con la referencia del que corrige
+    assert "change-notice-version-identifier" in TedFetcher._build_search_body()["fields"]
+    notice = {"ND": "873544-2026", "change-notice-version-identifier": "802279-2026"}
+    assert TedFetcher()._extract_notice(notice)["corrects"] == "802279-2026"
+    assert TedFetcher()._extract_notice({"ND": "802279-2026"})["corrects"] == ""
