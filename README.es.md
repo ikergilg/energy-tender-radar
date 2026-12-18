@@ -18,7 +18,7 @@ y enseña al lado la frase del pliego y su página.
 **Demo en línea:** https://ikergilg.github.io/energy-tender-radar/ (se actualiza cada día)
 · [English version](README.md)
 
-![El radar para un EPC fotovoltaico: cada punto es una licitación, y cuanto más cerca del centro, mejor encaja](docs/img/dashboard.jpg)
+![El radar para un EPC fotovoltaico: cada punto es una licitación, y cuanto más cerca del centro, mejor encaja](docs/img/dashboard-es.jpg)
 
 ## La idea: la IA extrae, el código decide
 
@@ -153,7 +153,7 @@ similares exigidos, si el pliego dice que no se exige solvencia, la
 clasificación de contratista, la visita a las instalaciones y otros requisitos
 concretos (un seguro, una norma ISO, una habilitación de empresa instaladora).
 
-![Ficha de una licitación real: el volumen de negocio exigido y las habilitaciones de empresa instaladora, cada dato con su frase, su página y el enlace al anexo](docs/img/pliego.jpg)
+![Ficha de una licitación real: el volumen de negocio exigido, la clasificación y la habilitación de instalador, cada dato con su frase, su página y el enlace al pliego](docs/img/pliego-es.jpg)
 
 La regla es la del resto del proyecto, aplicada a un texto largo: la IA
 propone y el código comprueba.

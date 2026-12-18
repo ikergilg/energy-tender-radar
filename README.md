@@ -20,7 +20,7 @@ mandatory, and shows the sentence from the document and its page next to it.
 **Live demo:** https://ikergilg.github.io/energy-tender-radar/ (updated daily)
 · [Versión en español](README.es.md)
 
-![The radar for a solar EPC profile: each dot is a tender, and the closer to the centre, the better the fit](docs/img/dashboard.jpg)
+![The radar for a solar EPC profile: each dot is a tender, and the closer to the centre, the better the fit](docs/img/dashboard-en.jpg)
 
 ## The idea: the LLM extracts, the code decides
 
@@ -152,7 +152,7 @@ similar work required, whether the document says that no solvency is required,
 the contractor classification, the site visit and other concrete requirements
 (an insurance policy, an ISO standard, an installer registration).
 
-![Sheet of a real tender: the turnover required and the installer registrations, each fact with its sentence, its page and the link to the annex](docs/img/pliego.jpg)
+![Sheet of a real tender: the turnover required, the classification and the installer registration, each fact with its sentence, its page and the link to the document](docs/img/pliego-en.jpg)
 
 The rule is the same as in the rest of the project, applied to a long text:
 the LLM proposes and the code checks.
