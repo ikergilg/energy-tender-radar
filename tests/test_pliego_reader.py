@@ -220,6 +220,16 @@ def test_other_requirements_have_a_limit_and_long_texts_are_cut():
     assert len(facts["other"][0]["text"]) <= 200
 
 
+def test_a_long_requirement_is_cut_between_words_and_says_it_is_cut():
+    # 19/12/2026: un requisito publicado acababa en "(IBTE), para instala"
+    long = "Habilitacion como empresa instaladora en baja tension, " * 5
+    text = check({"other": [{"text": long, "quote": OTHER[0]["quote"]}]})["other"][0]["text"]
+    assert len(text) <= 200 and text.endswith("…")
+    assert text[:-1].split()[-1] in long.split() and not text[:-1].endswith((",", " "))
+    short = check({"other": [{"text": "Certificado ISO 9001.", "quote": OTHER[0]["quote"]}]})["other"][0]["text"]
+    assert short == "Certificado ISO 9001."
+
+
 def test_a_booleans_is_not_a_figure():
     assert "annual_turnover" not in check({"annual_turnover": {**TURNOVER, "eur": True}})
 

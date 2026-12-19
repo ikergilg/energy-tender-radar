@@ -128,6 +128,13 @@ _YEAR_WORDS = {1: r"un|uno|una", 2: "dos|dues", 3: "tres", 4: "cuatro|quatre", 5
                6: "seis|sis", 7: "siete|set", 8: "ocho|vuit", 9: "nueve|nou", 10: "diez|deu"}
 
 
+def _short(text: str) -> str:
+    """El texto entero si cabe. Si no, cortado entre dos palabras y con puntos suspensivos."""
+    if len(text) <= MAX_TEXT_CHARS:
+        return text
+    return text[:MAX_TEXT_CHARS - 1].rsplit(" ", 1)[0].rstrip(" ,;:(") + "…"
+
+
 def build_user_message(tender: dict, passages: list[dict]) -> str:
     """El titulo, el importe oficial y los fragmentos del pliego, cada uno con su pagina."""
     budget = tender.get("budget_eur")
@@ -331,7 +338,7 @@ def validate_reading(data, pages: list[str], tender: dict) -> dict:
                 or _GENERIC.search(normalize(checked[0]))):
             dropped += 1
         elif len(other) < MAX_OTHER:
-            other.append({"text": text[:MAX_TEXT_CHARS], "quote": checked[0], "page": checked[1]})
+            other.append({"text": _short(text), "quote": checked[0], "page": checked[1]})
     if other:
         facts["other"] = other
 

@@ -69,6 +69,8 @@ def isolated_pipeline(tmp_path, monkeypatch):
     monkeypatch.setattr(lock_module, "LOCK_FILE", tmp_path / "pipeline.lock")
     # Por defecto no se lee ningun pliego: cada test de pliegos pone su lector falso
     monkeypatch.setattr(rp, "read_batch", fake_pliegos())
+    # Ni se traduce ningun requisito: la traduccion llama a la IA
+    monkeypatch.setattr(rp, "translate_others", lambda: 0)
 
 
 def fake_pliegos(readings=(), errors=(), seen=None, order=None, crash=None):
@@ -491,6 +493,26 @@ def test_pliego_readings_are_saved_and_counted(monkeypatch):
     assert saved["status"] == "ok" and saved["facts"] == READING["facts"]
 
 
+def test_the_other_requirements_are_translated_after_the_readings(monkeypatch):
+    calls = []
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_WITH_PLIEGO))
+    monkeypatch.setattr(rp, "read_batch", fake_pliegos(readings=[READING]))
+    monkeypatch.setattr(rp, "translate_others", lambda: calls.append(list(db.latest_pliego_readings())) or 1)
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    assert rp.run_pipeline()["status"] == "success"
+    assert calls == [["PLACSP-1"]]  # la lectura de hoy ya esta guardada cuando se traduce
+
+
+def test_without_ai_quota_the_translation_waits(monkeypatch):
+    calls = []
+    monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_WITH_PLIEGO))
+    monkeypatch.setattr(rp, "read_batch", fake_pliegos(errors=["Cuota diaria de Groq agotada: quedan pliegos sin leer"]))
+    monkeypatch.setattr(rp, "translate_others", lambda: calls.append(1) or 0)
+    monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    rp.run_pipeline()
+    assert calls == []
+
+
 def test_status_partial_when_pliegos_report_errors(monkeypatch):
     monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_WITH_PLIEGO))
     monkeypatch.setattr(rp, "read_batch", fake_pliegos(errors=["1 pliegos sin descargar (ver log)"]))
@@ -514,6 +536,7 @@ def test_zero_pliegos_skips_the_phase(monkeypatch):
     monkeypatch.setattr(rp, "PlacspFetcher", placsp_returning(PLACSP_WITH_PLIEGO))
     monkeypatch.setattr(rp, "read_batch", fake_pliegos(seen=seen))
     monkeypatch.setattr(rp, "extract_batch", fake_extraction())
+    monkeypatch.setattr(rp, "translate_others", lambda: seen.append("traduccion") or 0)
     assert rp.run_pipeline(max_pliegos=0)["status"] == "success"
     assert seen == []
 

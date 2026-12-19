@@ -887,6 +887,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "classOptional": "Se cita en el pliego",
    "visitMandatory": "Obligatoria",
    "visitOptional": "Voluntaria",
+   "quoteOriginal": "Texto original",
    "quotePage": "Página {n}",
    "quotePageAnnex": "Anexo del pliego, página {n}",
    "openDoc": "Abrir el pliego",
@@ -1282,6 +1283,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "classOptional": "Mentioned in the document",
    "visitMandatory": "Mandatory",
    "visitOptional": "Optional",
+   "quoteOriginal": "Original wording",
    "quotePage": "Page {n}",
    "quotePageAnnex": "Annex to the specification, page {n}",
    "openDoc": "Open the document",
@@ -1677,6 +1679,7 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "classOptional": "Se cita al plec",
    "visitMandatory": "Obligatòria",
    "visitOptional": "Voluntària",
+   "quoteOriginal": "Text original",
    "quotePage": "Pàgina {n}",
    "quotePageAnnex": "Annex del plec, pàgina {n}",
    "openDoc": "Obrir el plec",
@@ -3348,6 +3351,8 @@ function viewTender(id) {
 /* --- Pliego: condiciones oficiales y lectura de la IA. Solo las licitaciones de PLACSP las llevan --- */
 
 const listOf = (value) => (Array.isArray(value) ? value : []);
+/* La IA escribe el requisito en castellano. Un paso aparte guarda text_en y text_ca (pliegos/translate.py) */
+const otherText = (other) => other["text_" + state.lang] || other.text;
 const isNumber = (value) => typeof value === "number" && isFinite(value);
 const decimal = (n) => new Intl.NumberFormat(state.lang, { maximumFractionDigits: 2 }).format(n);
 const percentText = (n) => decimal(n) + " %";
@@ -3454,7 +3459,7 @@ function bidSection(tender) {
       } else if (key === "visit") {
         lines.push(line("unknown", t("factVisit"), sentence(t("visitMandatory"))));
       } else {
-        for (const other of listOf(facts.other)) if (other && other.text) lines.push(line("unknown", t("factOther"), sentence(other.text)));
+        for (const other of listOf(facts.other)) if (other && other.text) lines.push(line("unknown", t("factOther"), sentence(otherText(other))));
       }
     }
     const verdicts = { yes: t("bidYes"), no: t("bidNo"), unknown: t("bidUnknown") };
@@ -3586,6 +3591,7 @@ function readingSection(tender) {
       el("div", { class: "v" }, [el("span", { text: value }), extra && el("small", { text: extra })]),
       fact.quote && el("blockquote", { text: fact.quote }),
       el("div", { class: "src" }, [
+        fact.quote && el("span", { text: t("quoteOriginal") }),
         isNumber(fact.page) && el("span", { text: t(annex ? "quotePageAnnex" : "quotePage", { n: fact.page }) }),
         url !== "#" && el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: t(annex ? "openAnnex" : "openDoc") + " \u2197" }),
       ]),
@@ -3626,7 +3632,7 @@ function readingSection(tender) {
     claims.push(claim("factVisit", t(visit.status === "mandatory" ? "visitMandatory" : "visitOptional"), null, visit));
   }
   for (const other of listOf(facts.other)) {
-    if (other && other.text) claims.push(claim("factOther", other.text, null, other));
+    if (other && other.text) claims.push(claim("factOther", otherText(other), null, other));
   }
 
   const notes = [];

@@ -745,3 +745,13 @@ actualiza al cerrar cada fase.
 - **Qué hace.** A la vista queda el título o una frase corta. El botón "i" de al lado abre el texto completo a todo el ancho (`titled` en la página). En Método, las cuatro listas largas son desplegables y los pesos del score son barras. En la ficha sigue a la vista, sin abrir nada, qué parte leyó la IA y qué parte es dato oficial.
 - **Alternativas descartadas.** Borrar texto: se pierden los límites, que son lo que hace creíble el radar. Un globo flotante: tapa el contenido y en el móvil no hay cursor.
 - **Cuándo cambiaría.** Si alguien que usa la página pregunta algo que ya está detrás de un botón.
+
+## 116. Los "otros requisitos" del pliego se traducen en un paso aparte, y la cita no se traduce
+
+- **Motivo.** Con la página en inglés o en catalán, el título de cada "otro requisito" salía en castellano. Es el único texto libre que la IA escribe al leer un pliego: el resto son cifras, códigos y la cita literal.
+- **Qué hace.** Después de leer los pliegos, `radar/pliegos/translate.py` pide a la IA la traducción al inglés y al catalán de los requisitos pendientes, 10 por llamada y 3 llamadas como máximo. Las guarda en la lectura como `text_en` y `text_ca`. La página enseña la del idioma elegido y, si falta, el castellano. Debajo de cada cita pone "Texto original": la cita es la prueba y va con las palabras del pliego.
+- **Comprobación.** La traducción solo se guarda si lleva los mismos números que el castellano, comparados por sus dígitos ("62.537,74 €" y "€62,537.74" son el mismo). Si no, se guarda vacía y la página enseña el castellano.
+- **Medida.** El 19/12/2026, con los 17 requisitos de la foto publicada el 17/12/2026: con todos en una llamada, la IA devolvió 10 y calló 7. Con 10 por llamada devolvió los 17 en 2 llamadas, y ninguna traducción cambió una cifra.
+- **Alternativa descartada.** Pedir la traducción en el prompt del lector: cambia un prompt ya medido, y las lecturas guardadas no la tendrían sin leer otra vez cada pliego (una semana de cuota).
+- **Límite.** El código comprueba las cifras, no las palabras: una mala traducción sin cifras pasa. Por eso la cita original va siempre debajo. Un requisito guardado antes de este cambio y cortado a 200 caracteres sigue cortado; los nuevos se cortan entre dos palabras y acaban en "…".
+- **Cuándo cambiaría.** Si la página añade otro idioma, o si alguien encuentra una traducción que cambia el sentido.
