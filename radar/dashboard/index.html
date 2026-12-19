@@ -1086,6 +1086,11 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "coPrivacy": "Se guarda solo en este navegador.",
    "coEdit": "Los datos de tu empresa"
   },
+  "profiles": {
+   "comercializadora": "Comercializadora de electricidad y gas",
+   "epc_fotovoltaico": "EPC fotovoltaico y almacenamiento",
+   "ingenieria": "Ingeniería de auditorías y estudios"
+  },
   "sources": {
    "TED-Europa": "TED · Unión Europea",
    "PLACSP": "PLACSP · Plataforma de Contratación del Sector Público"
@@ -1476,6 +1481,11 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "coPrivacy": "Saved only in this browser.",
    "coEdit": "Your company data"
   },
+  "profiles": {
+   "comercializadora": "Electricity and gas retailer",
+   "epc_fotovoltaico": "Solar PV and storage EPC",
+   "ingenieria": "Audit and study engineering firm"
+  },
   "sources": {
    "TED-Europa": "TED · European Union",
    "PLACSP": "PLACSP · Spain's public procurement platform"
@@ -1865,6 +1875,11 @@ footer { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 
    "coBad": "No ho entenc: {text}",
    "coPrivacy": "Es desa només en aquest navegador.",
    "coEdit": "Les dades de la teva empresa"
+  },
+  "profiles": {
+   "comercializadora": "Comercialitzadora d'electricitat i gas",
+   "epc_fotovoltaico": "EPC fotovoltaic i emmagatzematge",
+   "ingenieria": "Enginyeria d'auditories i estudis"
   },
   "sources": {
    "TED-Europa": "TED · Unió Europea",
@@ -2491,6 +2506,8 @@ function t(key, vars) {
 const labelText = (label) => TEXTS[state.lang].labels[label] || label;
 const techText = (value) => (value ? TEXTS[state.lang].technologies[value] || value : "-");
 /* De donde viene la licitacion: "TED-Europa" o "PLACSP". Nombre largo para la ficha y corto para la lista */
+/* Nombre de un perfil. Los tres de serie tienen traduccion; el propio y los demas llevan el suyo */
+const profileText = (p) => (p ? (p.slug !== OWN && TEXTS[state.lang].profiles[p.slug]) || p.name : "");
 const sourceText = (value) => (value ? TEXTS[state.lang].sources[value] || value : "");
 const sourceShort = (value) => (value === "PLACSP" ? "PLACSP" : value ? "TED" : "");
 const scopeText = (value) => (value ? TEXTS[state.lang].scopes[value] || value : "-");
@@ -3044,7 +3061,7 @@ function viewHome() {
   const title = el("h1", { class: "rise", style: { "--i": 1 } }, [
     counted("span", "big", counts.fit),
     document.createTextNode(" " + t(counts.fit === 1 ? "heroOne" : "heroMany") + " "),
-    el("span", { class: "who", text: profile ? profile.name : "" }),
+    el("span", { class: "who", text: profileText(profile) }),
   ]);
 
   const profiles = el("div", { class: "profiles rise", style: { "--i": 3 } }, [
@@ -3053,7 +3070,7 @@ function viewHome() {
       class: "profile-btn", type: "button", "aria-pressed": String(p.slug === state.profile), onclick: () => chooseProfile(p.slug),
     }, [
       el("span", { class: "dot" }),
-      el("span", { class: "name", text: p.name }),
+      el("span", { class: "name", text: profileText(p) }),
     ])).concat([
       el("a", { class: "profile-btn new", href: "#/perfil" }, [
         el("span", { class: "plus", "aria-hidden": "true", text: state.own ? "\u270e" : "+" }),
@@ -3990,7 +4007,7 @@ function viewProfile(encoded) {
     titled(el("h1", { class: "page-title", text: t("profileFormTitle") }), t("profileFormLead"), { i: 1 }),
     state.draft.shared && el("p", { class: "notice rise", style: { "--i": 2 }, text: t("sharedNotice") }),
     el("div", { class: "seed rise", style: { "--i": 2 } }, [el("span", { class: "label-s", text: t("startFrom") })].concat(
-      state.profiles.map((p) => el("button", { class: "pick", type: "button", text: p.name, onclick: () => {
+      state.profiles.map((p) => el("button", { class: "pick", type: "button", text: profileText(p), onclick: () => {
         const copied = cleanProfile(p, LISTS, p.name);
         if (!copied) return;
         copied.name = draft.name;

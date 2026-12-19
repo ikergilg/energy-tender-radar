@@ -588,3 +588,21 @@ def test_the_method_page_folds_its_lists():
     body = js_function("viewMethod")
     for key in ("pliegosHow", "pliegoLimitsTitle", "limitsTitle", "flawsTitle"):
         assert f'fold("{key}"' in body, key
+
+
+def test_every_bundled_profile_has_a_name_in_every_language():
+    # 18/12/2026: en ingles la portada decia "EPC fotovoltaico y almacenamiento"
+    from radar.scoring.profiles import load_profiles
+    bundled = load_profiles()
+    for lang in LANGUAGES:
+        names = i18n()[lang]["profiles"]
+        assert set(names) == set(bundled), lang
+        assert all(value.strip() for value in names.values()), lang
+    assert i18n()["es"]["profiles"] == {slug: profile.name for slug, profile in bundled.items()}
+    assert len(set(i18n()["en"]["profiles"].values()) & set(i18n()["es"]["profiles"].values())) == 0
+
+
+def test_the_page_shows_profile_names_through_the_translation():
+    assert "text: p.name" not in HTML and 'profile.name : ""' not in HTML
+    assert HTML.count("profileText(") == 3
+
