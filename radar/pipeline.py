@@ -36,6 +36,7 @@ from radar.ingestion.placsp_fetcher import WATERMARK_PREFIX, PlacspFetcher
 from radar.ingestion.ted_fetcher import TedFetcher
 from radar.pipeline_lock import PipelineAlreadyRunning, pipeline_lock
 from radar.pliegos.batch import pliego_candidates, read_batch
+from radar.pliegos.translate import translate_others
 from radar.ingestion.placsp_fetcher import SOURCE as PLACSP
 from radar.processing.cleaner import process_raw_file
 from radar.processing.database import (
@@ -248,6 +249,10 @@ def _run_pipeline(max_pages: int, max_ai_items: int, placsp_days: int, max_plieg
                 max_items=max_pliegos, on_reading=save_reading,
             )
             stats["errors"].extend(pliego_errors)
+            # Los "otros requisitos" salen en castellano: una llamada mas los pasa al ingles y al
+            # catalan. Sin cuota no se intenta: esperan a la proxima ejecucion
+            if not any("Cuota diaria" in error for error in pliego_errors):
+                translate_others()
             logger.info(f"[FASE 4/5] Completada — {stats['pliegos_read']} pliegos leidos")
         except Exception as e:
             # Un pliego raro no puede dejar la ejecucion sin etiquetas

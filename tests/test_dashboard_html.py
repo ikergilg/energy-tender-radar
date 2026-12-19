@@ -606,3 +606,16 @@ def test_the_page_shows_profile_names_through_the_translation():
     assert "text: p.name" not in HTML and 'profile.name : ""' not in HTML
     assert HTML.count("profileText(") == 3
 
+
+
+def test_the_other_requirements_of_the_pliego_are_shown_in_the_visitor_language():
+    # La IA los escribe en castellano; un paso aparte guarda text_en y text_ca
+    assert 'other["text_" + state.lang] || other.text' in HTML
+    assert HTML.count("otherText(") == 2
+    assert "other.text))" not in HTML and "other.text," not in HTML
+
+
+def test_the_quote_of_the_pliego_says_it_is_the_original_wording():
+    for lang in ("es", "en", "ca"):
+        assert i18n()[lang]["ui"]["quoteOriginal"]
+    assert 't("quoteOriginal")' in HTML
